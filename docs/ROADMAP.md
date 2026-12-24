@@ -1,0 +1,165 @@
+# Roadmap
+
+Stages run in order.
+Each stage ends with green CI on Linux, macOS and Windows.
+Tick a box only when the code, tests and docs for it are merged.
+
+## Stage 0. Design
+
+- [x] Vision and architecture ([ADR 001](architecture/001-vision-and-reference-architecture.md))
+- [x] ADRs 002–010
+- [x] Roadmap
+- [x] Planned use cases
+
+## Stage 1. Skeleton
+
+- [ ] Go module `github.com/HardDie/cci-lint`, `cmd/cci-lint`
+- [ ] `mise.toml`: pinned go, golangci-lint, gotestsum; tasks build, test, lint, fmt
+- [ ] Cobra commands: `run`, `linters`, `version`, `config path`, `config verify`
+- [ ] Config loader, JSON Schema, `.cci-lint.reference.yml` ([ADR 006](architecture/006-config-format.md))
+- [ ] `result.Issue`, text and json printers
+- [ ] `pkg/lint/linter` + `lintersdb` with one dummy linter
+- [ ] CI workflow on 3 OS ([ADR 008](architecture/008-build-and-release.md))
+
+## Stage 2. Syntax tree spike
+
+- [ ] tree-sitter C/C++ via cgo, built in CI on 3 OS
+- [ ] Parse corpus: id Software C sources, one large C++ project
+- [ ] Report: `ERROR` node rate, parse time per file
+- [ ] Accept or revise [ADR 002](architecture/002-syntax-tree-source.md)
+
+## Stage 3. Sources and flags
+
+- [ ] File discovery, `run.skip-dirs`, generated-file detection
+- [ ] `compile_commands.json` loader and auto-discovery
+- [ ] Fallback flags and per-path overrides
+- [ ] `compdb detect`, `compdb wrap`, `compdb synth`, `compdb merge` ([ADR 003](architecture/003-compilation-database.md))
+
+## Stage 4. Doctor
+
+- [ ] Embedded tool manifest and its update script
+- [ ] Download, SHA-512 verify, cache, `CCI_LINT_TOOLS_DIR`, mirror
+- [ ] `doctor`, `doctor --install`, `tools.auto-install`
+- [ ] `HardDie/cci-lint-tools` repo: static cppcheck builds ([ADR 004](architecture/004-tool-provisioning-doctor.md))
+
+## Stage 5. External linters
+
+- [ ] `clang-tidy`
+- [ ] `cppcheck`
+- [ ] `compiler-warnings` (clang or gcc, `-fsyntax-only -Wall -Wextra`)
+- [ ] `include-cleaner` (clang-include-cleaner)
+- [ ] Formatter `clang-format` and `cci-lint fmt`
+
+## Stage 6. Native linter framework
+
+- [ ] `pkg/ccsyntax`: Go lexer (tokens mode) and tree-sitter (syntax mode)
+- [ ] `pkg/ccanalysis`: Analyzer, Pass, load modes
+- [ ] `analysistest` helper with `// want` comments ([ADR 009](architecture/009-testing-strategy.md))
+- [ ] First native linters (see table below)
+
+## Stage 7. Issue processing
+
+- [ ] `nolint` directives and `nolintlint` ([ADR 007](architecture/007-suppression-directives.md))
+- [ ] Exclusions: paths, rules, generated
+- [ ] uniq-by-line, max-same-issues, max-issues-per-linter, sort
+- [ ] Severity rules
+- [ ] `new-from-rev`, `new-from-patch` (diff filter)
+- [ ] `--fix` through clang-tidy fix-its and analyzer suggested fixes
+- [ ] Diff mode: `--new`, `--new-from-merge-base`, `--staged`, `--whole-files` ([ADR 012](architecture/012-diff-mode.md))
+- [ ] Diff mode: select TUs that include changed headers
+- [ ] `.pre-commit-hooks.yaml` and a GitHub Actions example for PRs
+
+## Stage 8. `idtech` preset
+
+- [ ] Preset mechanism (`presets:` key)
+- [ ] `idtech` preset ([ADR 010](architecture/010-first-style-preset.md))
+- [ ] E2E fixture in id style
+- [ ] Native rules: `recursive-suffix`, `float-literal`, `void-params`
+- [ ] Native rules: `function-header`, `class-header`, `member-order`, `overloads`, `file-name`
+
+## Stage 9. Output formats
+
+- [ ] sarif, checkstyle, junit-xml, code-climate
+- [ ] tab, html, teamcity
+- [ ] `--show-stats` and timing report
+
+## Stage 10. Releases
+
+- [ ] `release.yml`: native matrix, static Linux, archives, checksums, attestations
+- [ ] Install script
+- [ ] Homebrew tap, Scoop, Docker image
+- [ ] Docs site
+
+## Stage 11. Extensibility
+
+- [ ] `cci-lint custom` with `.custom-cci.yml` (module plugins)
+- [ ] Process plugins (JSON over stdio)
+- [ ] `google` preset
+
+## Stage 12. Performance
+
+- [ ] Result cache keyed by file hash, flags, tool versions, config
+- [ ] `cci-lint cache clean`, `cache status`
+- [ ] Parallel TU scheduling and timeout per tool
+
+## Stage 13. Semantic layer (optional)
+
+- [ ] Decide on a full `clang` source for doctor
+- [ ] `semantic` load mode from clang JSON AST
+- [ ] First semantic native linter
+
+## Linter map: golangci-lint → cci-lint
+
+Planned native and wrapped linters, by analogy.
+
+| golangci-lint | cci-lint | Backend | Stage |
+|---|---|---|---|
+| govet | compiler-warnings | clang / gcc | 5 |
+| staticcheck | clang-tidy | clang-tidy | 5 |
+| gosec | clang-tidy (`cert-*`, `bugprone-*`), cppcheck | external | 5 |
+| unused | cppcheck (`unusedFunction`) | external | 5 |
+| goimports | include-cleaner | clang-include-cleaner | 5 |
+| gofmt | clang-format (formatter) | clang-format | 5 |
+| funlen | function-length | syntax | 6 |
+| gocyclo, cyclop | cyclomatic | syntax | 6 |
+| gocognit | cognitive | syntax | 6 |
+| nestif | nesting-depth | syntax | 6 |
+| lll | line-length | tokens | 6 |
+| godox | todo-comments | tokens | 6 |
+| misspell | misspell | tokens | 6 |
+| whitespace | whitespace | tokens | 6 |
+| goheader | file-header | tokens | 6 |
+| — | header-guard | tokens | 6 |
+| forbidigo, depguard | banned-api (`gets`, `strcpy`, includes) | syntax | 6 |
+| revive (naming) | naming | syntax | 8 |
+| nolintlint | nolintlint | tokens | 7 |
+| dupl | dupl | tokens | 11 |
+| goconst | repeated-literals | tokens | 11 |
+| — | recursive-suffix, float-literal, void-params | syntax / tokens | 8 |
+| — | function-header, class-header, member-order, overloads, file-name | syntax / tokens | 8 |
+| — | no-typedef-struct, local-vars | syntax | 14 |
+| — | macro-do-while, comment-style | tokens | 14 |
+| — | checkpatch | `checkpatch.pl` (system) | 14 |
+| — | cppcheck `misra`, `cert` addons | cppcheck | 14 |
+
+## Stage 14. Coding standard presets
+
+See [ADR 011](architecture/011-coding-standard-presets.md).
+
+- [ ] Rule ID mapping on issues; SARIF taxa
+- [ ] Coverage maps in `pkg/standards/<name>/rules.yaml`
+- [ ] `cci-lint standards coverage <name>` ([UC-07](use-cases/standards/uc-07-standard-coverage.md))
+- [ ] `cert-c` preset: clang-tidy `cert-*`, analyzer, cppcheck `cert` addon
+- [ ] `misra-c-2012` preset: cppcheck `misra` addon, user rule texts, strict compiler flags
+- [ ] `linux-kernel` preset: clang-format settings, naming, native rules, optional `checkpatch`
+- [ ] E2E fixtures per standard
+
+## References
+
+* id Software, Doom 3 Code Style Conventions: <https://fabiensanglard.net/fd_proxy/doom3/CodeStyleConventions.pdf>
+* Linux kernel coding style: <https://www.kernel.org/doc/html/latest/process/coding-style.html>
+* SEI CERT C Coding Standard: <https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/>
+* MISRA C (cppcheck coverage): <https://cppcheck.sourceforge.io/misra.php>
+* Google C++ Style Guide: <https://google.github.io/styleguide/cppguide.html>
+* clang-tidy checks: <https://clang.llvm.org/extra/clang-tidy/checks/list.html>
+* golangci-lint: <https://github.com/golangci/golangci-lint>

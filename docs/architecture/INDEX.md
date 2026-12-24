@@ -1,0 +1,16 @@
+# Architecture decisions
+
+| ID | Title | Status |
+|---|---|---|
+| [001](001-vision-and-reference-architecture.md) | Vision and reference architecture | Accepted |
+| [002](002-syntax-tree-source.md) | Syntax tree source for native linters | Proposed |
+| [003](003-compilation-database.md) | Compilation database and fallback flags | Accepted |
+| [004](004-tool-provisioning-doctor.md) | Tool provisioning: doctor | Accepted |
+| [005](005-linter-api-and-registry.md) | Linter API, registry and plugins | Accepted |
+| [006](006-config-format.md) | Configuration file format | Accepted |
+| [007](007-suppression-directives.md) | Suppression directives | Accepted |
+| [008](008-build-and-release.md) | Build, tasks and releases | Accepted |
+| [009](009-testing-strategy.md) | Testing strategy | Accepted |
+| [010](010-first-style-preset.md) | First style preset | Accepted |
+| [011](011-coding-standard-presets.md) | Coding standard presets: MISRA C, Linux kernel, SEI CERT C | Accepted |
+| [012](012-diff-mode.md) | Diff mode: lint only changed code | Accepted |
