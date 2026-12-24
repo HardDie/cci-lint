@@ -69,6 +69,24 @@
             }
           }
         },
+        "macros": {
+          "description": "Macros that native linters must not take for code.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sets": {
+              "description": "Built-in lists: Windows calling conventions, id Tech games.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "enum": ["idtech", "windows"] }
+            },
+            "known": {
+              "description": "NAME, NAME(...) or NAME(a, b)=a. The use is ignored except for the names after \"=\".",
+              "type": "array",
+              "items": { "type": "string", "pattern": "^\\s*[A-Za-z_$][A-Za-z0-9_$]*\\s*(\\([^()]*\\)\\s*)?(=.*)?$" }
+            }
+          }
+        },
         "headers": {
           "description": "Language of .h files.",
           "type": "object",
@@ -114,6 +132,217 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "banned-api": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "use-default": {
+                  "description": "Add the built-in list of unsafe C functions.",
+                  "type": "boolean"
+                },
+                "functions": {
+                  "description": "Functions that must not be called.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "description": "Name as in the call, e.g. gets or std::rand.",
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "message": {
+                        "description": "Why, or what to use instead.",
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
+                "includes": {
+                  "description": "Headers that must not be included.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "path"
+                    ],
+                    "properties": {
+                      "path": {
+                        "$ref": "#/$defs/pathRegex"
+                      },
+                      "message": {
+                        "description": "Why, or what to use instead.",
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "cognitive": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": {
+                  "description": "Highest allowed cognitive complexity of a function.",
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "cyclomatic": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": {
+                  "description": "Highest allowed cyclomatic complexity of a function.",
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "file-header": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "template": {
+                  "description": "Text of the comment that files start with, without comment marks. {{YEAR}} matches a year or a range, {{ANY}} the rest of the line.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "template-path": {
+                  "description": "File with the template, relative to the config file.",
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "function-length": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "lines": {
+                  "description": "Highest number of lines between the braces. 0 turns it off.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "statements": {
+                  "description": "Highest number of statements, nested ones included. 0 turns it off.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ignore-comments": {
+                  "description": "Do not count lines that have only a comment.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "header-guard": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "style": {
+                  "description": "any: either form. ifndef: #ifndef, #define and #endif. pragma-once: #pragma once.",
+                  "enum": [
+                    "any",
+                    "ifndef",
+                    "pragma-once"
+                  ]
+                }
+              }
+            },
+            "misspell": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ignore-words": {
+                  "description": "Misspellings that are fine here; case does not matter.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "extra-words": {
+                  "description": "More misspellings.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "typo",
+                      "correction"
+                    ],
+                    "properties": {
+                      "typo": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]+$"
+                      },
+                      "correction": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "nesting-depth": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": {
+                  "description": "Deepest allowed nesting of control statements in a function.",
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "todo-comments": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "keywords": {
+                  "description": "Words at the start of a comment line, spelled as here. In another case they count before a colon or parenthesis, after a backslash or @, or alone on the line.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "whitespace": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "trailing": {
+                  "description": "Report spaces and tabs at the end of a line.",
+                  "type": "boolean"
+                },
+                "final-newline": {
+                  "description": "Report files that do not end with exactly one line break.",
+                  "type": "boolean"
+                },
+                "block-edges": {
+                  "description": "Report blank lines after { and before }.",
+                  "type": "boolean"
+                },
+                "max-blank-lines": {
+                  "description": "Highest number of blank lines in a row. 0 means any number.",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
             "clang-tidy": {
               "type": "object",
               "additionalProperties": false,
@@ -283,7 +512,23 @@
   "$defs": {
     "linterName": {
       "description": "Name of a built-in linter.",
-      "enum": ["clang-tidy", "compiler-warnings", "cppcheck", "include-cleaner", "line-length"]
+      "enum": [
+        "banned-api",
+        "clang-tidy",
+        "cognitive",
+        "compiler-warnings",
+        "cppcheck",
+        "cyclomatic",
+        "file-header",
+        "function-length",
+        "header-guard",
+        "include-cleaner",
+        "line-length",
+        "misspell",
+        "nesting-depth",
+        "todo-comments",
+        "whitespace"
+      ]
     },
     "formatterName": {
       "description": "Name of a built-in formatter.",

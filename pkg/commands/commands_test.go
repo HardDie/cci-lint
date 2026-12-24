@@ -58,7 +58,7 @@ type nativeLinters struct{}
 
 func (nativeLinters) Build(cfg *config.Config) ([]*linter.Config, error) {
 	all, err := lintersdb.NewLinterBuilder().Build(cfg)
-	return slices.DeleteFunc(all, func(lc *linter.Config) bool { return !lc.InGroup(config.GroupFast) }), err
+	return slices.DeleteFunc(all, func(lc *linter.Config) bool { return lc.Name() != "line-length" }), err
 }
 
 func run(args ...string) (int, string, string) {

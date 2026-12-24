@@ -147,6 +147,10 @@ tools:
     1. None is enabled by default.
     2. `clang-format`: `style`, `fallback-style`.
     3. Without a `.clang-format`, files stay as they are.
+13. `run.macros` ([002](002-syntax-tree-source.md) item 8).
+    1. `sets`: built-in lists, `windows` by default.
+    2. `known`: the project's own macros.
+    3. `config verify` checks both.
 
 ## Consequences
 

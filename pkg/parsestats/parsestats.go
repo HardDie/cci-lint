@@ -31,6 +31,8 @@ type Options struct {
 	HeaderRules []HeaderRule
 	// Macros are expanded before every parse (ExpandMacros).
 	Macros []Macro
+	// Syntax is the help that the parser gets in a real run.
+	Syntax ccsyntax.Options
 }
 
 // HeaderRule sets the grammar of ".h" files whose reported path matches Pattern.
@@ -129,7 +131,7 @@ func AnalyzeFile(path, name string, opts Options) File {
 	f.Lines = countLines(src)
 
 	start := time.Now()
-	tree, err := ccsyntax.Parse(lang, src)
+	tree, err := ccsyntax.ParseWith(lang, src, opts.Syntax)
 	f.ParseMS = float64(time.Since(start)) / float64(time.Millisecond)
 
 	if err != nil {

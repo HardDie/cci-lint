@@ -31,6 +31,24 @@ run:
     overrides:
       - path: ^src/engine/
         language: c++
+  # Macros that native linters must not take for code, such as calling conventions.
+  # Their uses are ignored where the file can't be parsed otherwise.
+  macros:
+    # Built-in lists. windows: APIENTRY, WINAPI, CALLBACK, FAR, ...
+    # idtech: QDECL, ID_INLINE, CLASS_DECLARATION, EVENT, ...
+    # Default: [windows]
+    sets:
+      - windows
+      - idtech
+    # NAME: ignore the name.
+    # NAME(...): ignore the name and its arguments.
+    # NAME(a, b)=a: keep the first argument.
+    # NAME(a)=NAME: keep the name; for a macro that stands for a type or a value.
+    # Default: []
+    known:
+      - MY_API
+      - MY_EVENT(...)
+      - MY_ALIGN(n, decl)=decl
   # Compilation database with the compiler flags of each file.
   # A path relative to this file; a missing or malformed database is an error.
   # Default: compile_commands.json in the first of these directories that has it:
@@ -75,6 +93,87 @@ linters:
   disable: []
 
   settings:
+    banned-api:
+      # Add the built-in list of unsafe C functions, such as gets and strcpy.
+      # Default: true
+      use-default: true
+      # Functions that must not be called. The name is as in the call.
+      # Default: []
+      functions:
+        - name: alloca
+          message: use a fixed buffer or malloc
+      # Headers that must not be included: a regex on the name in the #include.
+      # Default: []
+      includes:
+        - path: ^malloc\.h$
+          message: use stdlib.h
+    cognitive:
+      # Highest allowed cognitive complexity of a function.
+      # Default: 30
+      max: 30
+    cyclomatic:
+      # Highest allowed cyclomatic complexity of a function.
+      # Default: 30
+      max: 30
+    file-header:
+      # Text of the comment that files start with, without comment marks.
+      # {{YEAR}} matches a year or a range of years, {{ANY}} the rest of the line.
+      # Without a template the linter reports nothing.
+      # Default: none
+      template: |-
+        Copyright {{YEAR}} Example Inc.
+        SPDX-License-Identifier: MIT
+      # Or a file with the template, relative to this file. Only one of the two may be set.
+      # template-path: header.txt
+    function-length:
+      # Highest number of lines between the braces. 0 turns it off.
+      # Default: 80
+      lines: 80
+      # Highest number of statements, nested ones included. 0 turns it off.
+      # Default: 50
+      statements: 50
+      # Do not count lines that have only a comment.
+      # Default: true
+      ignore-comments: true
+    header-guard:
+      # any: either form. ifndef: #ifndef, #define and #endif. pragma-once: #pragma once.
+      # Default: any
+      style: any
+    misspell:
+      # Misspellings that are fine here; case does not matter.
+      # Default: []
+      ignore-words:
+        - referer
+      # More misspellings.
+      # Default: []
+      extra-words:
+        - typo: vertexes
+          correction: vertices
+    nesting-depth:
+      # Deepest allowed nesting of control statements in a function.
+      # Default: 5
+      max: 5
+    todo-comments:
+      # Words at the start of a comment line, spelled as here.
+      # In another case they count before ":" or "(", after "\" or "@", or alone on the line.
+      # Default: [TODO, FIXME, XXX]
+      keywords:
+        - TODO
+        - FIXME
+        - XXX
+    whitespace:
+      # Spaces and tabs at the end of a line.
+      # Default: true
+      trailing: true
+      # Files that do not end with exactly one line break.
+      # Default: true
+      final-newline: true
+      # Blank lines after { and before }.
+      # Default: true
+      block-edges: true
+      # Highest number of blank lines in a row. 0 means any number.
+      # Default: 0
+      max-blank-lines: 2
     clang-tidy:
       # Checks, as globs; "-" in front disables.
       # They are added after the ones of .clang-tidy, or after the default ones without that file.

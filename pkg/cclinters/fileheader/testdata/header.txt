@@ -1,0 +1,5 @@
+
+Copyright (C) {{YEAR}} Example Inc.{{ANY}}
+
+SPDX-License-Identifier: MIT
+

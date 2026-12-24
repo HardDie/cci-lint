@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/ccflags"
 	"github.com/HardDie/cci-lint/pkg/ccformatters"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
@@ -119,6 +120,11 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
+	syntax, err := syntaxOptions(cfg)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
 	db, err := loadCompDB(cfg, wd, enabled, log)
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
@@ -155,8 +161,8 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	log.Infof("linting %d files with %d linters", len(files), len(enabled))
 
 	runner := lint.NewRunner(log.Child("runner"), cfg.Run.Concurrency)
-	issues, runErr := runner.Run(ctx, enabled, &linter.Context{
-		Files: files, Languages: langs, Flags: ccflags.NewResolver(db, fallback), Tools: programs, Log: log,
+	issues, runErr := runner.Run(ctx, ccanalysis.Merge(enabled), &linter.Context{
+		Files: files, Languages: langs, Syntax: syntax, Flags: ccflags.NewResolver(db, fallback), Tools: programs, Log: log,
 		Pool: toolrun.NewPool(cfg.Run.Concurrency), BaseDir: cfg.BaseDir(wd),
 	})
 

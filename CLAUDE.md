@@ -9,8 +9,8 @@
    1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
    2. Stage 2 (tree-sitter spike) done.
    3. cgo CI on 3 OS is green on GitHub.
-   4. Stages 3, 4 and 5 done.
-   5. Next work: Stage 6, native linter framework.
+   4. Stages 3 to 6 done.
+   5. Next work: Stage 7, issue processing.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -40,6 +40,7 @@
    3. Add the name to `$defs.linterName` in `jsonschema/cci-lint.jsonschema.json`.
    4. Add its settings to the schema and `.cci-lint.reference.yml`.
    5. Wrapped tools: use `pkg/toolrun` and the `linter.Context` helpers.
+   6. Native linters: use `pkg/ccanalysis`; test with `analysistest`.
 
 7. Commands
    1. `mise run ci`: everything CI runs.

@@ -36,6 +36,11 @@ type debugParseOptions struct {
 	headerPath []string
 	exclude    []string
 	macros     []string
+	known      []string
+	macroSets  []string
+	split      bool
+	define     []string
+	undefine   []string
 	top        int
 }
 
@@ -58,6 +63,11 @@ func newDebugParseCommand(o *rootOptions) *cobra.Command {
 	fs.StringArrayVar(&opts.headerPath, "h-lang-path", nil, "REGEX=LANG: grammar for .h files whose path matches; first match wins")
 	fs.StringArrayVar(&opts.exclude, "exclude", nil, "Skip files whose path matches this regex")
 	fs.StringArrayVar(&opts.macros, "macro", nil, "Expand NAME, NAME=BODY or NAME(a,b)=BODY before parsing")
+	fs.StringArrayVar(&opts.known, "known-macro", nil, "Entry of run.macros.known, e.g. ALIGN16(x)=x")
+	fs.StringArrayVar(&opts.macroSets, "macro-set", nil, "Built-in macro set: "+strings.Join(ccsyntax.MacroSets(), ", "))
+	fs.BoolVar(&opts.split, "split-conditionals", false, "Keep one branch of conditionals that cut through a statement")
+	fs.StringArrayVarP(&opts.define, "define", "D", nil, "Defined macro, NAME or NAME=VALUE, to choose that branch")
+	fs.StringArrayVarP(&opts.undefine, "undefine", "U", nil, "Undefined macro")
 	fs.IntVar(&opts.top, "top", 0, "Also list the N worst files")
 
 	return cmd
@@ -150,6 +160,11 @@ func (opts debugParseOptions) parseOptions(hl ccsyntax.Language) (parsestats.Opt
 		popts.Macros = append(popts.Macros, m)
 	}
 
+	var err error
+	if popts.Syntax, err = opts.syntaxOptions(); err != nil {
+		return popts, nil, err
+	}
+
 	exclude := make([]*regexp.Regexp, 0, len(opts.exclude))
 
 	for _, spec := range opts.exclude {
@@ -162,6 +177,47 @@ func (opts debugParseOptions) parseOptions(hl ccsyntax.Language) (parsestats.Opt
 	}
 
 	return popts, exclude, nil
+}
+
+func (opts debugParseOptions) syntaxOptions() (ccsyntax.Options, error) {
+	var macros []ccsyntax.Macro
+
+	for _, name := range opts.macroSets {
+		set, err := ccsyntax.MacroSet(name)
+		if err != nil {
+			return ccsyntax.Options{}, err
+		}
+
+		macros = append(macros, set...)
+	}
+
+	for _, spec := range opts.known {
+		m, err := ccsyntax.ParseMacro(spec)
+		if err != nil {
+			return ccsyntax.Options{}, err
+		}
+
+		macros = append(macros, m)
+	}
+
+	defines := ccsyntax.Defines{}
+
+	for _, d := range opts.define {
+		name, value, ok := strings.Cut(d, "=")
+		if !ok {
+			value = "1"
+		}
+
+		defines[name] = &value
+	}
+
+	for _, name := range opts.undefine {
+		defines[name] = nil
+	}
+
+	return ccsyntax.Options{
+		Macros: ccsyntax.NewMacroTable(macros...), SplitConditionals: opts.split, Defines: defines,
+	}, nil
 }
 
 func excluded(name string, res []*regexp.Regexp) bool {

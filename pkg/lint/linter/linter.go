@@ -25,6 +25,8 @@ type Context struct {
 	Files []string
 	// Languages picks the grammar of a file, with the configured language for ".h".
 	Languages ccsyntax.Languages
+	// Syntax helps the parser of the native linters with macros and conditionals.
+	Syntax ccsyntax.Options
 	// Flags finds the compiler calls of a file, with or without a compilation database.
 	Flags *ccflags.Resolver
 	// Tools has the usable programs that the enabled linters asked for with Config.WithTools, by name.

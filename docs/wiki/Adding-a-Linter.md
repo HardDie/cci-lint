@@ -2,12 +2,12 @@
 
 Use `pkg/cclinters/linelength` as the template.
 
-1. Create `pkg/cclinters/<name>/<name>.go` with a type that implements `linter.Linter` (`Name`, `Desc`, `Run`) and a `New(settings)` constructor.
+1. Create `pkg/cclinters/<name>/<name>.go` with `New(settings) *ccanalysis.Analyzer`. Pick the lowest load mode: `LoadTokens` gives `Pass.Src` and `Pass.Tokens()`, `LoadSyntax` also `Pass.Tree`. Walk the tree with `Tree.Reliable`, which leaves out code that the parser did not understand. `Run` is called for several files at once, so keep state in local variables.
 2. If the linter has settings, add a struct to `pkg/config/linters_settings.go` and a field to `LintersSettings` with a `mapstructure:"<name>"` tag.
-3. Add one entry to `pkg/lint/lintersdb/builder_linter.go`, in alphabetical order, with `WithSince` (next minor version), `WithURL` and `WithGroups`.
+3. Add one entry to `pkg/lint/lintersdb/builder_linter.go`, in alphabetical order, through the `native` helper, with `WithSince` (next minor version), `WithURL` and `WithGroups`.
 4. Add the name to `$defs.linterName` in `jsonschema/cci-lint.jsonschema.json`, and its settings under `linters.settings`.
 5. Add the settings, with defaults in comments, to `.cci-lint.reference.yml`.
-6. Write unit tests next to the linter. Add an e2e fixture case if the output format matters.
+6. Write tests with `analysistest`: files in `testdata/` with `// want "regexp"` comments on the lines that must be reported (`want:-1` or `want:+2` moves the line). `cci-lint debug parse` helps with files that do not parse. Add an e2e fixture case if the output format matters.
 7. Run `mise run ci`.
 
 ## Wrapping an external tool

@@ -1,11 +1,22 @@
 package lintersdb
 
 import (
+	"github.com/HardDie/cci-lint/pkg/ccanalysis"
+	"github.com/HardDie/cci-lint/pkg/cclinters/bannedapi"
 	"github.com/HardDie/cci-lint/pkg/cclinters/clangtidy"
+	"github.com/HardDie/cci-lint/pkg/cclinters/cognitive"
 	"github.com/HardDie/cci-lint/pkg/cclinters/compilerwarnings"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cppcheck"
+	"github.com/HardDie/cci-lint/pkg/cclinters/cyclomatic"
+	"github.com/HardDie/cci-lint/pkg/cclinters/fileheader"
+	"github.com/HardDie/cci-lint/pkg/cclinters/functionlength"
+	"github.com/HardDie/cci-lint/pkg/cclinters/headerguard"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includecleaner"
 	"github.com/HardDie/cci-lint/pkg/cclinters/linelength"
+	"github.com/HardDie/cci-lint/pkg/cclinters/misspell"
+	"github.com/HardDie/cci-lint/pkg/cclinters/nestingdepth"
+	"github.com/HardDie/cci-lint/pkg/cclinters/todocomments"
+	"github.com/HardDie/cci-lint/pkg/cclinters/whitespace"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 )
@@ -30,12 +41,18 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 	settings := &cfg.Linters.Settings
 
 	return []*linter.Config{
+		native(bannedapi.New(&settings.BannedAPI), "bannedapi").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
 		linter.NewConfig(clangtidy.New(&settings.ClangTidy)).
 			WithSince("v0.1.0").
 			WithGroups(config.GroupStandard).
 			WithCompilerFlags().
 			WithTools("clang-tidy").
 			WithURL("https://clang.llvm.org/extra/clang-tidy/"),
+		native(cognitive.New(&settings.Cognitive), "cognitive").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
 		// It runs the compiler of the user, which is not a managed tool.
 		linter.NewConfig(compilerwarnings.New(&settings.CompilerWarnings)).
 			WithSince("v0.1.0").
@@ -48,15 +65,44 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithCompilerFlags().
 			WithTools("cppcheck").
 			WithURL("https://cppcheck.sourceforge.io/"),
+		native(cyclomatic.New(&settings.Cyclomatic), "cyclomatic").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
+		native(fileheader.New(&settings.FileHeader), "fileheader").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
+		native(functionlength.New(&settings.FunctionLength), "functionlength").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
+		native(headerguard.New(&settings.HeaderGuard), "headerguard").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
 		// Not in the standard group: a project that never looked at its includes gets very many issues.
 		linter.NewConfig(includecleaner.New(&settings.IncludeCleaner)).
 			WithSince("v0.1.0").
 			WithCompilerFlags().
 			WithTools("clang-include-cleaner").
 			WithURL("https://clangd.llvm.org/design/include-cleaner"),
-		linter.NewConfig(linelength.New(&settings.LineLength)).
+		native(linelength.New(&settings.LineLength), "linelength").
 			WithSince("v0.1.0").
-			WithGroups(config.GroupStandard, config.GroupFast).
-			WithURL("https://github.com/HardDie/cci-lint/tree/main/pkg/cclinters/linelength"),
+			WithGroups(config.GroupStandard, config.GroupFast),
+		native(misspell.New(&settings.Misspell), "misspell").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
+		native(nestingdepth.New(&settings.NestingDepth), "nestingdepth").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
+		native(todocomments.New(&settings.TodoComments), "todocomments").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
+		native(whitespace.New(&settings.Whitespace), "whitespace").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
 	}, nil
+}
+
+// native returns the entry of a linter from pkg/cclinters/<pkg>.
+func native(a *ccanalysis.Analyzer, pkg string) *linter.Config {
+	return linter.NewConfig(ccanalysis.NewLinter(a)).
+		WithURL("https://github.com/HardDie/cci-lint/tree/main/pkg/cclinters/" + pkg)
 }

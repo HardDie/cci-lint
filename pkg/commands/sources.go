@@ -86,6 +86,31 @@ func headerLanguages(cfg *config.Config, wd string) (ccsyntax.Languages, error) 
 	return langs, nil
 }
 
+// syntaxOptions turns "run.macros" into the help for the parser of the native linters.
+func syntaxOptions(cfg *config.Config) (ccsyntax.Options, error) {
+	var macros []ccsyntax.Macro
+
+	for _, name := range cfg.Run.Macros.Sets {
+		set, err := ccsyntax.MacroSet(name)
+		if err != nil {
+			return ccsyntax.Options{}, fmt.Errorf("run.macros.sets: %w", err)
+		}
+
+		macros = append(macros, set...)
+	}
+
+	for _, spec := range cfg.Run.Macros.Known {
+		m, err := ccsyntax.ParseMacro(spec)
+		if err != nil {
+			return ccsyntax.Options{}, fmt.Errorf("run.macros.known: %w", err)
+		}
+
+		macros = append(macros, m)
+	}
+
+	return ccsyntax.Options{Macros: ccsyntax.NewMacroTable(macros...), SplitConditionals: true}, nil
+}
+
 // loadCompDB returns the compilation database of the project, or nil when there is none.
 //
 // A bad "run.compile-commands" is an error. A bad discovered database is only a warning,

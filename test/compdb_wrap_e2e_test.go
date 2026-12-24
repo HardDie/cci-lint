@@ -112,7 +112,7 @@ func TestCompdbWrap_Make(t *testing.T) {
 	assert.Contains(t, r.stdout, "5 entries, 1 from this build")
 	assert.Contains(t, readCompDB(t, dir)["a.c"], "-DAGAIN")
 
-	r = cciLint(t, dir, "run", "-v", "--default=fast")
+	r = cciLint(t, dir, "run", "-v", "--default=none", "-E", "line-length")
 	assert.Contains(t, r.stderr, "compile_commands.json (5 entries)")
 }
 

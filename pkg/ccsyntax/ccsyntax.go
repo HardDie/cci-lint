@@ -90,6 +90,11 @@ type Tree struct {
 	lang Language
 	src  []byte
 	ts   *sitter.Tree
+
+	// Filled by Root.
+	nodes []flatNode
+	kinds *kindTable
+	lines []int // offsets of the line starts
 }
 
 // Parse parses src with the given grammar.
@@ -134,7 +139,7 @@ func ParseFile(path string) (*Tree, error) {
 	return t, nil
 }
 
-// Close frees the C memory of the tree.
+// Close frees the C memory of the tree. Nodes stay valid.
 func (t *Tree) Close() {
 	if t.ts != nil {
 		t.ts.Close()

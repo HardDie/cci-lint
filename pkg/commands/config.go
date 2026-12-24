@@ -45,7 +45,12 @@ func newConfigCommand(o *rootOptions) *cobra.Command {
 					return err
 				}
 
-				if err := config.LoadFile(path, config.NewDefault()); err != nil {
+				cfg := config.NewDefault()
+				if err := config.LoadFile(path, cfg); err != nil {
+					return exitcodes.New(exitcodes.Failure, err)
+				}
+
+				if _, err := syntaxOptions(cfg); err != nil {
 					return exitcodes.New(exitcodes.Failure, err)
 				}
 

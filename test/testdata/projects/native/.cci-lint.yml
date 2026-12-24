@@ -1,0 +1,13 @@
+version: "1"
+run:
+  macros:
+    sets: [windows, idtech]
+linters:
+  default: fast
+  settings:
+    cognitive: {max: 3}
+    cyclomatic: {max: 3}
+    file-header: {template: "Copyright {{YEAR}} Example"}
+    function-length: {lines: 12, statements: 6}
+    line-length: {max: 60}
+    nesting-depth: {max: 2}

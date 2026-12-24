@@ -1,6 +1,7 @@
 version: "1"
 linters:
-  default: fast
+  default: none
+  enable: [line-length]
   settings:
     line-length:
       max: 80

@@ -192,7 +192,7 @@ func TestRun_Subdir(t *testing.T) {
 }
 
 func TestRun_Clean(t *testing.T) {
-	r := cciLint(t, copyProject(t, "basic"), "run", "--no-config", "--default=fast")
+	r := cciLint(t, copyProject(t, "basic"), "run", "--no-config", "--default=none", "-E", "line-length")
 
 	assert.Equal(t, 0, r.code, r.stderr)
 	assert.Empty(t, r.stdout)
@@ -270,4 +270,11 @@ func TestVersion(t *testing.T) {
 
 	assert.Equal(t, 0, r.code, r.stderr)
 	assert.True(t, strings.HasPrefix(r.stdout, "cci-lint has version "), r.stdout)
+}
+
+func TestRun_Native(t *testing.T) {
+	r := cciLint(t, copyProject(t, "native"), "run")
+
+	assert.Equal(t, 1, r.code, r.stderr)
+	golden(t, "native.text", r.stdout)
 }

@@ -151,3 +151,20 @@ func TestRun_NoFlagsWarning(t *testing.T) {
 	require.NoError(t, os.WriteFile("compile_commands.json", []byte("[]"), 0o600))
 	assert.Empty(t, stderrOf("run"))
 }
+
+func TestRun_Macros(t *testing.T) {
+	project(t, map[string]string{
+		"good.yml": "version: \"1\"\nrun:\n  macros:\n    sets: [idtech]\n    known: [\"A(x)=x\"]\n",
+		"bad.yml":  "version: \"1\"\nrun:\n  macros:\n    known: [\"A(x)=y\"]\n",
+		"a.c":      "int a;\n",
+	})
+
+	for _, args := range [][]string{{"run"}, {"config", "verify"}} {
+		code, _, errOut := run(append(args, "-c", "good.yml")...)
+		assert.Equal(t, exitcodes.Success, code, errOut)
+
+		code, _, errOut = run(append(args, "-c", "bad.yml")...)
+		assert.Equal(t, exitcodes.Failure, code)
+		assert.Contains(t, errOut, `run.macros.known: macro "A(x)=y"`)
+	}
+}

@@ -56,7 +56,7 @@ linter.NewConfig(clangtidy.New(&cfg.Linters.Settings.ClangTidy)).
 var Analyzer = &ccanalysis.Analyzer{
     Name: "function-length",
     Doc:  "reports functions longer than the limit",
-    Load: ccanalysis.LoadSyntax, // LoadTokens | LoadSyntax | LoadSemantic
+    Load: ccanalysis.LoadSyntax, // or LoadTokens; LoadSemantic is reserved
     Run:  run,
 }
 ```
@@ -137,6 +137,23 @@ var Analyzer = &ccanalysis.Analyzer{
     1. Interface: source in, formatted source out.
     2. An adapter makes each one a linter for `run`.
     3. `fmt` writes files; `run` only reports.
+20. Native linters: `pkg/ccanalysis`.
+    1. `New(settings)` returns an `Analyzer`; `ccanalysis.NewLinter` wraps it.
+    2. `run` merges all of them into one linter.
+       1. Each file is read, lexed and parsed once.
+    3. They look at every linted file, headers included.
+    4. A panic in one file is an error; the other files go on.
+    5. All are in the `fast` group; only `line-length` is in `standard`.
+21. Native linters count what is written.
+    1. Macros are not expanded.
+    2. All `#if` branches in a function count.
+    3. A lambda belongs to the function around it.
+    4. A function with a parse problem inside is skipped.
+22. `banned-api` in C++ guesses overloads.
+    1. A call with a class object as first argument is not reported.
+    2. The type must be visible in the file.
+23. `misspell` uses the word list of `golangci/misspell`.
+    1. Only comments and strings are checked.
 
 ## Consequences
 

@@ -27,6 +27,7 @@ Use option 1.
    1. Plain `go test`; table-driven; no network, no external tools.
    2. Native analyzers use an `analysistest`-style helper.
       1. Testdata C/C++ files carry `// want "regexp"` comments.
+      2. It is `pkg/ccanalysis/analysistest`.
    3. Tool output parsers use recorded output files.
 2. Integration tests.
    1. Build tag `integration`.

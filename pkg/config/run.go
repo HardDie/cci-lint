@@ -19,6 +19,8 @@ type Run struct {
 	SkipDirsUseDefault bool `mapstructure:"skip-dirs-use-default"`
 	// Headers sets the language of ".h" files.
 	Headers Headers `mapstructure:"headers"`
+	// Macros are macros that native linters must not take for code.
+	Macros Macros `mapstructure:"macros"`
 	// CompileCommands is the compilation database; "" means auto-discovery.
 	// Use Config.CompileCommandsPath to resolve it.
 	CompileCommands string `mapstructure:"compile-commands"`
@@ -38,6 +40,14 @@ type Headers struct {
 type HeaderOverride struct {
 	Path     string `mapstructure:"path"`
 	Language string `mapstructure:"language"`
+}
+
+// Macros holds the "run.macros" section.
+type Macros struct {
+	// Sets are names of built-in lists.
+	Sets []string `mapstructure:"sets"`
+	// Known are NAME, NAME(...) or NAME(a, b)=a; see ccsyntax.ParseMacro.
+	Known []string `mapstructure:"known"`
 }
 
 // Fallback holds the "run.fallback" section.

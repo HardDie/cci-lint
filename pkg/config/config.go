@@ -27,10 +27,19 @@ func NewDefault() *Config {
 		Run: Run{
 			SkipDirsUseDefault: true,
 			Headers:            Headers{Language: "c"},
+			Macros:             Macros{Sets: []string{"windows"}},
 		},
 		Linters: Linters{
 			Default: GroupStandard,
 			Settings: LintersSettings{
+				BannedAPI:        BannedAPISettings{UseDefault: true},
+				Cognitive:        ComplexitySettings{Max: 30},
+				Cyclomatic:       ComplexitySettings{Max: 30},
+				FunctionLength:   FunctionLengthSettings{Lines: 80, Statements: 50, IgnoreComments: true},
+				HeaderGuard:      HeaderGuardSettings{Style: HeaderGuardAny},
+				NestingDepth:     NestingDepthSettings{Max: 5},
+				TodoComments:     TodoCommentsSettings{Keywords: []string{"TODO", "FIXME", "XXX"}},
+				Whitespace:       WhitespaceSettings{Trailing: true, FinalNewline: true, BlockEdges: true},
 				CompilerWarnings: CompilerWarningsSettings{Flags: []string{"-Wall", "-Wextra"}},
 				Cppcheck:         CppcheckSettings{Enable: []string{"warning", "performance", "portability"}},
 				IncludeCleaner:   IncludeCleanerSettings{Unused: true, Missing: true},

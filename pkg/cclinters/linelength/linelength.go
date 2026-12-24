@@ -3,82 +3,51 @@ package linelength
 
 import (
 	"bytes"
-	"context"
-	"fmt"
-	"os"
+	"unicode/utf8"
 
+	"github.com/HardDie/cci-lint/pkg/ccanalysis"
+	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
-	"github.com/HardDie/cci-lint/pkg/lint/linter"
-	"github.com/HardDie/cci-lint/pkg/result"
 )
 
-const linterName = "line-length"
-
-// Linter is the line-length linter.
-type Linter struct {
-	max      int
-	tabWidth int
-}
-
 // New returns the linter for the given settings.
-func New(settings *config.LineLengthSettings) *Linter {
-	l := &Linter{max: 120, tabWidth: 1}
+func New(settings *config.LineLengthSettings) *ccanalysis.Analyzer {
+	limits := config.NewDefault().Linters.Settings.LineLength
 
 	if settings != nil {
 		if settings.Max > 0 {
-			l.max = settings.Max
+			limits.Max = settings.Max
 		}
 
 		if settings.TabWidth > 0 {
-			l.tabWidth = settings.TabWidth
+			limits.TabWidth = settings.TabWidth
 		}
 	}
 
-	return l
+	return &ccanalysis.Analyzer{
+		Name: "line-length",
+		Doc:  "Reports lines longer than the limit.",
+		Load: ccanalysis.LoadTokens,
+		Run: func(p *ccanalysis.Pass) error {
+			run(p, limits)
+			return nil
+		},
+	}
 }
 
-func (*Linter) Name() string { return linterName }
+func run(p *ccanalysis.Pass, limits config.LineLengthSettings) {
+	pos := ccsyntax.Position{Line: 1, Column: 1}
 
-func (*Linter) Desc() string { return "Reports lines longer than the limit." }
+	for line := range bytes.Lines(p.Src) {
+		text := bytes.TrimSuffix(bytes.TrimSuffix(line, []byte("\n")), []byte("\r"))
 
-func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, error) {
-	var issues []result.Issue
-
-	for _, path := range lc.Files {
-		if err := ctx.Err(); err != nil {
-			return issues, err
+		if width := Width(text, limits.TabWidth); width > limits.Max {
+			p.Reportf(pos, "line is %d characters long, max is %d", width, limits.Max)
 		}
 
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return issues, fmt.Errorf("can't read %s: %w", path, err)
-		}
-
-		issues = append(issues, l.check(path, data)...)
+		pos.Line++
+		pos.Offset += len(line)
 	}
-
-	return issues, nil
-}
-
-func (l *Linter) check(path string, data []byte) []result.Issue {
-	var issues []result.Issue
-
-	for i, line := range bytes.Split(data, []byte("\n")) {
-		line = bytes.TrimSuffix(line, []byte("\r"))
-
-		width := Width(line, l.tabWidth)
-		if width <= l.max {
-			continue
-		}
-
-		issues = append(issues, result.Issue{
-			FromLinter: linterName,
-			Text:       fmt.Sprintf("line is %d characters long, max is %d", width, l.max),
-			Pos:        result.Position{Filename: path, Line: i + 1, Column: 1},
-		})
-	}
-
-	return issues
 }
 
 // Width returns the display width of line: one column per rune, tabs advance to the next tab stop.
@@ -89,13 +58,13 @@ func Width(line []byte, tabWidth int) int {
 
 	n := 0
 
-	for _, r := range string(line) {
-		if r == '\t' {
-			n += tabWidth - n%tabWidth
-			continue
+	for i := 0; i < len(line); n++ {
+		if line[i] == '\t' {
+			n += tabWidth - n%tabWidth - 1
 		}
 
-		n++
+		_, size := utf8.DecodeRune(line[i:])
+		i += size
 	}
 
 	return n

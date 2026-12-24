@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Parses the Stage 2 corpus with `cci-lint debug parse` (ADR 002).
 #
-# Three setups, report in docs/spikes/stage-2-tree-sitter.md:
+# Four setups, reports in docs/spikes/:
 #   raw:      every file; `.h` as C, then `.h` as C++.
 #   real:     vendored and generated files skipped; `.h` grammar per path.
 #   real-mac: real, plus known calling-convention and inline macros expanded.
+#   product:  real, plus what native linters do: built-in macro sets, split conditionals.
 # The filters below are spike settings, not product defaults.
 # Writes JSON and CSV per run, plus summary.txt, into the results dir.
 # Run `mise run spike:corpus` first.
@@ -98,6 +99,8 @@ for name in "${names[@]}"; do
 	done
 
 	run "$name.real-mac" "$name, real + macros" "${real_flags[@]}" "${mac_flags[@]}" "$name"
+	run "$name.product" "$name, product" "${real_flags[@]}" \
+		--macro-set windows --macro-set idtech --split-conditionals "$name"
 done
 
 run "id-c.h-c" "id-c (doom quake quake3), raw, .h as c" --h-lang c doom quake quake3

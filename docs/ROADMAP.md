@@ -65,18 +65,18 @@ Tick a box only when the code, tests and docs for it are merged.
 - [x] `compiler-warnings` (clang or gcc, `-fsyntax-only -Wall -Wextra`)
 - [x] `include-cleaner` (clang-include-cleaner)
 - [x] Formatter `clang-format` and `cci-lint fmt`
-  - CI on Linux and Windows not run yet for this stage.
 
 ## Stage 6. Native linter framework
 
-- [ ] `pkg/ccsyntax`: Go lexer (tokens mode) and tree-sitter (syntax mode)
-- [ ] `pkg/ccanalysis`: Analyzer, Pass, load modes
-- [ ] `analysistest` helper with `// want` comments ([ADR 009](architecture/009-testing-strategy.md))
-- [ ] First native linters (see table below)
-- [ ] Known-macro list in `pkg/ccsyntax`, offset-preserving blanking ([ADR 002](architecture/002-syntax-tree-source.md) item 8)
-- [ ] Macro config key and built-in sets: Windows calling conventions, id Tech (ADR 002 item 8)
-- [ ] Per-node "has problems" in `pkg/ccsyntax`; native linters skip `ERROR`/`MISSING` subtrees (ADR 002 item 10)
-- [ ] Experiment: blank inactive `#ifdef` branches from `-D`/`-U` flags (ADR 002 item 11)
+- [x] `pkg/ccsyntax`: Go lexer (tokens mode) and tree-sitter (syntax mode)
+- [x] `pkg/ccanalysis`: Analyzer, Pass, load modes
+- [x] `analysistest` helper with `// want` comments ([ADR 009](architecture/009-testing-strategy.md))
+- [x] First native linters (see table below)
+- [x] Known-macro list in `pkg/ccsyntax`, offset-preserving blanking ([ADR 002](architecture/002-syntax-tree-source.md) item 8)
+- [x] Macro config key and built-in sets: Windows calling conventions, id Tech (ADR 002 item 8)
+- [x] Per-node "has problems" in `pkg/ccsyntax`; native linters skip `ERROR`/`MISSING` subtrees (ADR 002 item 10)
+- [x] Experiment: blank inactive `#ifdef` branches from `-D`/`-U` flags (ADR 002 item 11)
+  - Result: flags are not needed, see the [Stage 6 report](spikes/stage-6-macros-and-conditionals.md).
 
 ## Stage 7. Issue processing
 

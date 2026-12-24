@@ -128,6 +128,8 @@ Use option 1.
    3. Target: under 2% now.
    4. Target: under 1% once `#ifdef` handling (item 11) exists.
    5. Error bytes are not a quality metric.
+   6. Met in Stage 6: about 0.5% for C and for C++.
+   7. Numbers: [Stage 6 report](../spikes/stage-6-macros-and-conditionals.md).
 7. `.h` language per path.
    1. A config setting with per-path overrides; default C.
    2. Exists now: `ccsyntax.LanguageForPath` maps `.h` to C.
@@ -136,15 +138,18 @@ Use option 1.
    5. Later: take the language from including TUs in `compile_commands.json`.
    6. Exists now: compiler flags of a header do that ([003](003-compilation-database.md)).
 8. Known-macro list.
-   1. Config entries: `NAME`, `NAME=body`, `NAME(params)=body`.
+   1. Config entries: `NAME`, `NAME(...)`, `NAME(params)=kept`.
    2. Built-in sets: Windows calling conventions; id Tech.
    3. Windows set: `APIENTRY`, `WINAPI`, `CALLBACK`, `FAR`, `PASCAL`.
    4. id Tech set: `ID_INLINE`, `QDECL`, event-table macros.
    5. Product version keeps byte offsets.
    6. It blanks names and arguments with spaces; it does not rewrite text.
    7. Exists now: `parsestats.ExpandMacros`, a spike aid that shifts offsets.
-   8. Scheduled: the product version in `pkg/ccsyntax`, Stage 6.
-   9. Scheduled: the config key and built-in sets, Stage 6.
+   8. Exists now: the product version, `ccsyntax.ParseWith`.
+   9. Exists now: `run.macros` with `sets` and `known`.
+   10. After `=` come the parts that stay: parameters or the macro's name.
+   11. `windows` is on by default; `idtech` is opt-in.
+   12. Macros are blanked only if that leaves fewer problems.
 9. Vendored and generated files are skipped by default.
    1. Default skip list covers common third-party dirs (`zlib`, `jpeg*`, SDK dirs).
    2. Data-table headers (only `{ … },` rows) count as generated.
@@ -157,20 +162,31 @@ Use option 1.
     1. A missed finding is better than a false one.
     2. `pkg/ccsyntax` exposes "has problems" per node for this.
     3. Exists now: `Tree.HasError`, `Tree.Problems`, `Tree.Stats` (per tree).
-    4. Scheduled: per-node check and the runner rule, Stage 6.
+    4. Exists now: `Node.HasProblem`, and `Tree.Reliable` for analyzers.
+    5. `Reliable` leaves out nodes with a problem inside.
+    6. It leaves out nodes in an `ERROR`, up to the enclosing function.
+    7. An `ERROR` around a function does not matter: it may wrap a good file.
 11. Next experiment, not blocking: blank inactive `#ifdef` branches.
     1. Use `-D` and `-U` names from build flags.
     2. Generalises `ccsyntax.BlankConstantConditionals` (`#if 0`, `#if 1` today).
     3. Trade-off: only one branch stays visible to linters.
-    4. Scheduled: Stage 6.
+    4. Done in Stage 6, with another rule.
+    5. Only conditionals that cut through a statement lose branches.
+    6. The first branch that is not `#if 0` stays.
+    7. Build flags are not used: they changed the result by 0.1 points at most.
+    8. All other conditionals keep every branch visible.
 12. Config key names are fixed in [006](006-config-format.md) when their stage lands.
-    1. Items 7 and 9 are in the JSON Schema; item 8 is not yet.
+    1. Items 7, 8 and 9 are in the JSON Schema.
 13. State of items 1–4.
     1. Exists now: `pkg/ccsyntax` over cgo, with the pins of item 4.3.
     2. Exists now: hidden `cci-lint debug parse` and `pkg/parsestats` (spike tooling).
-    3. Scheduled: the `tokens` lexer in `pkg/ccsyntax`, Stage 6.
-    4. Scheduled: load modes and the analyzer API in `pkg/ccanalysis`, Stage 6.
+    3. Exists now: the `tokens` lexer, `ccsyntax.Lex`.
+    4. Exists now: load modes and the analyzer API in `pkg/ccanalysis`.
     5. Reserved: the `semantic` mode, Stage 13.
+14. Speed of the tree.
+    1. Each question to tree-sitter is a cgo call.
+    2. So a tree is copied into Go once; linters walk the copy.
+    3. tree-sitter allocates with C `malloc`, not through Go callbacks.
 
 ## Consequences
 
@@ -188,7 +204,7 @@ Use option 1.
 3. A semantic rule written in Go must wait for the `semantic` mode.
 4. Macro-heavy projects need a macro list before native linters are useful.
 5. Linters stay quiet in broken regions, so some real findings are missed.
-6. `#ifdef`-split statements stay the main gap until item 11 lands.
+6. Of `#ifdef`-split statements, linters see one branch only.
 
 ### Neutral
 

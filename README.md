@@ -31,6 +31,8 @@ cci-lint compdb synth            # write it from the flags in the config
 ```
 
 Linters: `clang-tidy`, `compiler-warnings`, `cppcheck` and `line-length` by default; `include-cleaner` on request.
+Native linters need no tools and no build: try `cci-lint run --default=fast`.
+They check function size and complexity, include guards, unsafe functions, spelling, white space and more.
 The first run downloads the pinned tools. For good results, give it a `compile_commands.json`.
 Third-party directories and generated files are skipped by default; `-v` lists them.
 All config keys are listed in [.cci-lint.reference.yml](.cci-lint.reference.yml).
