@@ -82,6 +82,13 @@ var Analyzer = &ccanalysis.Analyzer{
       1. Language-agnostic; works on Windows.
       2. Declared under `linters.custom` with `type: process`.
    3. Go `.so` plugins are not supported.
+8. Builder methods arrive with the stage that needs them.
+   1. Now: `WithSince`, `WithURL`, `WithGroups`.
+   2. `WithTool`, `WithLoadMode`, `WithAutoFix` come in stages 3 to 7.
+9. Registry tests guard the rules.
+   1. Entries must be alphabetical.
+   2. Every linter needs `Since`, `URL` and a description.
+   3. Linter names must match `$defs.linterName` in the JSON Schema.
 
 ## Consequences
 

@@ -5,7 +5,28 @@ A fast linters runner for C and C++, in the spirit of golangci-lint.
 One binary. One config file. One output.
 It runs clang-tidy, cppcheck, clang-format, compiler warnings and its own native linters.
 
-> Status: design phase. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: early development. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Install
+
+```sh
+go install github.com/HardDie/cci-lint/cmd/cci-lint@latest
+```
+
+## Usage today
+
+```sh
+cci-lint run                     # lint the working directory, recursively
+cci-lint run src/ include/...    # lint some paths
+cci-lint run --output.json.path=stdout
+cci-lint linters                 # list enabled and disabled linters
+cci-lint config verify           # validate .cci-lint.yml
+```
+
+Only the `line-length` linter exists so far.
+All config keys are listed in [.cci-lint.reference.yml](.cci-lint.reference.yml).
+
+Exit codes: 0 clean, 1 issues found, 3 failure, 4 timeout, 5 no sources, 6 no config file.
 
 ## Planned usage
 

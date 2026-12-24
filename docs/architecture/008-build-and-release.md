@@ -36,9 +36,12 @@ Use option 1.
    4. `test:e2e`: runs the built binary on fixture projects.
    5. `lint`: golangci-lint on this repo.
    6. `fmt`, `generate` (schema, tool manifest), `release:snapshot`.
+   7. `test:e2e:update`: rewrites e2e golden files.
+   8. `ci`: lint, test, test:e2e and build, as CI runs them.
 3. CI workflow `ci.yml`, on push and PR.
    1. Matrix: ubuntu, macos, windows.
    2. Steps: `mise install`, `mise run lint`, `mise run test`, `mise run test:e2e`.
+   3. Lint runs once, on ubuntu; tests and build run on all three.
 4. Release workflow `release.yml`, on tag `v*`.
    1. Matrix of native runners, one per OS and arch.
    2. Linux builds run in an Alpine container: static musl binary.

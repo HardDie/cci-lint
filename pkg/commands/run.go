@@ -1,0 +1,150 @@
+package commands
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/HardDie/cci-lint/pkg/exitcodes"
+	"github.com/HardDie/cci-lint/pkg/fsutils"
+	"github.com/HardDie/cci-lint/pkg/lint"
+	"github.com/HardDie/cci-lint/pkg/lint/linter"
+	"github.com/HardDie/cci-lint/pkg/lint/lintersdb"
+	"github.com/HardDie/cci-lint/pkg/printers"
+	"github.com/HardDie/cci-lint/pkg/result/processors"
+)
+
+type runOptions struct {
+	timeout        time.Duration
+	concurrency    int
+	issuesExitCode int
+	textPath       string
+	jsonPath       string
+	linters        lintersFlags
+}
+
+func newRunCommand(o *rootOptions) *cobra.Command {
+	ro := &runOptions{}
+
+	cmd := &cobra.Command{
+		Use:   "run [paths...]",
+		Short: "Run the linters",
+		Long: "Run the enabled linters on C/C++ files.\n" +
+			"Directories are walked recursively; with no paths, the working directory is used.",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return ro.execute(cmd, o, args)
+		},
+	}
+
+	fs := cmd.Flags()
+	fs.DurationVar(&ro.timeout, "timeout", 0, "Stop after this duration, e.g. 5m (0 disables)")
+	fs.IntVarP(&ro.concurrency, "concurrency", "j", 0, "Linters run at once (0 = number of CPUs)")
+	fs.IntVar(&ro.issuesExitCode, "issues-exit-code", exitcodes.IssuesFound, "Exit code when issues are found")
+	fs.StringVar(&ro.textPath, "output.text.path", "", "Text output: stdout, stderr or a file")
+	fs.StringVar(&ro.jsonPath, "output.json.path", "", "JSON output: stdout, stderr or a file")
+	ro.linters.register(fs)
+
+	return cmd
+}
+
+func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string) error {
+	cfg, wd, err := o.loadConfig()
+	if err != nil {
+		return err
+	}
+
+	fs := cmd.Flags()
+	if fs.Changed("timeout") {
+		cfg.Run.Timeout = ro.timeout
+	}
+
+	if fs.Changed("concurrency") {
+		cfg.Run.Concurrency = ro.concurrency
+	}
+
+	if fs.Changed("output.text.path") {
+		cfg.Output.Formats.Text.Path = ro.textPath
+	}
+
+	if fs.Changed("output.json.path") {
+		cfg.Output.Formats.JSON.Path = ro.jsonPath
+	}
+
+	ro.linters.apply(fs, cfg)
+
+	log := o.log()
+	if cfg.ConfigFile != "" {
+		log.Infof("config file: %s", cfg.ConfigFile)
+	}
+
+	mgr, err := lintersdb.NewManager(cfg, lintersdb.NewLinterBuilder())
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	enabled, err := mgr.GetEnabledLinters()
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	if len(enabled) == 0 {
+		return exitcodes.New(exitcodes.Failure, errors.New("no linters enabled"))
+	}
+
+	files, err := fsutils.FindSources(wd, args)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	if len(files) == 0 {
+		return exitcodes.New(exitcodes.NoSourceFiles, errors.New("no C/C++ source files to analyze"))
+	}
+
+	log.Infof("linting %d files with %d linters", len(files), len(enabled))
+
+	ctx := cmd.Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	if cfg.Run.Timeout > 0 {
+		var cancel context.CancelFunc
+
+		ctx, cancel = context.WithTimeout(ctx, cfg.Run.Timeout)
+		defer cancel()
+	}
+
+	runner := lint.NewRunner(log.Child("runner"), cfg.Run.Concurrency)
+	issues, runErr := runner.Run(ctx, enabled, &linter.Context{Files: files, Log: log})
+
+	issues, err = processors.Run(issues,
+		processors.NewPathPrettifier(wd),
+		processors.NewSortResults(),
+	)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	p := printers.NewPrinter(cfg.Output.Formats, o.stdout, o.stderr, wd)
+	if err := p.Print(issues); err != nil {
+		return exitcodes.New(exitcodes.Failure, fmt.Errorf("can't print issues: %w", err))
+	}
+
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return exitcodes.New(exitcodes.Timeout,
+			fmt.Errorf("timeout exceeded after %s: try a larger --timeout", cfg.Run.Timeout))
+	}
+
+	if runErr != nil {
+		return exitcodes.New(exitcodes.Failure, runErr)
+	}
+
+	if len(issues) > 0 && ro.issuesExitCode != exitcodes.Success {
+		return exitcodes.New(ro.issuesExitCode, nil)
+	}
+
+	return nil
+}

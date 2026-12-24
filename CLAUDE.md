@@ -6,13 +6,14 @@
    3. Shipped as one binary per OS and arch.
 
 2. Current phase
-   1. Design only; no Go code yet.
-   2. Next work: Stage 1 in `docs/ROADMAP.md`.
+   1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
+   2. Next work: Stage 2, the tree-sitter spike.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
    2. `docs/architecture/`: ADRs; index in `INDEX.md`.
    3. `docs/use-cases/`: user scenarios; index in `INDEX.md`.
+   4. `docs/wiki/`: package notes for developers.
 
 4. Key decisions
    1. Layout mirrors golangci-lint: ADR 001.
@@ -32,3 +33,17 @@
 6. Adding a linter
    1. Follow ADR 005, section "Steps to add a linter".
    2. Keep `builder_linter.go` entries alphabetical; `nolintlint` last.
+   3. Add the name to `$defs.linterName` in `jsonschema/cci-lint.jsonschema.json`.
+   4. Add its settings to the schema and `.cci-lint.reference.yml`.
+
+7. Commands
+   1. `mise run ci`: everything CI runs.
+   2. `mise run test`: unit tests.
+   3. `mise run test:e2e`: builds the binary, runs `test/` fixtures.
+   4. `mise run test:e2e:update`: rewrites golden files after an intended output change.
+   5. `mise run lint`, `mise run fmt`: golangci-lint on this repo.
+
+8. Config rules
+   1. The JSON Schema is strict: unknown keys fail.
+   2. A new config key needs the struct field, schema entry and reference entry together.
+   3. `TestReferenceConfigIsValid` and `TestBuiltinLintersMatchSchema` catch drift.

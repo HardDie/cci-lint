@@ -1,0 +1,42 @@
+# Reference configuration: every key cci-lint supports, with its default.
+# Copy what you need into .cci-lint.yml (also .yaml, .toml or .json).
+# Schema: jsonschema/cci-lint.jsonschema.json
+
+# Configuration format version. Required. The only value is "1".
+version: "1"
+
+run:
+  # Stop the run after this duration. 0 disables the timeout.
+  # Default: 0
+  timeout: 5m
+  # Number of linters run at once. 0 means the number of CPUs.
+  # Default: 0
+  concurrency: 4
+
+linters:
+  # Base set of enabled linters: standard, fast, all, none.
+  # Default: standard
+  default: standard
+  # Linters added to the base set.
+  enable:
+    - line-length
+  # Linters removed from the base set.
+  disable: []
+
+  settings:
+    line-length:
+      # Longest allowed line, in columns.
+      # Default: 120
+      max: 120
+      # Column width of a tab stop.
+      # Default: 1
+      tab-width: 4
+
+output:
+  # Enabled formats. Path is stdout, stderr or a file.
+  # Default: text to stdout when no format is set.
+  formats:
+    text:
+      path: stdout
+    json:
+      path: cci-lint-report.json

@@ -1,0 +1,4 @@
+Enabled by your configuration linters:
+line-length: Reports lines longer than the limit. [standard, fast]
+
+Disabled by your configuration linters:

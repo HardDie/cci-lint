@@ -13,13 +13,15 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 1. Skeleton
 
-- [ ] Go module `github.com/HardDie/cci-lint`, `cmd/cci-lint`
-- [ ] `mise.toml`: pinned go, golangci-lint, gotestsum; tasks build, test, lint, fmt
-- [ ] Cobra commands: `run`, `linters`, `version`, `config path`, `config verify`
-- [ ] Config loader, JSON Schema, `.cci-lint.reference.yml` ([ADR 006](architecture/006-config-format.md))
-- [ ] `result.Issue`, text and json printers
-- [ ] `pkg/lint/linter` + `lintersdb` with one dummy linter
+- [x] Go module `github.com/HardDie/cci-lint`, `cmd/cci-lint`
+- [x] `mise.toml`: pinned go, golangci-lint, gotestsum; tasks build, test, lint, fmt
+- [x] Cobra commands: `run`, `linters`, `version`, `config path`, `config verify`
+- [x] Config loader, JSON Schema, `.cci-lint.reference.yml` ([ADR 006](architecture/006-config-format.md))
+- [x] `result.Issue`, text and json printers
+- [x] `pkg/lint/linter` + `lintersdb` with one linter (`line-length`, raw lines)
 - [ ] CI workflow on 3 OS ([ADR 008](architecture/008-build-and-release.md))
+  - Written in `.github/workflows/ci.yml`; tick after the first green run on GitHub.
+- [x] Unit tests and e2e tests with golden files (`mise run ci`)
 
 ## Stage 2. Syntax tree spike
 

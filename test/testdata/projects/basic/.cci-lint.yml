@@ -1,0 +1,6 @@
+version: "1"
+linters:
+  settings:
+    line-length:
+      max: 80
+      tab-width: 4

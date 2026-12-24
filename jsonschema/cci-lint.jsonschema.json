@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/HardDie/cci-lint/main/jsonschema/cci-lint.jsonschema.json",
+  "title": "cci-lint configuration",
+  "description": "Configuration file .cci-lint.yml (see docs/architecture/006-config-format.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version"],
+  "properties": {
+    "version": {
+      "description": "Configuration format version.",
+      "type": "string",
+      "enum": ["1"]
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout": {
+          "description": "Stop the run after this duration, e.g. 5m. 0 disables the timeout.",
+          "$ref": "#/$defs/duration"
+        },
+        "concurrency": {
+          "description": "Number of linters run at once. 0 means the number of CPUs.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "linters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "description": "Base set of enabled linters.",
+          "enum": ["standard", "fast", "all", "none"]
+        },
+        "enable": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/linterName" }
+        },
+        "disable": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/linterName" }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "line-length": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": {
+                  "description": "Longest allowed line, in columns.",
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tab-width": {
+                  "description": "Column width of a tab stop.",
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "formats": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": { "$ref": "#/$defs/simpleFormat" },
+            "json": { "$ref": "#/$defs/simpleFormat" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "linterName": {
+      "description": "Name of a built-in linter.",
+      "enum": ["line-length"]
+    },
+    "duration": {
+      "anyOf": [
+        { "type": "string", "pattern": "^(0|([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+)$" },
+        { "const": 0 }
+      ]
+    },
+    "simpleFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "stdout, stderr, or a file path.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

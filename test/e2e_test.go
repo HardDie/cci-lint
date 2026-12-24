@@ -1,0 +1,210 @@
+//go:build e2e
+
+// Package test holds end-to-end tests: they build the binary and run it on fixture projects.
+package test
+
+import (
+	"bytes"
+	"errors"
+	"flag"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+var update = flag.Bool("update", false, "rewrite golden files")
+
+var binary string
+
+func TestMain(m *testing.M) {
+	flag.Parse()
+
+	dir, err := os.MkdirTemp("", "cci-lint-e2e")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	binary = filepath.Join(dir, "cci-lint")
+	if runtime.GOOS == "windows" {
+		binary += ".exe"
+	}
+
+	build := exec.Command("go", "build", "-o", binary, "../cmd/cci-lint")
+	build.Stdout, build.Stderr = os.Stdout, os.Stderr
+
+	if err := build.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "build failed:", err)
+		os.Exit(1)
+	}
+
+	code := m.Run()
+
+	_ = os.RemoveAll(dir)
+	os.Exit(code)
+}
+
+// copyProject copies testdata/projects/<name> into a temp dir, so no parent config is found.
+func copyProject(t *testing.T, name string) string {
+	t.Helper()
+
+	src := filepath.Join("testdata", "projects", name)
+	dst := t.TempDir()
+
+	err := filepath.WalkDir(src, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+
+		rel, err := filepath.Rel(src, path)
+		if err != nil {
+			return err
+		}
+
+		target := filepath.Join(dst, rel)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o750)
+		}
+
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+
+		return os.WriteFile(target, data, 0o600)
+	})
+	require.NoError(t, err)
+
+	return dst
+}
+
+type result struct {
+	code   int
+	stdout string
+	stderr string
+}
+
+func cciLint(t *testing.T, dir string, args ...string) result {
+	t.Helper()
+
+	cmd := exec.Command(binary, args...)
+	cmd.Dir = dir
+
+	var out, errOut bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &errOut
+
+	err := cmd.Run()
+
+	code := 0
+
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) {
+		code = exitErr.ExitCode()
+	} else {
+		require.NoError(t, err)
+	}
+
+	return result{code: code, stdout: normalize(out.String()), stderr: errOut.String()}
+}
+
+// normalize makes Windows output comparable with golden files.
+func normalize(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	if runtime.GOOS == "windows" {
+		s = strings.ReplaceAll(s, `\\`, "/")
+		s = strings.ReplaceAll(s, `\`, "/")
+	}
+
+	return s
+}
+
+func golden(t *testing.T, name, got string) {
+	t.Helper()
+
+	p := filepath.Join("testdata", "golden", name)
+	if *update {
+		require.NoError(t, os.MkdirAll(filepath.Dir(p), 0o750))
+		require.NoError(t, os.WriteFile(p, []byte(got), 0o600))
+
+		return
+	}
+
+	want, err := os.ReadFile(p)
+	require.NoError(t, err, "run with -update to create golden files")
+	assert.Equal(t, normalize(string(want)), got)
+}
+
+func TestRun_Text(t *testing.T) {
+	r := cciLint(t, copyProject(t, "basic"), "run")
+
+	assert.Equal(t, 1, r.code, r.stderr)
+	golden(t, "basic.text", r.stdout)
+}
+
+func TestRun_JSON(t *testing.T) {
+	r := cciLint(t, copyProject(t, "basic"), "run", "--output.json.path=stdout")
+
+	assert.Equal(t, 1, r.code, r.stderr)
+	golden(t, "basic.json", r.stdout)
+}
+
+func TestRun_Subdir(t *testing.T) {
+	r := cciLint(t, copyProject(t, "basic"), "run", "include/...")
+
+	assert.Equal(t, 1, r.code, r.stderr)
+	assert.Equal(t, "include/util.h:3:1: line is 81 characters long, max is 80 (line-length)\n"+
+		"include/util.h:5:1: line is 90 characters long, max is 80 (line-length)\n", r.stdout)
+}
+
+func TestRun_Clean(t *testing.T) {
+	r := cciLint(t, copyProject(t, "basic"), "run", "--no-config")
+
+	assert.Equal(t, 0, r.code, r.stderr)
+	assert.Empty(t, r.stdout)
+}
+
+func TestRun_NoSources(t *testing.T) {
+	r := cciLint(t, t.TempDir(), "run")
+
+	assert.Equal(t, 5, r.code)
+	assert.Contains(t, r.stderr, "no C/C++ source files")
+}
+
+func TestRun_InvalidConfig(t *testing.T) {
+	dir := copyProject(t, "basic")
+	require.NoError(t, os.WriteFile(filepath.Join(dir, ".cci-lint.yml"), []byte("version: \"1\"\nlinter: {}\n"), 0o600))
+
+	r := cciLint(t, dir, "run")
+	assert.Equal(t, 3, r.code)
+	assert.Contains(t, r.stderr, "'linter' not allowed")
+
+	r = cciLint(t, dir, "config", "verify")
+	assert.Equal(t, 3, r.code)
+}
+
+func TestConfigVerify_Reference(t *testing.T) {
+	r := cciLint(t, ".", "config", "verify", "-c", filepath.Join("..", ".cci-lint.reference.yml"))
+	assert.Equal(t, 0, r.code, r.stderr)
+}
+
+func TestLinters(t *testing.T) {
+	r := cciLint(t, copyProject(t, "basic"), "linters")
+
+	assert.Equal(t, 0, r.code, r.stderr)
+	golden(t, "linters.text", r.stdout)
+}
+
+func TestVersion(t *testing.T) {
+	r := cciLint(t, t.TempDir(), "version")
+
+	assert.Equal(t, 0, r.code, r.stderr)
+	assert.True(t, strings.HasPrefix(r.stdout, "cci-lint has version "), r.stdout)
+}
