@@ -3,6 +3,10 @@ go = "1.27.5"
 golangci-lint = "2.16.0"
 gotestsum = "1.13.0"
 
+[env]
+# tree-sitter is linked through cgo (ADR 002, ADR 008).
+CGO_ENABLED = "1"
+
 [tasks.build]
 description = "Build cci-lint into bin/"
 run = "go build -trimpath -o bin/ ./cmd/cci-lint"
@@ -30,3 +34,12 @@ run = "golangci-lint fmt"
 [tasks.ci]
 description = "Everything CI runs"
 depends = ["lint", "test", "test:e2e", "build"]
+
+[tasks."spike:corpus"]
+description = "Fetch the Stage 2 parse corpus into .cache/spike/corpus (ADR 002)"
+run = "bash scripts/spike-corpus.sh"
+
+[tasks."spike:parse"]
+description = "Parse the corpus; results in .cache/spike/results (ADR 002)"
+depends = ["build"]
+run = "bash scripts/spike-parse.sh"

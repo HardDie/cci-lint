@@ -19,16 +19,22 @@ Tick a box only when the code, tests and docs for it are merged.
 - [x] Config loader, JSON Schema, `.cci-lint.reference.yml` ([ADR 006](architecture/006-config-format.md))
 - [x] `result.Issue`, text and json printers
 - [x] `pkg/lint/linter` + `lintersdb` with one linter (`line-length`, raw lines)
-- [ ] CI workflow on 3 OS ([ADR 008](architecture/008-build-and-release.md))
-  - Written in `.github/workflows/ci.yml`; tick after the first green run on GitHub.
+- [x] CI workflow on 3 OS ([ADR 008](architecture/008-build-and-release.md))
+  - Written in `.github/workflows/ci.yml`; first green run on GitHub done.
 - [x] Unit tests and e2e tests with golden files (`mise run ci`)
 
 ## Stage 2. Syntax tree spike
 
 - [ ] tree-sitter C/C++ via cgo, built in CI on 3 OS
-- [ ] Parse corpus: id Software C sources, one large C++ project
-- [ ] Report: `ERROR` node rate, parse time per file
-- [ ] Accept or revise [ADR 002](architecture/002-syntax-tree-source.md)
+  - `pkg/ccsyntax` and CI cgo setup written; tick after the first green run on GitHub.
+- [x] Parse corpus: id Software C sources, one large C++ project
+  - `mise run spike:corpus`, `mise run spike:parse`, hidden `cci-lint debug parse` written.
+  - Corpus: DOOM, Quake, Quake III Arena, DOOM-3-BFG at pinned commits.
+  - Raw results in `.cache/spike/results` (gitignored).
+- [x] Report: `ERROR` node rate, parse time per file
+  - [Stage 2 report](spikes/stage-2-tree-sitter.md): raw 13.5% of functions with problems, configured 1.2%.
+- [x] Accept or revise [ADR 002](architecture/002-syntax-tree-source.md)
+  - Accepted with revisions; scheduled parts added to Stages 3 and 6.
 
 ## Stage 3. Sources and flags
 
@@ -36,6 +42,9 @@ Tick a box only when the code, tests and docs for it are merged.
 - [ ] `compile_commands.json` loader and auto-discovery
 - [ ] Fallback flags and per-path overrides
 - [ ] `compdb detect`, `compdb wrap`, `compdb synth`, `compdb merge` ([ADR 003](architecture/003-compilation-database.md))
+- [ ] Default skip list for vendored dirs (`zlib`, `jpeg*`, SDK dirs) ([ADR 002](architecture/002-syntax-tree-source.md) item 9)
+- [ ] Data-table headers detected as generated (ADR 002 item 9)
+- [ ] `.h` language setting with per-path overrides, default C (ADR 002 item 7)
 
 ## Stage 4. Doctor
 
@@ -58,6 +67,10 @@ Tick a box only when the code, tests and docs for it are merged.
 - [ ] `pkg/ccanalysis`: Analyzer, Pass, load modes
 - [ ] `analysistest` helper with `// want` comments ([ADR 009](architecture/009-testing-strategy.md))
 - [ ] First native linters (see table below)
+- [ ] Known-macro list in `pkg/ccsyntax`, offset-preserving blanking ([ADR 002](architecture/002-syntax-tree-source.md) item 8)
+- [ ] Macro config key and built-in sets: Windows calling conventions, id Tech (ADR 002 item 8)
+- [ ] Per-node "has problems" in `pkg/ccsyntax`; native linters skip `ERROR`/`MISSING` subtrees (ADR 002 item 10)
+- [ ] Experiment: blank inactive `#ifdef` branches from `-D`/`-U` flags (ADR 002 item 11)
 
 ## Stage 7. Issue processing
 

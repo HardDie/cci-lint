@@ -18,7 +18,7 @@
 | Package | Role |
 |---|---|
 | `cmd/cci-lint` | `main`; fills version info from ldflags or Go build info |
-| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `version` |
+| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `version`; hidden `debug parse` |
 | `pkg/config` | config structs, loader, schema validation |
 | `jsonschema` | embedded `cci-lint.jsonschema.json` |
 | `pkg/lint/linter` | `Linter` interface, `Context`, registry entry `Config` |
@@ -31,3 +31,5 @@
 | `pkg/fsutils` | source file discovery |
 | `pkg/logutils` | leveled stderr logger |
 | `pkg/exitcodes` | exit codes and `ExitError` |
+| `pkg/ccsyntax` | tree-sitter C/C++ parsing (cgo); `Tree`, `Problems` (ERROR/MISSING nodes), `Stats`, `BlankConstantConditionals` |
+| `pkg/parsestats` | per-file parse stats for `cci-lint debug parse` (Stage 2 spike) |

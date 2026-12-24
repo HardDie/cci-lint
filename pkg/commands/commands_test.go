@@ -178,3 +178,85 @@ func TestUnknownCommand(t *testing.T) {
 	assert.Equal(t, exitcodes.Failure, code)
 	assert.Contains(t, errOut, "unknown command")
 }
+
+func TestDebugParse(t *testing.T) {
+	dir := project(t, map[string]string{
+		"src/a.c": "int a(void) { return 0; }\n",
+		"src/b.h": "class B { int f() { return 1; } };\n",
+	})
+
+	code, out, errOut := run("debug", "parse", "--h-lang", "c++", "--live", "-o", "r.json", "src")
+	require.Equal(t, exitcodes.Success, code, errOut)
+	assert.Contains(t, out, ".h parsed as c++; 0 files failed")
+	assert.Contains(t, out, "parse time:")
+
+	data, err := os.ReadFile(filepath.Join(dir, "r.json"))
+	require.NoError(t, err)
+	assert.Contains(t, string(data), `"path": "src/a.c"`)
+	assert.Contains(t, string(data), `"language": "c++"`)
+
+	code, _, errOut = run("debug", "parse", "-o", "r.csv", "src")
+	require.Equal(t, exitcodes.Success, code, errOut)
+
+	data, err = os.ReadFile(filepath.Join(dir, "r.csv"))
+	require.NoError(t, err)
+	assert.Contains(t, string(data), "src/b.h,c,")
+}
+
+func TestDebugParseFilters(t *testing.T) {
+	project(t, map[string]string{
+		"src/a.c":        "void APIENTRY a(void) { }\n",
+		"src/cpp/b.h":    "class B { int f() { return 1; } };\n",
+		"src/vendor/v.c": "int v(void) { return 0; }\n",
+	})
+
+	code, out, errOut := run("debug", "parse",
+		"--exclude", "/vendor/",
+		"--h-lang-path", "/cpp/=c++",
+		"--macro", "APIENTRY",
+		"--top", "3",
+		"-o", "r.csv", "src")
+	require.Equal(t, exitcodes.Success, code, errOut)
+	assert.Contains(t, out, ".h parsed as c (1 path rules); 0 files failed, 1 excluded")
+	assert.Contains(t, out, "macros expanded in 1 files")
+	assert.Contains(t, out, "all   files     2 ( 0.00% with problems)")
+	assert.Contains(t, out, "top 3 by error bytes:")
+
+	data, err := os.ReadFile("r.csv")
+	require.NoError(t, err)
+	assert.Contains(t, string(data), "src/cpp/b.h,c++,")
+	assert.NotContains(t, string(data), "vendor")
+}
+
+func TestDebugParseBadFilters(t *testing.T) {
+	project(t, map[string]string{"a.c": "int a;\n"})
+
+	for _, args := range [][]string{
+		{"--exclude", "("},
+		{"--h-lang-path", "x"},
+		{"--macro", "1X"},
+	} {
+		code, _, errOut := run(append([]string{"debug", "parse"}, args...)...)
+		assert.Equal(t, exitcodes.Failure, code, args)
+		assert.NotEmpty(t, errOut, args)
+	}
+}
+
+func TestDebugParseBadFlags(t *testing.T) {
+	project(t, map[string]string{"a.c": "int a;\n"})
+
+	code, _, errOut := run("debug", "parse", "--h-lang", "go")
+	assert.Equal(t, exitcodes.Failure, code)
+	assert.Contains(t, errOut, "unknown language")
+
+	code, _, errOut = run("debug", "parse", "--format", "xml")
+	assert.Equal(t, exitcodes.Failure, code)
+	assert.Contains(t, errOut, "unknown format")
+}
+
+func TestDebugIsHidden(t *testing.T) {
+	project(t, nil)
+
+	_, out, _ := run("--help")
+	assert.NotContains(t, out, "  debug ")
+}

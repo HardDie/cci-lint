@@ -1,6 +1,6 @@
 # 2. Syntax tree source for native linters
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026-12-24
 * **Authors:** @HardDie
 
@@ -51,6 +51,7 @@
    3. C++ grammar is weaker than C; expect more misparses there.
    4. Rules must stay syntactic or be clearly marked heuristic.
    5. cgo makes cross-compiling harder (see [008](008-build-and-release.md)).
+   6. Junk inside an inactive `#if 0` branch becomes an `ERROR` node.
 2. clang JSON AST limits.
    1. Useless without a correct compilation database.
    2. Doctor cannot ship it cheaply.
@@ -60,6 +61,16 @@
    4. JSON shape changes between LLVM versions.
    5. Style rules still need the lexer, because comments and spacing are gone.
 3. Shared limit: neither source knows the build's real macro set, unless flags exist.
+4. Spike evidence ([Stage 2 report](../spikes/stage-2-tree-sitter.md)).
+   1. Corpus: DOOM, Quake, Quake III Arena, DOOM-3-BFG; 2435 files, 37.6 MB.
+   2. 0 parse failures; p50 0.5–0.6 ms, p95 2–6 ms, worst file 44 ms.
+   3. Raw: 13.45% of functions have an `ERROR` or `MISSING` node.
+   4. Realistic setup plus a known-macro list: 1.20%.
+   5. Per language there: C 1.57%, C++ 0.96%.
+   6. So the 1% C target of item 5.4 is not met as written.
+   7. Three causes: unexpanded macros, wrong `.h` grammar, vendored and generated files.
+   8. Most of the rest: `#ifdef` splitting a statement (Quake III `MISSIONPACK`).
+   9. Error bytes overstate damage: one `ERROR` can wrap a file of clean functions.
 
 ## Considered options
 
@@ -76,6 +87,14 @@
 3. **Both from day one**
    1. Lost for now.
    2. Two tree models double the analyzer API before any linter exists.
+4. **Option 1 plus project configuration (after the spike)**
+   1. Won.
+   2. The remaining problems have known, configurable causes.
+   3. Macro list, `.h` language and excludes cut 13.45% to 1.20%.
+5. **Reject after the spike; use the clang AST instead**
+   1. Lost.
+   2. It needs a working build of each project (Win32, DOS, MFC).
+   3. The spike corpus has no such builds; that is the case tree-sitter covers.
 
 ## Decision
 
@@ -93,27 +112,83 @@ Use option 1.
 4. Linking: cgo with the official Go bindings.
    1. Binaries are built on native runners per OS ([008](008-build-and-release.md)).
    2. WASM through a pure-Go runtime is the fallback if cgo releases fail.
+   3. Pins: `go-tree-sitter` v0.25.0, `tree-sitter-c` v0.24.2, `tree-sitter-cpp` v0.23.4.
+   4. Spike code: `pkg/ccsyntax` (parse by extension, count `ERROR` and `MISSING`).
 5. A spike must pass before this ADR becomes Accepted.
    1. Build a cgo binary on Linux, macOS and Windows in CI.
    2. Parse a real corpus (id Software C sources, a C++ project).
    3. Measure the `ERROR` node rate and parse time.
    4. Target: under 1% of C functions affected by `ERROR` nodes.
+   5. Results: [Stage 2 report](../spikes/stage-2-tree-sitter.md).
+   6. Outcome: accepted with the revisions in items 6–13.
+   7. Item 5.1 waits for the first green CI run on GitHub (Stage 2).
+6. Quality target, replacing item 5.4.
+   1. Metric: functions with an `ERROR` or `MISSING` node inside.
+   2. Measured per language, on a configured project, not on raw files.
+   3. Target: under 2% now.
+   4. Target: under 1% once `#ifdef` handling (item 11) exists.
+   5. Error bytes are not a quality metric.
+7. `.h` language per path.
+   1. A config setting with per-path overrides; default C.
+   2. Exists now: `ccsyntax.LanguageForPath` maps `.h` to C.
+   3. Exists now: `debug parse --h-lang`, `--h-lang-path` (spike only).
+   4. Scheduled: the config setting, Stage 3.
+   5. Later: take the language from including TUs in `compile_commands.json`.
+8. Known-macro list.
+   1. Config entries: `NAME`, `NAME=body`, `NAME(params)=body`.
+   2. Built-in sets: Windows calling conventions; id Tech.
+   3. Windows set: `APIENTRY`, `WINAPI`, `CALLBACK`, `FAR`, `PASCAL`.
+   4. id Tech set: `ID_INLINE`, `QDECL`, event-table macros.
+   5. Product version keeps byte offsets.
+   6. It blanks names and arguments with spaces; it does not rewrite text.
+   7. Exists now: `parsestats.ExpandMacros`, a spike aid that shifts offsets.
+   8. Scheduled: the product version in `pkg/ccsyntax`, Stage 6.
+   9. Scheduled: the config key and built-in sets, Stage 6.
+9. Vendored and generated files are skipped by default.
+   1. Default skip list covers common third-party dirs (`zlib`, `jpeg*`, SDK dirs).
+   2. Data-table headers (only `{ … },` rows) count as generated.
+   3. Exists now: `debug parse --exclude` (spike only).
+   4. Scheduled: `run.skip-dirs` defaults and generated detection, Stage 3.
+10. Native linters report nothing inside `ERROR` or `MISSING` subtrees.
+    1. A missed finding is better than a false one.
+    2. `pkg/ccsyntax` exposes "has problems" per node for this.
+    3. Exists now: `Tree.HasError`, `Tree.Problems`, `Tree.Stats` (per tree).
+    4. Scheduled: per-node check and the runner rule, Stage 6.
+11. Next experiment, not blocking: blank inactive `#ifdef` branches.
+    1. Use `-D` and `-U` names from build flags.
+    2. Generalises `ccsyntax.BlankConstantConditionals` (`#if 0`, `#if 1` today).
+    3. Trade-off: only one branch stays visible to linters.
+    4. Scheduled: Stage 6.
+12. Config key names are fixed in [006](006-config-format.md) when their stage lands.
+    1. None are in the JSON Schema yet.
+13. State of items 1–4.
+    1. Exists now: `pkg/ccsyntax` over cgo, with the pins of item 4.3.
+    2. Exists now: hidden `cci-lint debug parse` and `pkg/parsestats` (spike tooling).
+    3. Scheduled: the `tokens` lexer in `pkg/ccsyntax`, Stage 6.
+    4. Scheduled: load modes and the analyzer API in `pkg/ccanalysis`, Stage 6.
+    5. Reserved: the `semantic` mode, Stage 13.
 
 ## Consequences
 
 ### Positive
 
-1. Native linters run with zero configuration.
+1. Native linters run with zero configuration on plain code.
 2. Fast: suitable for editor and pre-commit use.
 3. Style rules see comments, spacing and every `#if` branch.
+4. Measured on the spike corpus: about 12 MB/s on one core.
 
 ### Negative and risks
 
 1. cgo complicates the release pipeline.
 2. Syntactic C++ rules may misfire on ambiguous code.
 3. A semantic rule written in Go must wait for the `semantic` mode.
+4. Macro-heavy projects need a macro list before native linters are useful.
+5. Linters stay quiet in broken regions, so some real findings are missed.
+6. `#ifdef`-split statements stay the main gap until item 11 lands.
 
 ### Neutral
 
 1. The `semantic` mode stays a Proposed extension.
 2. Its trigger: a valuable rule that clang-tidy cannot express.
+3. Parse time is not a bottleneck next to clang-tidy or cppcheck.
+4. The spike tooling (`debug parse`, `scripts/spike-*.sh`) stays for re-measuring.

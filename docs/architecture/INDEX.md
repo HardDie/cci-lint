@@ -3,7 +3,7 @@
 | ID | Title | Status |
 |---|---|---|
 | [001](001-vision-and-reference-architecture.md) | Vision and reference architecture | Accepted |
-| [002](002-syntax-tree-source.md) | Syntax tree source for native linters | Proposed |
+| [002](002-syntax-tree-source.md) | Syntax tree source for native linters | Accepted |
 | [003](003-compilation-database.md) | Compilation database and fallback flags | Accepted |
 | [004](004-tool-provisioning-doctor.md) | Tool provisioning: doctor | Accepted |
 | [005](005-linter-api-and-registry.md) | Linter API, registry and plugins | Accepted |

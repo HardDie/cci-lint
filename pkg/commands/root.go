@@ -67,6 +67,7 @@ func newRootCommand(o *rootOptions) *cobra.Command {
 		newLintersCommand(o),
 		newConfigCommand(o),
 		newVersionCommand(o),
+		newDebugCommand(o),
 	)
 
 	return root

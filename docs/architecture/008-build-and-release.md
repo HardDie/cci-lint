@@ -42,11 +42,14 @@ Use option 1.
    1. Matrix: ubuntu, macos, windows.
    2. Steps: `mise install`, `mise run lint`, `mise run test`, `mise run test:e2e`.
    3. Lint runs once, on ubuntu; tests and build run on all three.
+   4. cgo is on: `CGO_ENABLED=1` in `mise.toml` `[env]`.
+   5. Windows gets gcc from MSYS2 UCRT64 (`msys2/setup-msys2`).
 4. Release workflow `release.yml`, on tag `v*`.
    1. Matrix of native runners, one per OS and arch.
    2. Linux builds run in an Alpine container: static musl binary.
    3. Final job: archives, `SHA256SUMS`, build provenance attestation.
    4. Upload to a GitHub release.
+   5. Static Linux link flags: `-linkmode external -extldflags -static`.
 5. Later channels: install script, Homebrew tap, Scoop, Docker image.
 
 ## Consequences

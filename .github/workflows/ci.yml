@@ -24,7 +24,19 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      # cgo needs a C compiler; Windows gets gcc from MSYS2 UCRT64.
+      - if: runner.os == 'Windows'
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: Add-Content $env:GITHUB_PATH "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin"
       - uses: jdx/mise-action@v5
+      - run: mise exec -- go env CGO_ENABLED CC
       - run: mise run test
       - run: mise run test:e2e
       - run: mise run build

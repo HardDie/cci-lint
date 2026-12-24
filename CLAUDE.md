@@ -7,17 +7,20 @@
 
 2. Current phase
    1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
-   2. Next work: Stage 2, the tree-sitter spike.
+   2. Stage 2 (tree-sitter spike) done, except its CI box.
+   3. That box waits for the first green GitHub run.
+   4. Next work: Stage 3, sources and flags.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
    2. `docs/architecture/`: ADRs; index in `INDEX.md`.
    3. `docs/use-cases/`: user scenarios; index in `INDEX.md`.
    4. `docs/wiki/`: package notes for developers.
+   5. `docs/spikes/`: spike reports, e.g. the Stage 2 tree-sitter report.
 
 4. Key decisions
    1. Layout mirrors golangci-lint: ADR 001.
-   2. Native linters: tree-sitter syntax, Go lexer tokens: ADR 002 (Proposed).
+   2. Native linters: tree-sitter syntax, Go lexer tokens: ADR 002.
    3. Flags: `compile_commands.json`, fallback config, `compdb` generators: ADR 003.
    4. Tools: pinned static binaries via `doctor`: ADR 004.
    5. One `Linter` interface; registry in `builder_linter.go`: ADR 005.
@@ -42,8 +45,17 @@
    3. `mise run test:e2e`: builds the binary, runs `test/` fixtures.
    4. `mise run test:e2e:update`: rewrites golden files after an intended output change.
    5. `mise run lint`, `mise run fmt`: golangci-lint on this repo.
+   6. `mise run spike:corpus`: fetch the Stage 2 parse corpus into `.cache/spike/`.
+   7. `mise run spike:parse`: parse it with hidden `cci-lint debug parse`.
 
 8. Config rules
    1. The JSON Schema is strict: unknown keys fail.
    2. A new config key needs the struct field, schema entry and reference entry together.
    3. `TestReferenceConfigIsValid` and `TestBuiltinLintersMatchSchema` catch drift.
+
+9. cgo
+   1. `pkg/ccsyntax` links tree-sitter through cgo.
+   2. `mise.toml` sets `CGO_ENABLED=1`.
+   3. A C compiler must be on `PATH`.
+   4. Windows CI gets gcc from MSYS2 UCRT64.
+   5. Analyzers import `pkg/ccsyntax`, never tree-sitter: ADR 002.
