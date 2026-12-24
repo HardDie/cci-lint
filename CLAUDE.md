@@ -7,8 +7,8 @@
 
 2. Current phase
    1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
-   2. Stage 2 (tree-sitter spike) done, except its CI box.
-   3. That box waits for the first green GitHub run.
+   2. Stage 2 (tree-sitter spike) done.
+   3. cgo CI on 3 OS is green on GitHub.
    4. Next work: Stage 3, sources and flags.
 
 3. Docs map

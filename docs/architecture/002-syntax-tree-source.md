@@ -121,7 +121,7 @@ Use option 1.
    4. Target: under 1% of C functions affected by `ERROR` nodes.
    5. Results: [Stage 2 report](../spikes/stage-2-tree-sitter.md).
    6. Outcome: accepted with the revisions in items 6–13.
-   7. Item 5.1 waits for the first green CI run on GitHub (Stage 2).
+   7. Item 5.1 is met: cgo CI on 3 OS is green on GitHub.
 6. Quality target, replacing item 5.4.
    1. Metric: functions with an `ERROR` or `MISSING` node inside.
    2. Measured per language, on a configured project, not on raw files.

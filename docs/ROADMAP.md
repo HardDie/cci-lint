@@ -25,8 +25,8 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 2. Syntax tree spike
 
-- [ ] tree-sitter C/C++ via cgo, built in CI on 3 OS
-  - `pkg/ccsyntax` and CI cgo setup written; tick after the first green run on GitHub.
+- [x] tree-sitter C/C++ via cgo, built in CI on 3 OS
+  - `pkg/ccsyntax` and CI cgo setup written; first green run on GitHub done.
 - [x] Parse corpus: id Software C sources, one large C++ project
   - `mise run spike:corpus`, `mise run spike:parse`, hidden `cci-lint debug parse` written.
   - Corpus: DOOM, Quake, Quake III Arena, DOOM-3-BFG at pinned commits.
