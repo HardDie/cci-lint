@@ -126,3 +126,30 @@ func TestIntegration_MacOS(t *testing.T) {
 		"b.c": {linterName + ": unused include <math.h>"},
 	}, byFile(issues))
 }
+
+func TestIntegration_Fix(t *testing.T) {
+	p := newProject(t, map[string]string{
+		"a.c":      "#include \"my.h\"\r\n#include \"unused.h\" // why\r\n#include \"unused2.h\"\r\nint f(void) { return my(); }\r\n",
+		"b.c":      source, // also misses an include
+		"deep.h":   deepH,
+		"my.h":     myH,
+		"unused.h": unusedH, "unused2.h": unusedH,
+	}, map[string][][]string{"a.c": {{"cc", "-I.", "a.c"}}, "b.c": {{"cc", "-I.", "b.c"}}}, nil)
+	p.lc.Fix = true
+
+	issues, err := run(t, p, nil)
+	require.NoError(t, err)
+
+	rest := applyFixes(t, issues)
+	want := map[string][]string{"b.c": {linterName + `: unused include "unused.h"`, linterName + `: missing include "deep.h"`}}
+	assert.Equal(t, want, byFile(rest))
+
+	text, err := os.ReadFile(p.path("a.c"))
+	require.NoError(t, err)
+	assert.Equal(t, "#include \"my.h\"\r\nint f(void) { return my(); }\r\n", string(text))
+
+	issues, err = run(t, p, nil)
+	require.NoError(t, err)
+	assert.Equal(t, want, byFile(issues))
+	assert.Equal(t, issues, applyFixes(t, issues))
+}

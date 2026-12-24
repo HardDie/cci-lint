@@ -16,3 +16,4 @@ misspell: Reports commonly misspelled English words in comments and strings. [fa
 nesting-depth: Reports functions with deeply nested control statements. [fast]
 todo-comments: Reports comments that start with TODO, FIXME and similar keywords. [fast]
 whitespace: Reports trailing white space, blank lines at the edges of blocks and wrong ends of files. [fast]
+nolintlint: Reports nolint directives that are malformed, unknown, unused or without a reason. [fast]

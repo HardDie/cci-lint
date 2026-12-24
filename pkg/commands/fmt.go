@@ -150,7 +150,7 @@ func writeChanges(ctx context.Context, changes []ccformatters.Change, log loguti
 			return errInterrupted
 		}
 
-		if err := replaceFile(c.File, c.Old, c.New); err != nil {
+		if err := fsutils.ReplaceFile(c.File, c.Old, c.New); err != nil {
 			return fmt.Errorf("can't write %s: %w", c.File, err)
 		}
 

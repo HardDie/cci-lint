@@ -1,0 +1,38 @@
+# Lints the changed lines of a pull request. Copy to .github/workflows/cci-lint.yml.
+name: cci-lint
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cci-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history: cci-lint looks for the commit where the branch started.
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+
+      # The pinned clang-tidy, cppcheck and others.
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/cci-lint
+          key: cci-lint-tools-${{ runner.os }}-${{ runner.arch }}
+
+      - run: go install github.com/HardDie/cci-lint/cmd/cci-lint@latest
+
+      # Use what fits your build, see "cci-lint compdb detect".
+      # Without a database, set run.fallback in .cci-lint.yml and drop this step.
+      - run: cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - run: cci-lint run --new-from-merge-base="origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}

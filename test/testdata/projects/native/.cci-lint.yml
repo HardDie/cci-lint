@@ -11,3 +11,5 @@ linters:
     function-length: {lines: 12, statements: 6}
     line-length: {max: 60}
     nesting-depth: {max: 2}
+issues:
+  uniq-by-line: false

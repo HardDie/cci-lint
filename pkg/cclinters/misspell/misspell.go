@@ -125,14 +125,34 @@ func run(p *ccanalysis.Pass, dict *dictionary) {
 		buf       []byte
 		directive string
 		prev      ccsyntax.Token
+		names     map[string]bool
 	)
+
+	const message = "`%s` is a misspelling of `%s`"
+
+	// The correction in a comment is a fix, unless the code has the same typo as a name.
+	comment := func(pos ccsyntax.Position, word, correction string) {
+		if names == nil {
+			names = identifiers(p)
+		}
+
+		if names[word] || strings.ContainsAny(correction, "*/\\\r\n") {
+			p.Reportf(pos, message, word, correction)
+			return
+		}
+
+		p.ReportFix(pos, pos.Offset, pos.Offset+len(word), correction, message, word, correction)
+	}
+
+	// No fix: the string is a part of what the program does.
+	literal := func(pos ccsyntax.Position, word, correction string) { p.Reportf(pos, message, word, correction) }
 
 	for _, tok := range p.Tokens() {
 		switch {
 		case tok.IsComment():
 			buf = append(buf[:0], p.Src[tok.Pos.Offset:tok.End]...)
 			blankCommentMarks(buf)
-			checkText(p, tok.Pos, buf, dict)
+			checkText(tok.Pos, buf, dict, comment)
 
 			continue
 		case tok.Directive && tok.FirstOnLine && tok.Is(p.Src, "#"):
@@ -142,11 +162,23 @@ func run(p *ccanalysis.Pass, dict *dictionary) {
 		case tok.Kind == ccsyntax.TokenString && (!tok.Directive || hasProse(directive)):
 			buf = append(buf[:0], p.Src[tok.Pos.Offset:tok.End]...)
 			blankStringMarks(buf)
-			checkText(p, tok.Pos, buf, dict)
+			checkText(tok.Pos, buf, dict, literal)
 		}
 
 		prev = tok
 	}
+}
+
+func identifiers(p *ccanalysis.Pass) map[string]bool {
+	res := map[string]bool{}
+
+	for _, tok := range p.Tokens() {
+		if tok.Kind == ccsyntax.TokenIdent {
+			res[tok.Text(p.Src)] = true
+		}
+	}
+
+	return res
 }
 
 // hasProse tells directives whose strings are for people from those with file names and the like.

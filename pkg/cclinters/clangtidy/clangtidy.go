@@ -47,8 +47,11 @@ type job struct {
 	// db is the index of the compilation database to use.
 	db     int
 	checks string
+	// export is the file for the fixes, or "".
+	export string
 
 	report report
+	fixes  []exportedDiagnostic
 	err    error
 }
 
@@ -75,6 +78,14 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		dirs[i] = dir
 	}
 
+	if lc.Fix {
+		remove, err := planExport(jobs)
+		if err != nil {
+			return nil, err
+		}
+		defer remove()
+	}
+
 	env := toolrun.ClangEnv()
 
 	issues, err := toolrun.ForEach(ctx, lc.Pool, jobs, func(ctx context.Context, j *job) ([]result.Issue, error) {
@@ -89,7 +100,14 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		}
 
 		// All entries of a database have the same directory per file, and paths are relative to it.
-		j.report, j.err = parse(out, directoryOf(dbs[j.db], j.file))
+		dir := directoryOf(dbs[j.db], j.file)
+		j.report, j.err = parse(out, dir)
+
+		if j.export != "" {
+			if j.fixes, err = readExport(j.export, dir); err != nil {
+				lc.Log.Warnf("no fixes from clang-tidy for %s: %v", j.file, err)
+			}
+		}
 
 		return j.report.issues, nil
 	})
@@ -101,7 +119,11 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		err = joinErrors(jobs)
 	}
 
-	return lc.Reportable(issues), err
+	addFixes(issues, jobs)
+	issues = lc.Reportable(issues)
+	renameEdits(issues)
+
+	return issues, err
 }
 
 func arguments(j *job, dbDir, configFile string) []string {
@@ -118,6 +140,10 @@ func arguments(j *job, dbDir, configFile string) []string {
 
 	if configFile != "" {
 		args = append(args, "--config-file="+configFile)
+	}
+
+	if j.export != "" {
+		args = append(args, "--export-fixes="+j.export)
 	}
 
 	return append(args, j.file)

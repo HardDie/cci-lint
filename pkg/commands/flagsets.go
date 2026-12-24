@@ -1,6 +1,10 @@
 package commands
 
 import (
+	"fmt"
+	"path/filepath"
+	"strings"
+
 	"github.com/spf13/pflag"
 
 	"github.com/HardDie/cci-lint/pkg/config"
@@ -32,4 +36,64 @@ func (f *lintersFlags) apply(fs *pflag.FlagSet, cfg *config.Config) {
 	if fs.Changed("disable") {
 		cfg.Linters.Disable = append(cfg.Linters.Disable, f.disable...)
 	}
+}
+
+// issuesFlags are the flags for "issues" in the config.
+type issuesFlags struct {
+	config.Issues
+}
+
+var diffFlags = []string{"new", "staged", "new-from-rev", "new-from-merge-base", "new-from-patch"}
+
+func (f *issuesFlags) register(fs *pflag.FlagSet) {
+	fs.BoolVar(&f.New, "new", false, "Report only issues in uncommitted changes, untracked files included")
+	fs.BoolVar(&f.Staged, "staged", false, "Report only issues in the changes of the git index, for pre-commit hooks")
+	fs.StringVar(&f.NewFromRev, "new-from-rev", "", "Report only issues in changes since this revision")
+	fs.StringVar(&f.NewFromMergeBase, "new-from-merge-base", "", "Report only issues in changes since the merge base with this branch")
+	fs.StringVar(&f.NewFromPatch, "new-from-patch", "", "Report only issues in the changes of this unified diff")
+	fs.BoolVar(&f.WholeFiles, "whole-files", false, "With the flags above: report all issues of changed files")
+	fs.BoolVar(&f.Fix, "fix", false, "Make the changes that linters and formatters suggest")
+	fs.IntVar(&f.MaxPerLinter, "max-issues-per-linter", 0, "Most issues of one linter (0 = all)")
+	fs.IntVar(&f.MaxSame, "max-same-issues", 0, "Most issues with the same text (0 = all)")
+	fs.BoolVar(&f.UniqByLine, "uniq-by-line", false, "Report one issue per line")
+}
+
+// apply overrides the config with flags the user actually set. A diff mode replaces the one of the config.
+func (f *issuesFlags) apply(fs *pflag.FlagSet, cfg *config.Config, wd string) error {
+	var modes []string
+
+	for _, name := range diffFlags {
+		if fs.Changed(name) {
+			modes = append(modes, "--"+name)
+		}
+	}
+
+	if len(modes) > 1 {
+		return fmt.Errorf("%s can't be used together", strings.Join(modes, " and "))
+	}
+
+	if len(modes) > 0 {
+		cfg.Issues.ClearDiffMode()
+		cfg.Issues.New, cfg.Issues.Staged = f.New, f.Staged
+		cfg.Issues.NewFromRev, cfg.Issues.NewFromMergeBase = f.NewFromRev, f.NewFromMergeBase
+
+		// A path in the config is relative to the config, one from a flag is not.
+		if cfg.Issues.NewFromPatch = f.NewFromPatch; f.NewFromPatch != "" && !filepath.IsAbs(f.NewFromPatch) {
+			cfg.Issues.NewFromPatch = filepath.Join(wd, f.NewFromPatch)
+		}
+	}
+
+	for name, set := range map[string]func(){
+		"whole-files":           func() { cfg.Issues.WholeFiles = f.WholeFiles },
+		"fix":                   func() { cfg.Issues.Fix = f.Fix },
+		"max-issues-per-linter": func() { cfg.Issues.MaxPerLinter = f.MaxPerLinter },
+		"max-same-issues":       func() { cfg.Issues.MaxSame = f.MaxSame },
+		"uniq-by-line":          func() { cfg.Issues.UniqByLine = f.UniqByLine },
+	} {
+		if fs.Changed(name) {
+			set()
+		}
+	}
+
+	return nil
 }

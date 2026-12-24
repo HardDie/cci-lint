@@ -153,6 +153,16 @@ linters:
       # Deepest allowed nesting of control statements in a function.
       # Default: 5
       max: 5
+    nolintlint:
+      # Report directives that suppress nothing.
+      # Default: true
+      unused: true
+      # Report directives without a reason: // nolint:cppcheck // reason
+      # Default: false
+      require-reason: false
+      # Report directives without linter names.
+      # Default: false
+      require-specific: false
     todo-comments:
       # Words at the start of a comment line, spelled as here.
       # In another case they count before ":" or "(", after "\" or "@", or alone on the line.
@@ -236,6 +246,77 @@ linters:
     # disable: lint generated files too.
     # Default: lax
     generated: lax
+    # Drop issues in files that match, regexes as in run.skip-dirs.
+    # The files are still linted, so sources that include them are checked right.
+    # Default: []
+    paths:
+      - ^src/legacy/
+    # Drop issues that match all fields of a rule. At least two fields are needed;
+    # path and path-except count as one.
+    # Default: []
+    rules:
+      - linters:
+          - function-length
+          - cyclomatic
+        path: _test\.c$
+      - linters:
+          - cppcheck
+        # Regex on the text of the issue.
+        text: uninitvar
+        # Regex on the source line.
+        source: ^\s*ASSERT
+        # Everywhere but here.
+        path-except: ^src/core/
+    # Log paths and rules that matched nothing.
+    # Default: false
+    warn-unused: true
+
+# Which of the found issues are reported.
+issues:
+  # Most issues of one linter. 0 means all.
+  # Default: 50
+  max-issues-per-linter: 50
+  # Most issues with the same text. 0 means all.
+  # Default: 3
+  max-same-issues: 3
+  # Report one issue per line.
+  # Default: true
+  uniq-by-line: true
+  # Diff modes: only issues on changed lines. At most one of these five may be set.
+  # They need git, except for new-from-patch. A command line flag replaces the one from here.
+  # Uncommitted changes, untracked files included.
+  # Default: false
+  new: false
+  # Changes in the git index, for pre-commit hooks.
+  # Default: false
+  staged: false
+  # Changes since a revision.
+  # Default: none
+  new-from-rev: ""
+  # Changes since the merge base with a branch, for pull requests.
+  # Default: none
+  new-from-merge-base: origin/main
+  # Changes in a unified diff, a file relative to this one.
+  # Default: none
+  new-from-patch: ""
+  # In a diff mode, report all issues of changed files, not only those on changed lines.
+  # Default: false
+  whole-files: false
+  # Make the changes that linters suggest.
+  # Default: false
+  fix: false
+
+severity:
+  # Severity of issues that no rule matches: any word, usually error, warning or info.
+  # @linter keeps the one that the linter gave.
+  # Default: "@linter"
+  default: "@linter"
+  # The first match sets the severity. Fields as in linters.exclusions.rules; one is enough.
+  # Default: []
+  rules:
+    - linters:
+        - todo-comments
+      severity: info
 
 # Formatters rewrite files with "cci-lint fmt". "run" reports the files that they would change.
 formatters:

@@ -9,8 +9,8 @@
    1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
    2. Stage 2 (tree-sitter spike) done.
    3. cgo CI on 3 OS is green on GitHub.
-   4. Stages 3 to 6 done.
-   5. Next work: Stage 7, issue processing.
+   4. Stages 3 to 7 done.
+   5. Next work: Stage 8, `idtech` preset.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -27,6 +27,7 @@
    5. One `Linter` interface; registry in `builder_linter.go`: ADR 005.
    6. Config `.cci-lint.yml`, golangci-lint v2 shape: ADR 006.
    7. Presets `idtech` (ADR 010); MISRA C, CERT C, Linux kernel (ADR 011).
+   8. Order of issue processing: ADR 013.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).

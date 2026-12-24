@@ -15,6 +15,21 @@ type Issue struct {
 	Text       string
 	Severity   string `json:",omitempty"`
 	Pos        Position
+	// Fix changes the code so that the issue goes away; nil if there is no safe change.
+	Fix *Fix `json:"-"`
+}
+
+// Fix is a set of edits that belong together: all of them are made, or none.
+type Fix struct {
+	Edits []Edit
+}
+
+// Edit replaces the bytes from Start up to End, offsets in the file as it was linted.
+type Edit struct {
+	// Filename is absolute.
+	Filename   string
+	Start, End int
+	NewText    string
 }
 
 // FilePath returns the file the issue belongs to.

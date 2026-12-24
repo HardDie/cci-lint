@@ -63,6 +63,15 @@ func (p *Pass) Reportf(pos ccsyntax.Position, format string, args ...any) {
 	})
 }
 
+// ReportFix adds an issue at pos with a fix: the bytes from start up to end become newText.
+// The fix must be right in all cases, because "run --fix" makes it without asking.
+func (p *Pass) ReportFix(pos ccsyntax.Position, start, end int, newText, format string, args ...any) {
+	p.Reportf(pos, format, args...)
+	p.issues[len(p.issues)-1].Fix = &result.Fix{
+		Edits: []result.Edit{{Filename: p.File, Start: start, End: end, NewText: newText}},
+	}
+}
+
 // file has what the analyzers share. They run one after another, so there are no locks.
 type file struct {
 	path   string

@@ -10,6 +10,8 @@ Use `pkg/cclinters/linelength` as the template.
 6. Write tests with `analysistest`: files in `testdata/` with `// want "regexp"` comments on the lines that must be reported (`want:-1` or `want:+2` moves the line). `cci-lint debug parse` helps with files that do not parse. Add an e2e fixture case if the output format matters.
 7. Run `mise run ci`.
 
+If the linter knows a change that is right in all cases, report with `Pass.ReportFix`; `run --fix` makes it without asking.
+
 ## Wrapping an external tool
 
 Use `pkg/cclinters/clangtidy` as the template.

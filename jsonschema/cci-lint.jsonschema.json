@@ -305,6 +305,24 @@
                 }
               }
             },
+            "nolintlint": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "unused": {
+                  "description": "Report directives that suppress nothing.",
+                  "type": "boolean"
+                },
+                "require-reason": {
+                  "description": "Report directives without a reason.",
+                  "type": "boolean"
+                },
+                "require-specific": {
+                  "description": "Report directives without linter names.",
+                  "type": "boolean"
+                }
+              }
+            },
             "todo-comments": {
               "type": "object",
               "additionalProperties": false,
@@ -440,6 +458,35 @@
             "generated": {
               "description": "How generated files are detected and skipped.",
               "enum": ["lax", "strict", "disable"]
+            },
+            "paths": {
+              "description": "Issues in files that match are dropped. The files are still linted.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/pathRegex" }
+            },
+            "rules": {
+              "description": "Issues that match all fields of a rule are dropped. At least two fields are needed.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "linters": {
+                    "description": "Linter or formatter names, or typecheck.",
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/issueSource" }
+                  },
+                  "path": { "$ref": "#/$defs/pathRegex" },
+                  "path-except": { "$ref": "#/$defs/pathRegex" },
+                  "text": { "$ref": "#/$defs/textRegex" },
+                  "source": { "$ref": "#/$defs/textRegex" }
+                }
+              }
+            },
+            "warn-unused": {
+              "description": "Log paths and rules that matched nothing.",
+              "type": "boolean"
             }
           }
         }
@@ -473,6 +520,91 @@
                   "type": "string",
                   "minLength": 1
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "issues": {
+      "description": "Which of the found issues are reported.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max-issues-per-linter": {
+          "description": "Most issues of one linter. 0 means all.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "max-same-issues": {
+          "description": "Most issues with the same text. 0 means all.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "uniq-by-line": {
+          "description": "Report one issue per line.",
+          "type": "boolean"
+        },
+        "new": {
+          "description": "Only issues in uncommitted changes, untracked files included.",
+          "type": "boolean"
+        },
+        "staged": {
+          "description": "Only issues in the changes of the git index.",
+          "type": "boolean"
+        },
+        "new-from-rev": {
+          "description": "Only issues in changes since this revision.",
+          "type": "string"
+        },
+        "new-from-merge-base": {
+          "description": "Only issues in changes since the merge base with this branch.",
+          "type": "string"
+        },
+        "new-from-patch": {
+          "description": "Only issues in the changes of this unified diff, a file relative to the config file.",
+          "type": "string"
+        },
+        "whole-files": {
+          "description": "In a diff mode, report all issues of changed files, not only those on changed lines.",
+          "type": "boolean"
+        },
+        "fix": {
+          "description": "Make the changes that linters suggest.",
+          "type": "boolean"
+        }
+      }
+    },
+    "severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "description": "Severity of issues that no rule matches. @linter keeps the one of the linter.",
+          "type": "string",
+          "minLength": 1
+        },
+        "rules": {
+          "description": "The first rule that matches an issue sets its severity.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["severity"],
+            "properties": {
+              "linters": {
+                "description": "Linter or formatter names, or typecheck.",
+                "type": "array",
+                "items": { "$ref": "#/$defs/issueSource" }
+              },
+              "path": { "$ref": "#/$defs/pathRegex" },
+              "path-except": { "$ref": "#/$defs/pathRegex" },
+              "text": { "$ref": "#/$defs/textRegex" },
+              "source": { "$ref": "#/$defs/textRegex" },
+              "severity": {
+                "description": "Any word, usually error, warning or info. @linter keeps the one of the linter.",
+                "type": "string",
+                "minLength": 1
               }
             }
           }
@@ -527,8 +659,21 @@
         "misspell",
         "nesting-depth",
         "todo-comments",
-        "whitespace"
+        "whitespace",
+        "nolintlint"
       ]
+    },
+    "issueSource": {
+      "anyOf": [
+        { "$ref": "#/$defs/linterName" },
+        { "$ref": "#/$defs/formatterName" },
+        { "const": "typecheck" }
+      ]
+    },
+    "textRegex": {
+      "description": "Go regular expression (RE2).",
+      "type": "string",
+      "minLength": 1
     },
     "formatterName": {
       "description": "Name of a built-in formatter.",

@@ -1,0 +1,6 @@
+# Lints staged changes before each commit. Copy to .pre-commit-config.yaml.
+repos:
+  - repo: https://github.com/HardDie/cci-lint
+    rev: main # better a commit or a release
+    hooks:
+      - id: cci-lint

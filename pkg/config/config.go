@@ -14,6 +14,8 @@ type Config struct {
 	Tools      Tools      `mapstructure:"tools"`
 	Formatters Formatters `mapstructure:"formatters"`
 	Output     Output     `mapstructure:"output"`
+	Issues     Issues     `mapstructure:"issues"`
+	Severity   Severity   `mapstructure:"severity"`
 
 	// ConfigFile is the absolute path of the loaded file, or "" when defaults are used.
 	ConfigFile string `mapstructure:"-"`
@@ -38,6 +40,7 @@ func NewDefault() *Config {
 				FunctionLength:   FunctionLengthSettings{Lines: 80, Statements: 50, IgnoreComments: true},
 				HeaderGuard:      HeaderGuardSettings{Style: HeaderGuardAny},
 				NestingDepth:     NestingDepthSettings{Max: 5},
+				Nolintlint:       NolintlintSettings{Unused: true},
 				TodoComments:     TodoCommentsSettings{Keywords: []string{"TODO", "FIXME", "XXX"}},
 				Whitespace:       WhitespaceSettings{Trailing: true, FinalNewline: true, BlockEdges: true},
 				CompilerWarnings: CompilerWarningsSettings{Flags: []string{"-Wall", "-Wextra"}},
@@ -50,7 +53,9 @@ func NewDefault() *Config {
 		Formatters: Formatters{
 			Settings: FormattersSettings{ClangFormat: ClangFormatSettings{Style: "file", FallbackStyle: "none"}},
 		},
-		Tools: Tools{AutoInstall: true},
+		Issues:   Issues{MaxPerLinter: 50, MaxSame: 3, UniqByLine: true},
+		Severity: Severity{Default: SeverityLinter},
+		Tools:    Tools{AutoInstall: true},
 	}
 }
 
@@ -67,6 +72,11 @@ func (c *Config) BaseDir(wd string) string {
 // CompileCommandsPath returns "run.compile-commands" resolved against BaseDir, or "" when unset.
 func (c *Config) CompileCommandsPath(wd string) string {
 	return c.resolve(c.Run.CompileCommands, wd)
+}
+
+// PatchPath returns "issues.new-from-patch" resolved against BaseDir, or "" when unset.
+func (c *Config) PatchPath(wd string) string {
+	return c.resolve(c.Issues.NewFromPatch, wd)
 }
 
 // ToolPath returns "tools.<name>.path" resolved against BaseDir, or "" when unset.

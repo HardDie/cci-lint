@@ -1,0 +1,37 @@
+# Hooks for https://pre-commit.com. They build cci-lint, which needs Go and a C compiler.
+- id: cci-lint
+  name: cci-lint
+  description: Lint the staged changes.
+  entry: cci-lint run --staged
+  language: golang
+  types_or: [c, c++]
+  # cci-lint asks git itself: sources that include a changed header are not in the list of files.
+  pass_filenames: false
+  require_serial: true
+
+- id: cci-lint-full
+  name: cci-lint-full
+  description: Lint the whole project.
+  entry: cci-lint run
+  language: golang
+  types_or: [c, c++]
+  pass_filenames: false
+  require_serial: true
+
+- id: cci-lint-fmt
+  name: cci-lint-fmt
+  description: Format the project with the enabled formatters.
+  entry: cci-lint fmt
+  language: golang
+  types_or: [c, c++]
+  # Files on the command line would be formatted even if the config skips them.
+  pass_filenames: false
+  require_serial: true
+
+- id: cci-lint-config-verify
+  name: cci-lint-config-verify
+  description: Check the config file.
+  entry: cci-lint config verify
+  language: golang
+  files: \.cci-lint\.(ya?ml|toml|json)$
+  pass_filenames: false

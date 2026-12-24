@@ -1,7 +1,7 @@
 # UC-05: Lint only new code
 
 **Module:** `pkg/result/processors`
-**Status:** Planned
+**Status:** Implemented
 **Actors:** Developer, CI job on a pull request
 **Goal:** Only issues in changed lines are reported
 **Preconditions:** Project is a git repository
@@ -21,9 +21,11 @@
 * **1c. `--new-from-merge-base=main`:** Changes since the merge base with `main`.
 * **1d. `--staged` from a pre-commit hook:** Only staged changes are used.
 * **1e. `--whole-files`:** All issues in changed files are kept.
-* **3a. Only a header changed:** TUs that include it are linted; issues are kept only in the header's changed lines.
+* **3a. Only a header changed:** One source that includes it is linted; issues are kept only in the header's changed lines.
 * **2b. Shallow clone lacks the revision:** Exit 3 with a hint to fetch more history.
-* **2c. `git` not installed:** Exit 3 with the reason.
+* **2c. `git` not installed:** Exit 3 with the reason; `--new-from-patch` still works.
+* **2d. Nothing changed:** No linter runs; exit 0.
+* **4a. Code does not compile:** The error is reported, wherever it is.
 
 ## Postconditions
 

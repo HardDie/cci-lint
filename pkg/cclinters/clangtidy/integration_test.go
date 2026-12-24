@@ -174,3 +174,53 @@ func TestIntegration_ErrorsAreNotHidden(t *testing.T) {
 	assert.Contains(t, issues[0].Text, "(-Wimplicit-function-declaration)")
 	assert.Contains(t, issues[1].Text, "'gone.h' file not found")
 }
+
+func TestIntegration_Fix(t *testing.T) {
+	const checks = "-*,modernize-use-nullptr,readability-braces-around-statements,readability-redundant-member-init"
+
+	dir := filepath.Join(t.TempDir(), "with späce")
+	header := write(t, filepath.Join(dir, "h.h"), "#pragma once\n#include <stddef.h>\ninline void *q() { return 0; }\n")
+	a := write(t, filepath.Join(dir, "a.cpp"), "#include \"h.h\"\r\n// \xe9\r\nvoid f();\r\n"+
+		"int *g(int a, int b) {\r\n\tif (a)\r\n\t\tif (b) f();\r\n\treturn NULL;\r\n}\r\n"+
+		"struct A { A(); int x; };\r\nstruct B { A a, b; B() : a(), b() {} };\r\n")
+	b := write(t, filepath.Join(dir, "b.cpp"), "#include \"h.h\"\nint *p = 0;\n")
+	bad := write(t, filepath.Join(dir, "bad.cpp"), "int *p = 0;\nint x = nope;\n")
+	badText := read(t, bad)
+
+	lc := realContext(t, dir, []string{a, b, bad, header})
+	lc.Fix = true
+
+	l := New(&config.ClangTidySettings{Checks: []string{checks}})
+
+	run := func() []result.Issue {
+		issues, err := l.Run(t.Context(), lc)
+		require.NoError(t, err)
+
+		return issues
+	}
+
+	before := run()
+	assert.Contains(t, read(t, b), "p = 0", "the tool itself writes nothing")
+
+	// The inner braces end where the outer ones do, so they need another run.
+	left := applyFixes(t, before)
+	assert.Equal(t, []found{
+		{"clang-tidy", "a.cpp", 6}, {"clang-tidy", "a.cpp", 11}, {"clang-tidy", "a.cpp", 11},
+		{"clang-tidy", "bad.cpp", 1}, {"typecheck", "bad.cpp", 2},
+	}, summary(left))
+	assert.Equal(t, summary(left), summary(run()), "found again where the fixer moved them")
+
+	left = applyFixes(t, run())
+	text := read(t, a)
+	assert.Contains(t, text, "\tif (a) {\r\n\t\tif (b) { f();\r\n}\r\n}\r\n\treturn nullptr;\r\n")
+	assert.Contains(t, text, "// \xe9\r\n")
+	assert.Contains(t, text, "B() : a(), b() {}", "clang-tidy leaves the commas to a formatter")
+	assert.Equal(t, "#include \"h.h\"\nint *p = nullptr;\n", read(t, b))
+	assert.Contains(t, read(t, header), "return nullptr;")
+	assert.Equal(t, badText, read(t, bad))
+
+	after := run()
+	assert.Equal(t, summary(left), summary(after))
+	assert.Len(t, applyFixes(t, after), len(after))
+	assert.Equal(t, text, read(t, a))
+}

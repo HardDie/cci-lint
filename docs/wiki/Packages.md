@@ -9,7 +9,7 @@
 3. `pkg/lint/lintersdb` builds every linter (`builder_linter.go`) and computes the enabled set: the `linters.default` group, plus `enable`, minus `disable`.
 4. `pkg/fsutils` expands the path arguments into absolute, sorted C/C++ file paths. Directory walks skip hidden directories, `run.skip-dirs` matches and generated files (`IsGenerated`); paths named as arguments are never skipped. `pkg/commands/sources.go` turns the config into `fsutils.Options` and into `ccsyntax.Languages`, which linters get in `linter.Context` to pick C or C++ for `.h` files. `loadCompDB` in the same file loads `run.compile-commands` or the first database that `compdb.Find` discovers; the result is nil when there is none. The database and `run.fallback` go into a `ccflags.Resolver`, which linters get as `linter.Context.Flags`: `ForFile` returns the compiler calls of a file and their origin (its own entries, the entry of a file that includes the header, or fallback flags).
 5. `pkg/lint` (`Runner`) runs the enabled linters in parallel, bounded by `run.concurrency`. A failing or panicking linter does not stop the others; its error is reported and the exit code becomes 3. Wrapped tools run through `linter.Context.Pool`, which bounds the processes of all linters together. Enabled formatters join as linters. `ccanalysis.Merge` turns all native linters into one, so that a file is parsed once.
-6. `pkg/result/processors` rewrites the issue list: `path_prettifier` (relative paths), then `sort_results`, then `uniq_typecheck` (one compiler error per position).
+6. `pkg/result/processors` rewrites the issue list: `pkg/commands/pipeline.go` puts the processors in order: `nolint`, `exclusions`, `diff`, `sort_results`, `uniq_typecheck`, `fixer`, `uniq_by_line`, the two limits, `severity`, `path_prettifier` (ADR 013). In a diff mode `pkg/commands/diff.go` first cuts the file list down to the changed files.
 7. `pkg/printers` writes text and/or JSON to stdout, stderr or files.
 8. `pkg/exitcodes` maps the outcome to the process exit code.
 
@@ -28,7 +28,9 @@
 | `pkg/ccformatters` | formatter registry, `Format`, line diff, the adapter that lets `run` report unformatted places; `clangformat` |
 | `pkg/toolrun` | runs external tools: `Pool`, `ForEach`, `ParseDiagnostics` (clang and gcc text), `TempDatabase`, `ClangEnv` (macOS SDK) |
 | `pkg/tools/tooltest` | real tools for integration tests |
-| `pkg/result` | `Issue` |
+| `pkg/gitdiff` | changed files and lines from `git diff` or a patch |
+| `pkg/nolint` | parses `nolint` directives and finds the lines they cover |
+| `pkg/result` | `Issue`, `Fix` |
 | `pkg/result/processors` | issue processors |
 | `pkg/printers` | output formats |
 | `pkg/fsutils` | source file discovery, skip rules, generated-file detection |

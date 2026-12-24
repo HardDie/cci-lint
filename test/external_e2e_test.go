@@ -5,6 +5,7 @@ package test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -46,4 +47,31 @@ func TestExternal_Fmt(t *testing.T) {
 	r = runBinary(t, dir, userEnv, "fmt", "--diff")
 	assert.Equal(t, 0, r.code, r.stderr)
 	assert.Empty(t, r.stdout)
+}
+
+func TestExternal_Fix(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "a.c")
+
+	writeFile(t, filepath.Join(dir, ".clang-format"), "BasedOnStyle: LLVM\n")
+	writeFile(t, filepath.Join(dir, "extra.h"), "#ifndef EXTRA_H\n#define EXTRA_H\nint extra(void);\n#endif\n")
+	writeFile(t, filepath.Join(dir, ".cci-lint.yml"), "version: \"1\"\nlinters:\n  default: none\n"+
+		"  enable: [clang-tidy, include-cleaner, misspell, whitespace]\n  settings:\n    clang-tidy:\n"+
+		"      checks: [\"-*\", readability-braces-around-statements]\nformatters:\n  enable: [clang-format]\n")
+	writeFile(t, file, "#include \"extra.h\"\n\n/* reci"+"eve */\nint   f(int a);\nint f(int a) {\n\n  if (a)\n    return 1;  \n  return 0;\n}")
+
+	// Fixes that overlap are made in the next run. Nothing may be left when a run reports success.
+	for range 4 {
+		if r := runBinary(t, dir, userEnv, "run", "--fix"); r.code == 0 {
+			break
+		}
+	}
+
+	r := runBinary(t, dir, userEnv, "run")
+	assert.Equal(t, 0, r.code, r.stdout+r.stderr)
+
+	got, err := os.ReadFile(file)
+	require.NoError(t, err)
+	assert.Equal(t, "/* receive */\nint f(int a);\nint f(int a) {\n  if (a) {\n    return 1;\n  }\n  return 0;\n}\n",
+		strings.TrimLeft(normalize(string(got)), "\n"))
 }

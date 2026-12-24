@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -27,6 +28,7 @@ type runOptions struct {
 	textPath       string
 	jsonPath       string
 	linters        lintersFlags
+	issues         issuesFlags
 }
 
 func newRunCommand(o *rootOptions) *cobra.Command {
@@ -49,6 +51,7 @@ func newRunCommand(o *rootOptions) *cobra.Command {
 	fs.StringVar(&ro.textPath, "output.text.path", "", "Text output: stdout, stderr or a file")
 	fs.StringVar(&ro.jsonPath, "output.json.path", "", "JSON output: stdout, stderr or a file")
 	ro.linters.register(fs)
+	ro.issues.register(fs)
 
 	return cmd
 }
@@ -77,6 +80,10 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	}
 
 	ro.linters.apply(fs, cfg)
+
+	if err := ro.issues.apply(fs, cfg, wd); err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
 
 	log := o.log()
 	if cfg.ConfigFile != "" {
@@ -110,6 +117,18 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, errors.New("no linters enabled"))
 	}
 
+	ctx := cmd.Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	if cfg.Run.Timeout > 0 {
+		var cancel context.CancelFunc
+
+		ctx, cancel = context.WithTimeout(ctx, cfg.Run.Timeout)
+		defer cancel()
+	}
+
 	files, err := findFiles(cfg, wd, args, log)
 	if err != nil {
 		return err
@@ -135,16 +154,35 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	ctx := cmd.Context()
-	if ctx == nil {
-		ctx = context.Background()
+	resolver := ccflags.NewResolver(db, fallback)
+
+	changes, err := loadChanges(ctx, cfg, wd)
+	if err != nil && errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return exitcodes.New(exitcodes.Timeout,
+			fmt.Errorf("timeout exceeded after %s while reading the changes: try a larger --timeout", cfg.Run.Timeout))
 	}
 
-	if cfg.Run.Timeout > 0 {
-		var cancel context.CancelFunc
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
 
-		ctx, cancel = context.WithTimeout(ctx, cfg.Run.Timeout)
-		defer cancel()
+	printer := printers.NewPrinter(cfg.Output.Formats, o.stdout, o.stderr, wd)
+
+	var mains []string
+
+	if changes != nil {
+		needMains := slices.ContainsFunc(enabled, func(lc *linter.Config) bool { return lc.UsesFlags })
+		files, mains = selectChanged(files, changes, resolver, needMains, log)
+
+		if len(files) == 0 {
+			log.Infof("no changed files to lint")
+
+			if err := printer.Print(nil); err != nil {
+				return exitcodes.New(exitcodes.Failure, fmt.Errorf("can't print issues: %w", err))
+			}
+
+			return nil
+		}
 	}
 
 	programs, err := prepareTools(ctx, o, cfg, wd, enabled, log)
@@ -161,22 +199,29 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	log.Infof("linting %d files with %d linters", len(files), len(enabled))
 
 	runner := lint.NewRunner(log.Child("runner"), cfg.Run.Concurrency)
-	issues, runErr := runner.Run(ctx, ccanalysis.Merge(enabled), &linter.Context{
-		Files: files, Languages: langs, Syntax: syntax, Flags: ccflags.NewResolver(db, fallback), Tools: programs, Log: log,
-		Pool: toolrun.NewPool(cfg.Run.Concurrency), BaseDir: cfg.BaseDir(wd),
-	})
+	lctx := &linter.Context{
+		Files: files, Mains: mains, Languages: langs, Syntax: syntax, Flags: resolver, Tools: programs, Log: log,
+		Pool: toolrun.NewPool(cfg.Run.Concurrency), BaseDir: cfg.BaseDir(wd), Fix: cfg.Issues.Fix,
+	}
+	fixer := processors.NewFixer(log) // before the linters read the files: it notices later changes
+	issues, runErr := runner.Run(ctx, ccanalysis.Merge(enabled), lctx)
 
-	issues, err = processors.Run(issues,
-		processors.NewPathPrettifier(wd),
-		processors.NewSortResults(),
-		processors.NewUniqTypecheck(linter.Typecheck),
-	)
+	pipeline, err := newPipeline(&pipelineOptions{
+		ctx: ctx,
+		cfg: cfg, wd: wd, context: lctx, changes: changes, enabled: enabled, log: log, fixer: fixer,
+		linters: mgr.GetAllSupportedLinterConfigs(), formatters: allFormatters,
+		complete: runErr == nil && ctx.Err() == nil,
+	})
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	p := printers.NewPrinter(cfg.Output.Formats, o.stdout, o.stderr, wd)
-	if err := p.Print(issues); err != nil {
+	issues, err = processors.Run(issues, pipeline...)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	if err := printer.Print(issues); err != nil {
 		return exitcodes.New(exitcodes.Failure, fmt.Errorf("can't print issues: %w", err))
 	}
 

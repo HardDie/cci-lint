@@ -1,0 +1,8 @@
+src/a.c:9:5: function 'Copy' has 7 lines, max is 2 (function-length)
+src/a.c:10:3: call of banned function 'strcpy': use snprintf, or memcpy with a length check (banned-api)
+src/a.c:13:3: call of banned function 'strcpy': use snprintf, or memcpy with a length check (banned-api)
+src/a.c:13:20: TODO: one issue per line (todo-comments)
+src/a.c:14:3: call of banned function 'strcpy': use snprintf, or memcpy with a length check (banned-api)
+src/a.c:15:3: call of banned function 'strcpy': use snprintf, or memcpy with a length check (banned-api)
+src/a.c:16:13: `// nolint:line-length`: directive suppresses nothing (nolintlint)
+src/a.c:19:8: `// nolint:line-lenght`: unknown linter `line-lenght`, did you mean `line-length`? (nolintlint)

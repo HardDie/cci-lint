@@ -23,6 +23,8 @@ type Linter interface {
 type Context struct {
 	// Files are absolute paths of the C/C++ files to lint, sorted.
 	Files []string
+	// Mains, if not nil, are the files that MainFiles returns. They may be outside of Files.
+	Mains []string
 	// Languages picks the grammar of a file, with the configured language for ".h".
 	Languages ccsyntax.Languages
 	// Syntax helps the parser of the native linters with macros and conditionals.
@@ -33,6 +35,8 @@ type Context struct {
 	Tools map[string]tools.Program
 	// Pool runs the tool processes of all linters under one limit.
 	Pool *toolrun.Pool
+	// Fix means that the fixes of the issues will be used; collecting them may cost time.
+	Fix bool
 	// BaseDir is the absolute directory that paths in the config are relative to.
 	BaseDir string
 	Log     logutils.Log

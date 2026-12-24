@@ -36,7 +36,7 @@
 
 * Done: all steps and alternatives.
 * File selection is described in [UC-10](uc-10-select-files.md).
-* `--fix` and issue filters come with Stage 7.
+* Issue filters are described in [UC-13](uc-13-filter-issues.md), `--fix` in [UC-12](uc-12-fix-issues.md).
 
 ## Postconditions
 

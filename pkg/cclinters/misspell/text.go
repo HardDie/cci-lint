@@ -3,7 +3,6 @@ package misspell
 import (
 	"bytes"
 
-	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 )
 
@@ -107,8 +106,10 @@ func isHex(c byte) bool {
 // joint stands for a line continuation inside of a string.
 const joint = 0
 
+type reportFunc func(pos ccsyntax.Position, word, correction string)
+
 // checkText reports the misspelled words of text, which starts at pos.
-func checkText(p *ccanalysis.Pass, pos ccsyntax.Position, text []byte, dict *dictionary) {
+func checkText(pos ccsyntax.Position, text []byte, dict *dictionary, report reportFunc) {
 	for i := 0; i < len(text); {
 		if isSpace(text[i]) {
 			if text[i] == '\n' {
@@ -132,7 +133,7 @@ func checkText(p *ccanalysis.Pass, pos ccsyntax.Position, text []byte, dict *dic
 		}
 
 		if isProse(text[i:end]) {
-			checkChunk(p, pos, text, i, end, dict)
+			checkChunk(pos, text, i, end, dict, report)
 		}
 
 		i = end
@@ -145,7 +146,7 @@ func isProse(chunk []byte) bool {
 }
 
 // checkChunk checks the words in text[start:end], which has no white space.
-func checkChunk(p *ccanalysis.Pass, pos ccsyntax.Position, text []byte, start, end int, dict *dictionary) {
+func checkChunk(pos ccsyntax.Position, text []byte, start, end int, dict *dictionary, report reportFunc) {
 	for i := start; i < end; {
 		if !isWordByte(text[i]) {
 			i++
@@ -176,7 +177,7 @@ func checkChunk(p *ccanalysis.Pass, pos ccsyntax.Position, text []byte, start, e
 			at := pos
 			at.Offset += from
 			at.Column += from
-			p.Reportf(at, "`%s` is a misspelling of `%s`", word, correction)
+			report(at, string(word), correction)
 		}
 	}
 }

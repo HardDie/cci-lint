@@ -7,3 +7,5 @@ linters:
   enable: [include-cleaner]
 formatters:
   enable: [clang-format]
+issues:
+  uniq-by-line: false

@@ -43,9 +43,10 @@ Use option 1.
 2. `--whole-files`: keep all issues in changed files, not only changed lines.
 3. Step 1: file selection.
    1. Changed sources are linted.
-   2. A changed header selects the TUs that include it.
-      1. Include graph from `#include` lines (tokens mode) and the compilation database.
-      2. `clang-scan-deps` when available, for exact results.
+   2. A changed header selects one TU that includes it.
+      1. A changed source if possible, else the first one.
+      2. The include graph is a text scan with each source's flags.
+      3. All TUs would make a change of a common header a full run.
    3. Per-file linters (native tokens and syntax) run on changed headers directly.
 4. Step 2: issue filter.
    1. Hunks come from `git diff -U0`.
@@ -54,9 +55,20 @@ Use option 1.
 5. Git access through the `git` binary.
    1. Uses the user's git config; fast on big repos.
    2. Diff modes fail with exit 3 when `git` is missing.
+   3. `--new-from-patch` works without it.
 6. Integration helpers.
    1. `.pre-commit-hooks.yaml` with a hook that runs `cci-lint run --staged`.
    2. GitHub Actions example with `--new-from-merge-base=origin/main`.
+   3. Examples are in `docs/examples/`.
+7. Details.
+   1. `--new` without changes reports nothing.
+      1. golangci-lint falls back to the last commit there.
+   2. `--staged`: lines edited again after `git add` are left out.
+      1. The tools read the working tree.
+   3. Issues about a whole old file are old, unless line 1 changed.
+   4. `typecheck` is always kept: that code was not checked.
+   5. Nothing changed: exit 0, no tools are downloaded.
+   6. A flag replaces the diff mode of the config.
 
 ## Consequences
 
@@ -70,6 +82,8 @@ Use option 1.
 1. An issue caused by a change but reported on an unchanged line is dropped.
    1. Example: a removed call makes an old function unused.
    2. `--whole-files` or a periodic full run catches it.
+3. A header issue that only other TUs show is missed.
+   1. A periodic full run catches it.
 2. Shallow CI clones may lack the base revision.
    1. Error message tells the user to fetch more history.
 

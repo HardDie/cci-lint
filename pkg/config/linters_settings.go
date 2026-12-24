@@ -15,6 +15,7 @@ type LintersSettings struct {
 	LineLength       LineLengthSettings       `mapstructure:"line-length"`
 	Misspell         MisspellSettings         `mapstructure:"misspell"`
 	NestingDepth     NestingDepthSettings     `mapstructure:"nesting-depth"`
+	Nolintlint       NolintlintSettings       `mapstructure:"nolintlint"`
 	TodoComments     TodoCommentsSettings     `mapstructure:"todo-comments"`
 	Whitespace       WhitespaceSettings       `mapstructure:"whitespace"`
 }
@@ -98,6 +99,16 @@ type MisspellWord struct {
 type NestingDepthSettings struct {
 	// Max is the deepest allowed nesting of control statements in a function.
 	Max int `mapstructure:"max"`
+}
+
+// NolintlintSettings configures the nolintlint linter.
+type NolintlintSettings struct {
+	// Unused reports directives that suppress nothing.
+	Unused bool `mapstructure:"unused"`
+	// RequireReason reports directives without "// reason".
+	RequireReason bool `mapstructure:"require-reason"`
+	// RequireSpecific reports directives without linter names.
+	RequireSpecific bool `mapstructure:"require-specific"`
 }
 
 // TodoCommentsSettings configures the todo-comments linter.

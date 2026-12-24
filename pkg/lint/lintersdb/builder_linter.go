@@ -15,6 +15,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/linelength"
 	"github.com/HardDie/cci-lint/pkg/cclinters/misspell"
 	"github.com/HardDie/cci-lint/pkg/cclinters/nestingdepth"
+	"github.com/HardDie/cci-lint/pkg/cclinters/nolintlint"
 	"github.com/HardDie/cci-lint/pkg/cclinters/todocomments"
 	"github.com/HardDie/cci-lint/pkg/cclinters/whitespace"
 	"github.com/HardDie/cci-lint/pkg/config"
@@ -96,6 +97,10 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
 		native(whitespace.New(&settings.Whitespace), "whitespace").
+			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
+		// Last, also in the config schema: it judges the directives for the others.
+		native(nolintlint.New(&settings.Nolintlint), "nolintlint").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
 	}, nil

@@ -129,7 +129,7 @@ func TestFormat_Cancelled(t *testing.T) {
 }
 
 func TestLinterConfigs(t *testing.T) {
-	lc := newContext(t, "a\n1\n2\n3\n4\n5\n6\n7\na\n", "x\n", "bad\n")
+	lc := newContext(t, "ac\n1\n2\n3\n4\n5\n6\n7\nac\n", "x\n", "bad\n")
 	bad := errors.New("broken")
 
 	configs := LinterConfigs([]Formatter{fake{"f", func(_ string, src []byte) ([]byte, error) {
@@ -137,20 +137,21 @@ func TestLinterConfigs(t *testing.T) {
 			return nil, bad
 		}
 
-		return bytes.ReplaceAll(src, []byte("a"), []byte("b")), nil
+		return bytes.ReplaceAll(src, []byte("ac"), []byte("a c")), nil
 	}}})
 	require.Len(t, configs, 1)
 	assert.Equal(t, "f", configs[0].Name())
 	assert.Equal(t, []string{"tool"}, configs[0].Tools)
 
-	issue := func(line int) result.Issue {
+	issue := func(line, start int) result.Issue {
 		return result.Issue{
 			FromLinter: "f", Text: "File is not properly formatted",
 			Pos: result.Position{Filename: lc.Files[0], Line: line},
+			Fix: &result.Fix{Edits: []result.Edit{{Filename: lc.Files[0], Start: start, End: start + 3, NewText: "a c\n"}}},
 		}
 	}
 
 	got, err := configs[0].Linter.Run(context.Background(), lc)
 	require.ErrorIs(t, err, bad)
-	assert.Equal(t, []result.Issue{issue(1), issue(9)}, got)
+	assert.Equal(t, []result.Issue{issue(1, 0), issue(9, 17)}, got)
 }

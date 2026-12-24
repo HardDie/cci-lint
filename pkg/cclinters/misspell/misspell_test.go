@@ -2,6 +2,7 @@
 package misspell
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -14,6 +15,8 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccanalysis/analysistest"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
+	"github.com/HardDie/cci-lint/pkg/logutils"
+	"github.com/HardDie/cci-lint/pkg/result/processors"
 )
 
 func TestTestdata(t *testing.T) {
@@ -107,5 +110,53 @@ func TestRun_BadSettings(t *testing.T) {
 		got, err := lint(t, a, "a.c", "// teh")
 		require.NoError(t, err, "only the first file has the error")
 		assert.Empty(t, got)
+	}
+}
+
+func TestFix(t *testing.T) {
+	a := New(&config.MisspellSettings{ExtraWords: []config.MisspellWord{{Typo: "ab", Correction: "a*/b"}}})
+
+	fix := func(src string) (string, int) {
+		path := filepath.Join(t.TempDir(), "a.c")
+		require.NoError(t, os.WriteFile(path, []byte(src), 0o600))
+
+		issues, err := ccanalysis.NewLinter(a).Run(t.Context(), &linter.Context{Files: []string{path}})
+		require.NoError(t, err)
+
+		issues, err = processors.NewFixer(logutils.NewStderrLog(&bytes.Buffer{}, false)).Process(issues)
+		require.NoError(t, err)
+
+		data, err := os.ReadFile(path)
+		require.NoError(t, err)
+
+		return string(data), len(issues)
+	}
+
+	tests := []struct {
+		src, want string
+		left      int
+	}{
+		{src: "// teh Teh TEH, teh's\n", want: "// the The THE, the's\n"},
+		{src: "/* \xe9 teh\r\n * recieve teh*/ int a; // teh\r\n", want: "/* \xe9 the\r\n * receive the*/ int a; // the\r\n"},
+		{src: "f(\"teh\"); // teh\n", want: "f(\"teh\"); // the\n", left: 1},
+		{src: "void recieve(int); // recieve teh\n", want: "void recieve(int); // recieve the\n", left: 1},
+		{src: "/* ab */\n", want: "/* ab */\n", left: 1},
+	}
+
+	for _, tt := range tests {
+		got, left := fix(tt.src)
+		assert.Equal(t, tt.want, got)
+		assert.Equal(t, tt.left, left)
+
+		again, left := fix(got)
+		assert.Equal(t, got, again)
+		assert.Equal(t, tt.left, left)
+	}
+}
+
+// A correction with a space or a list of words would be wrong as a fix.
+func TestMainWords(t *testing.T) {
+	for typo, correction := range mainWords() {
+		require.NotRegexp(t, `[,|/*\\]|^$`, correction, typo)
 	}
 }

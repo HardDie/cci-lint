@@ -19,6 +19,7 @@ import (
 const (
 	linterName = "include-cleaner"
 	toolName   = "clang-include-cleaner"
+	unusedText = "unused include "
 )
 
 // Linter is the include-cleaner linter.
@@ -85,7 +86,12 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 
 		j.report, j.err = parse(out)
 
-		return l.issues(j), nil
+		res := l.issues(j)
+		if lc.Fix {
+			l.addFixes(j, res)
+		}
+
+		return res, nil
 	})
 
 	compileErrors := map[string][]result.Issue{}
@@ -243,7 +249,7 @@ func (l *Linter) issues(j *job) []result.Issue {
 		// which header that is, so no system header is reported for this file.
 		case internal && strings.HasPrefix(inc.header, "<"):
 		default:
-			res = append(res, issue(j.file, inc.line, "unused include "+inc.header))
+			res = append(res, issue(j.file, inc.line, unusedText+inc.header))
 		}
 	}
 

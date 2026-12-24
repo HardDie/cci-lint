@@ -75,3 +75,22 @@ func TestContext_HiddenErrors(t *testing.T) {
 		in("d.c"): {issue(outside, 1)},
 	}))
 }
+
+func TestContext_Mains(t *testing.T) {
+	dir := t.TempDir()
+	header, source := filepath.Join(dir, "a.h"), filepath.Join(dir, "a.c")
+	lc := &Context{Files: []string{header}, Mains: []string{source}, BaseDir: dir}
+
+	assert.Equal(t, []string{source}, lc.MainFiles())
+
+	at := func(linter, file string) result.Issue {
+		return result.Issue{FromLinter: linter, Text: "x", Pos: result.Position{Filename: file, Line: 1}}
+	}
+
+	assert.Equal(t, []result.Issue{at("x", header), at(Typecheck, source)}, lc.Reportable([]result.Issue{
+		at("x", header), at("x", source), at(Typecheck, source), at(Typecheck, filepath.Join(dir, "sys.h")),
+	}))
+
+	hidden := lc.HiddenErrors(map[string][]result.Issue{source: {at(Typecheck, filepath.Join(dir, "sys.h"))}})
+	assert.Len(t, lc.Reportable(hidden), 1)
+}

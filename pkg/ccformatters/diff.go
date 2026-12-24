@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/HardDie/cci-lint/pkg/result"
 )
 
 const (
@@ -17,18 +19,88 @@ const (
 // edit replaces the lines a[aLo:aHi] by b[bLo:bHi].
 type edit struct{ aLo, aHi, bLo, bHi int }
 
-// Lines returns the first changed line of each hunk, 1-based, in the old file.
-func (c *Change) Lines() []int {
-	a := splitLines(c.Old)
+// Hunk is a group of changed lines close to each other.
+type Hunk struct {
+	// Line is the first changed line, 1-based, in the old file.
+	Line int
+	Fix  *result.Fix
+}
 
-	var res []int
+// Hunks returns the change in parts that can be made one without the other.
+//
+// Text may move from one hunk to another, such as an include that is sorted, or the two braces
+// around a long statement. Such hunks have the same fix, which changes all of them.
+func (c *Change) Hunks() []Hunk {
+	a, b := splitLines(c.Old), splitLines(c.New)
 
-	for _, hunk := range hunks(diffLines(a, splitLines(c.New))) {
+	offsets := make([]int, len(a)+1)
+	for i, line := range a {
+		offsets[i+1] = offsets[i] + len(line)
+	}
+
+	var (
+		res []Hunk
+		// linked is the fix of the hunks whose texts differ, until the differences add up to nothing.
+		linked *result.Fix
+		sum    textCount
+	)
+
+	for _, hunk := range hunks(diffLines(a, b)) {
+		var count textCount
+
+		fix := &result.Fix{}
+
+		for _, e := range hunk {
+			count.add(a[e.aLo:e.aHi], -1)
+			count.add(b[e.bLo:e.bHi], 1)
+
+			fix.Edits = append(fix.Edits, result.Edit{
+				Filename: c.File, Start: offsets[e.aLo], End: offsets[e.aHi], NewText: strings.Join(b[e.bLo:e.bHi], ""),
+			})
+		}
+
+		if count != (textCount{}) {
+			if linked == nil {
+				linked = &result.Fix{}
+			}
+
+			linked.Edits = append(linked.Edits, fix.Edits...)
+			fix = linked
+
+			for i := range sum {
+				sum[i] += count[i]
+			}
+
+			if sum == (textCount{}) {
+				linked = nil
+			}
+		}
+
 		// Lines added at the end have no old line.
-		res = append(res, max(1, min(hunk[0].aLo+1, len(a))))
+		res = append(res, Hunk{Line: max(1, min(hunk[0].aLo+1, len(a))), Fix: fix})
 	}
 
 	return res
+}
+
+// textCount has the number of each byte. Left out is what a formatter adds or removes without
+// moving code: white space, the marks of comments, and brackets in pairs.
+type textCount [256]int
+
+func (t *textCount) add(lines []string, n int) {
+	for _, line := range lines {
+		for i := range len(line) {
+			switch c := line[i]; c {
+			case ' ', '\t', '\r', '\n', '\f', '\v', '/', '*':
+			case '}':
+				t['{'] -= n
+			case ')':
+				t['('] -= n
+			default:
+				t[c] += n
+			}
+		}
+	}
 }
 
 // Unified returns the change as a unified diff that "patch -p1" and "git apply" accept.

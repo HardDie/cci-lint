@@ -28,28 +28,19 @@ func (db *Database) Includer(file string) (Entry, bool) {
 	}
 
 	x := db.includes
-	keys := lookupKeys(file)
 
 	x.mu.Lock()
 	defer x.mu.Unlock()
 
-	for {
-		for _, k := range keys {
-			if i, ok := x.includer[k]; ok {
-				return db.Entries[i], true
-			}
-		}
-
-		if x.next == len(db.Entries) {
-			return Entry{}, false
-		}
-
-		x.scan(x.next, &db.Entries[x.next])
-		x.next++
+	i, ok := x.find(db.Entries, file)
+	if !ok {
+		return Entry{}, false
 	}
+
+	return db.Entries[i], true
 }
 
-// includeIndex remembers what Includer has scanned. Its maps are keyed by pathKey.
+// includeIndex remembers what find has scanned. Its maps are keyed by pathKey.
 type includeIndex struct {
 	mu sync.Mutex
 	// next is the first entry that is not scanned yet.
@@ -72,6 +63,26 @@ func newIncludeIndex() *includeIndex {
 		seen:       map[string]map[string]bool{},
 		directives: map[string][]include{},
 		exists:     map[string]bool{},
+	}
+}
+
+// find returns the first of entries that includes file. All calls must get the same entries.
+func (x *includeIndex) find(entries []Entry, file string) (int, bool) {
+	keys := lookupKeys(file)
+
+	for {
+		for _, k := range keys {
+			if i, ok := x.includer[k]; ok {
+				return i, true
+			}
+		}
+
+		if x.next == len(entries) {
+			return 0, false
+		}
+
+		x.scan(x.next, &entries[x.next])
+		x.next++
 	}
 }
 

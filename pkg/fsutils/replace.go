@@ -1,4 +1,4 @@
-package commands
+package fsutils
 
 import (
 	"bytes"
@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 )
 
-// replaceFile changes the content of path from old to data, with the same permissions.
+// ReplaceFile changes the content of path from old to data, with the same permissions.
 // The file has the old or the new content at any time, never a part of it.
-func replaceFile(path string, old, data []byte) (err error) {
+func ReplaceFile(path string, old, data []byte) (err error) {
 	// Replace the file, not a link to it.
 	path, err = filepath.EvalSymlinks(path)
 	if err != nil {
@@ -71,7 +71,7 @@ func checkReplace(path string, old []byte) error {
 	}
 
 	if !bytes.Equal(now, old) {
-		return errors.New("the file was changed while it was formatted")
+		return errors.New("the file was changed in the meantime")
 	}
 
 	return nil

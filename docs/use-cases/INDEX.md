@@ -5,11 +5,13 @@
 | UC-01 | Lint a project | `pkg/commands` | Implemented | [uc-01-lint-project.md](lint/uc-01-lint-project.md) |
 | UC-02 | Install tools with doctor | `pkg/tools` | Implemented | [uc-02-doctor-install.md](doctor/uc-02-doctor-install.md) |
 | UC-03 | Generate a compilation database | `pkg/compdb` | Implemented | [uc-03-generate-compdb.md](compdb/uc-03-generate-compdb.md) |
-| UC-04 | Suppress an issue inline | `pkg/result/processors` | Planned | [uc-04-suppress-issue.md](lint/uc-04-suppress-issue.md) |
-| UC-05 | Lint only new code | `pkg/result/processors` | Planned | [uc-05-lint-new-code.md](lint/uc-05-lint-new-code.md) |
+| UC-04 | Suppress an issue inline | `pkg/result/processors` | Implemented | [uc-04-suppress-issue.md](lint/uc-04-suppress-issue.md) |
+| UC-05 | Lint only new code | `pkg/result/processors` | Implemented | [uc-05-lint-new-code.md](lint/uc-05-lint-new-code.md) |
 | UC-06 | Add a new linter | `pkg/cclinters` | Implemented | [uc-06-add-linter.md](contrib/uc-06-add-linter.md) |
 | UC-07 | Check a project against a coding standard | `pkg/standards` | Planned | [uc-07-standard-coverage.md](standards/uc-07-standard-coverage.md) |
 | UC-08 | Verify the configuration | `pkg/config` | Implemented | [uc-08-verify-config.md](config/uc-08-verify-config.md) |
 | UC-09 | List linters | `pkg/lint/lintersdb` | Implemented | [uc-09-list-linters.md](lint/uc-09-list-linters.md) |
 | UC-10 | Select files to lint | `pkg/fsutils` | Implemented | [uc-10-select-files.md](lint/uc-10-select-files.md) |
 | UC-11 | Format the code | `pkg/ccformatters` | Implemented | [uc-11-format-code.md](format/uc-11-format-code.md) |
+| UC-12 | Fix issues automatically | `pkg/result/processors` | Implemented | [uc-12-fix-issues.md](lint/uc-12-fix-issues.md) |
+| UC-13 | Filter issues by config | `pkg/result/processors` | Implemented | [uc-13-filter-issues.md](lint/uc-13-filter-issues.md) |

@@ -36,6 +36,25 @@ Use option 1.
    1. Unknown linter names.
    2. Directives that suppress nothing.
    3. A missing reason, when required by config.
+4. What counts as a directive.
+   1. Lower-case `nolint` at the start of a comment.
+   2. `NOLINT` is clang-tidy's; doxygen comments are text.
+   3. `nolint:all` is the same as no names.
+5. Lines that a directive covers.
+   1. After code: the line, and to its end what starts on it.
+   2. On its own line: up to the end of the next declaration or statement.
+   3. Before any code: also the lines above it.
+      1. `file-header` and `header-guard` report on line 1.
+   4. On a preprocessor line: the whole `#define`.
+   5. Not the content of `#if`, `namespace` or `extern "C"`.
+      1. Otherwise one above an include guard would cover the header.
+   6. There is no directive for a whole file; use `exclusions.paths`.
+6. `typecheck` can't be suppressed.
+7. `nolintlint` is suppressed only by its own name.
+8. "Suppresses nothing" is reported only when it is certain.
+   1. The linter was enabled and did not fail.
+   2. The parser understood the code there.
+   3. For compiler tools: a main file without `#if` there or compile errors.
 
 ## Consequences
 

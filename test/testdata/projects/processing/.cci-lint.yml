@@ -1,0 +1,19 @@
+version: "1"
+linters:
+  default: none
+  enable: [banned-api, function-length, line-length, nolintlint, todo-comments]
+  settings:
+    function-length: {lines: 2}
+    line-length: {max: 60}
+  exclusions:
+    paths: [^legacy/]
+    rules:
+      - linters: [banned-api]
+        source: trusted
+issues:
+  max-same-issues: 2
+severity:
+  default: warning
+  rules:
+    - linters: [todo-comments]
+      severity: info

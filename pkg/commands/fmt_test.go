@@ -14,6 +14,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccformatters"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
+	"github.com/HardDie/cci-lint/pkg/fsutils"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/tools"
 )
@@ -195,7 +196,7 @@ func TestReplaceFile_Changed(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "a.c")
 	require.NoError(t, os.WriteFile(file, []byte("new edit"), 0o600))
 
-	require.ErrorContains(t, replaceFile(file, []byte(fmtUgly), []byte(fmtPretty)), "was changed")
+	require.ErrorContains(t, fsutils.ReplaceFile(file, []byte(fmtUgly), []byte(fmtPretty)), "was changed")
 	assert.Equal(t, "new edit", read(t, file))
 
 	ctx, cancel := context.WithCancel(context.Background())

@@ -80,17 +80,18 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 7. Issue processing
 
-- [ ] `nolint` directives and `nolintlint` ([ADR 007](architecture/007-suppression-directives.md))
-- [ ] Exclusions: paths, rules, generated
+- [x] `nolint` directives and `nolintlint` ([ADR 007](architecture/007-suppression-directives.md))
+- [x] Exclusions: paths, rules, generated
   - Generated files are already skipped as inputs (Stage 3).
-  - Left: issues that external tools report in included generated headers.
-- [ ] uniq-by-line, max-same-issues, max-issues-per-linter, sort
-- [ ] Severity rules
-- [ ] `new-from-rev`, `new-from-patch` (diff filter)
-- [ ] `--fix` through clang-tidy fix-its and analyzer suggested fixes
-- [ ] Diff mode: `--new`, `--new-from-merge-base`, `--staged`, `--whole-files` ([ADR 012](architecture/012-diff-mode.md))
-- [ ] Diff mode: select TUs that include changed headers
-- [ ] `.pre-commit-hooks.yaml` and a GitHub Actions example for PRs
+  - Issues that tools report in included generated headers are dropped.
+- [x] uniq-by-line, max-same-issues, max-issues-per-linter, sort
+- [x] Severity rules
+- [x] `new-from-rev`, `new-from-patch` (diff filter)
+- [x] `--fix` through clang-tidy fix-its and analyzer suggested fixes
+- [x] Diff mode: `--new`, `--new-from-merge-base`, `--staged`, `--whole-files` ([ADR 012](architecture/012-diff-mode.md))
+- [x] Diff mode: select TUs that include changed headers
+  - One per header, see ADR 012.
+- [x] `.pre-commit-hooks.yaml` and a GitHub Actions example for PRs
 
 ## Stage 8. `idtech` preset
 

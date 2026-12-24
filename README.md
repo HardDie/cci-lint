@@ -18,6 +18,7 @@ go install github.com/HardDie/cci-lint/cmd/cci-lint@latest
 ```sh
 cci-lint run                     # lint the working directory, recursively
 cci-lint run src/ include/...    # lint some paths
+cci-lint run --fix               # also repair what can be repaired
 cci-lint run --output.json.path=stdout
 cci-lint fmt                     # format with clang-format (formatters.enable)
 cci-lint fmt --diff              # show the changes only
@@ -39,11 +40,24 @@ All config keys are listed in [.cci-lint.reference.yml](.cci-lint.reference.yml)
 
 Exit codes: 0 clean, 1 issues found, 3 failure, 4 timeout, 5 no sources, 6 no config file.
 
-## Planned usage
+## Only new code
 
 ```sh
-cci-lint run --new-from-rev=origin/main
+cci-lint run --new                                  # uncommitted changes
+cci-lint run --staged                               # for a pre-commit hook
+cci-lint run --new-from-merge-base=origin/main      # for a pull request
 ```
+
+Ready to copy: [pull request workflow](docs/examples/github-actions-pr.yml), [pre-commit config](docs/examples/pre-commit-config.yaml).
+
+## Silence an issue
+
+```c
+strcpy(a, b); // nolint:banned-api // the length is checked above
+```
+
+Rules for paths, linters and texts go into `linters.exclusions` in the config.
+By default a run shows 3 equal issues and 50 per linter; `--max-same-issues=0 --max-issues-per-linter=0` shows all.
 
 ## Docs
 

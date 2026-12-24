@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -11,6 +12,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/HardDie/cci-lint/pkg/result"
 )
 
 var hunkHeader = regexp.MustCompile(`^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@\n$`)
@@ -92,6 +95,81 @@ func patch(t *testing.T, old, diff string) string {
 	return strings.Join(append(out, src[pos:]...), "")
 }
 
+func lines(c *Change) []int {
+	var res []int
+	for _, h := range c.Hunks() {
+		res = append(res, h.Line)
+	}
+
+	return res
+}
+
+// checkFixes makes all fixes, each once.
+func checkFixes(t *testing.T, c *Change) {
+	t.Helper()
+
+	var (
+		out  strings.Builder
+		pos  int
+		done = map[*result.Fix]bool{}
+	)
+
+	for _, h := range c.Hunks() {
+		done[h.Fix] = true
+	}
+
+	var edits []result.Edit
+	for fix := range done {
+		edits = append(edits, fix.Edits...)
+	}
+
+	slices.SortFunc(edits, func(a, b result.Edit) int { return a.Start - b.Start })
+
+	for _, e := range edits {
+		require.Equal(t, c.File, e.Filename)
+		require.GreaterOrEqual(t, e.Start, pos)
+		out.Write(c.Old[pos:e.Start])
+		out.WriteString(e.NewText)
+		pos = e.End
+	}
+
+	out.Write(c.Old[pos:])
+	require.Equal(t, string(c.New), out.String())
+}
+
+func TestHunks_Linked(t *testing.T) {
+	const same = "1\n2\n3\n4\n5\n6\n7\n8\n"
+
+	tests := []struct {
+		name, a, b string
+		want       []int // the hunks with the same number have the same fix
+	}{
+		{"white space", "a  b\n" + same + "c  d\n", "a b\n" + same + "c\nd\n", []int{0, 1}},
+		{"moved include", same + "#include <a.h>\n", "#include <a.h>\n" + same, []int{0, 0}},
+		{"order in one hunk", "b\na\n" + same + "x  y\n", "a\nb\n" + same + "x y\n", []int{0, 1}},
+		{"braces around others", "if (x)\n" + same + "y\n" + same + "z  z\n" + same + "if (a) b;\n",
+			"if (x) {\n" + same + "}\ny\n" + same + "z z\n" + same + "if (a) { b; }\n", []int{0, 0, 2, 3}},
+		{"comment", "// a b\n" + same + "x  y\n", "// a\n// b\n" + same + "x y\n", []int{0, 1}},
+		{"never even", "a\n" + same + "b\n" + same, "a;\n" + same + "b;\n" + same, []int{0, 0}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := Change{File: "a.c", Old: []byte(tt.a), New: []byte(tt.b)}
+			checkFixes(t, &c)
+
+			hunks := c.Hunks()
+
+			var got []int
+			for _, h := range hunks {
+				got = append(got, slices.IndexFunc(hunks, func(o Hunk) bool { return o.Fix == h.Fix }))
+			}
+
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
 func TestUnified(t *testing.T) {
 	c := Change{Old: []byte("1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12"), New: []byte("0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\nx\n12\n")}
 	assert.Equal(t, `--- a/dir/a b.c	
@@ -111,7 +189,7 @@ func TestUnified(t *testing.T) {
 +x
 +12
 `, string(c.Unified("dir/a b.c")))
-	assert.Equal(t, []int{1, 11}, c.Lines())
+	assert.Equal(t, []int{1, 11}, lines(&c))
 }
 
 func TestLines(t *testing.T) {
@@ -133,8 +211,9 @@ func TestLines(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := Change{Old: []byte(tt.a), New: []byte(tt.b)}
-			assert.Equal(t, tt.want, c.Lines())
+			assert.Equal(t, tt.want, lines(&c))
 			assert.Equal(t, tt.b, patch(t, tt.a, string(c.Unified("a.c"))))
+			checkFixes(t, &c)
 		})
 	}
 }
@@ -176,6 +255,7 @@ func TestUnified_Random(t *testing.T) {
 		}
 
 		require.Equal(t, string(c.New), patch(t, string(c.Old), string(c.Unified("a.c"))))
+		checkFixes(t, &c)
 	}
 }
 
@@ -195,11 +275,11 @@ func TestDiffLines_Minimal(t *testing.T) {
 }
 
 func TestUnified_Large(t *testing.T) {
-	const lines = 20000
+	const count = 20000
 
 	var a, few, all, repeated strings.Builder
 
-	for i := range lines {
+	for i := range count {
 		fmt.Fprintf(&a, "  int v%d;\n", i)
 		fmt.Fprintf(&all, "\tint v%d;\n", i)
 		repeated.WriteString("}\n")
@@ -214,11 +294,11 @@ func TestUnified_Large(t *testing.T) {
 	start := time.Now()
 
 	c := Change{Old: []byte(a.String()), New: []byte(few.String())}
-	assert.Len(t, c.Lines(), lines/1000)
+	assert.Len(t, lines(&c), count/1000)
 	assert.Equal(t, few.String(), patch(t, a.String(), string(c.Unified("a.c"))))
 
 	c.New = []byte(all.String())
-	assert.Equal(t, []int{1}, c.Lines())
+	assert.Equal(t, []int{1}, lines(&c))
 	assert.Equal(t, all.String(), patch(t, a.String(), string(c.Unified("a.c"))))
 
 	c.New = []byte(repeated.String())

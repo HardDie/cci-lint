@@ -26,11 +26,12 @@ func (c checker) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 	var issues []result.Issue
 
 	for _, change := range changes {
-		for _, line := range change.Lines() {
+		for _, hunk := range change.Hunks() {
 			issues = append(issues, result.Issue{
 				FromLinter: c.Name(),
 				Text:       "File is not properly formatted",
-				Pos:        result.Position{Filename: change.File, Line: line},
+				Pos:        result.Position{Filename: change.File, Line: hunk.Line},
+				Fix:        hunk.Fix,
 			})
 		}
 	}

@@ -1,7 +1,7 @@
 # UC-04: Suppress an issue inline
 
 **Module:** `pkg/result/processors`
-**Status:** Planned
+**Status:** Implemented
 **Actors:** Developer
 **Goal:** One known issue is hidden, with a reason
 **Preconditions:** UC-01 reports the issue
