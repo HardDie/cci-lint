@@ -1,0 +1,3 @@
+src/jpeg_decoder/decode.c:1:1: line is 66 characters long, max is 40 (line-length)
+src/main.c:1:1: line is 66 characters long, max is 40 (line-length)
+tools/new.c:1:1: line is 66 characters long, max is 40 (line-length)

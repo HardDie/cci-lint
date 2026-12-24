@@ -34,10 +34,7 @@ type Options struct {
 }
 
 // HeaderRule sets the grammar of ".h" files whose reported path matches Pattern.
-type HeaderRule struct {
-	Pattern *regexp.Regexp
-	Lang    ccsyntax.Language
-}
+type HeaderRule = ccsyntax.HeaderRule
 
 // ParseHeaderRule reads `REGEX=LANG`, e.g. `^quake3/q3radiant/=c++`.
 func ParseHeaderRule(spec string) (HeaderRule, error) {
@@ -108,7 +105,7 @@ type File struct {
 func AnalyzeFile(path, name string, opts Options) File {
 	f := File{Path: filepath.ToSlash(name)}
 
-	lang, ok := languageFor(path, f.Path, opts)
+	lang, ok := ccsyntax.Languages{Header: opts.HeaderLang, Rules: opts.HeaderRules}.ForPath(f.Path)
 	if !ok {
 		f.Err = "not a C or C++ file"
 		return f
@@ -163,22 +160,6 @@ func AnalyzeFile(path, name string, opts Options) File {
 	}
 
 	return f
-}
-
-func languageFor(path, name string, opts Options) (ccsyntax.Language, bool) {
-	if strings.EqualFold(filepath.Ext(path), ".h") {
-		for _, r := range opts.HeaderRules {
-			if r.Pattern.MatchString(name) {
-				return r.Lang, true
-			}
-		}
-
-		if opts.HeaderLang != 0 {
-			return opts.HeaderLang, true
-		}
-	}
-
-	return ccsyntax.LanguageForPath(path)
 }
 
 func countLines(src []byte) int {

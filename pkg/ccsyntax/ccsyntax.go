@@ -53,7 +53,7 @@ func (l Language) grammar() (*sitter.Language, error) {
 }
 
 // langByExt maps lower-case file extensions to a grammar.
-// ".h" is parsed as C; C++ headers with ".h" need an override later.
+// ".h" is parsed as C; Languages overrides that per path.
 var langByExt = map[string]Language{
 	".c": C, ".h": C,
 	".cc": CPP, ".cpp": CPP, ".cxx": CPP, ".c++": CPP,

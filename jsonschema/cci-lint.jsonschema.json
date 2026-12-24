@@ -24,6 +24,71 @@
           "description": "Number of linters run at once. 0 means the number of CPUs.",
           "type": "integer",
           "minimum": 0
+        },
+        "skip-dirs": {
+          "description": "Regexes of directories to skip, matched on the path relative to the config file.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pathRegex" }
+        },
+        "skip-dirs-use-default": {
+          "description": "Also skip common third-party directories.",
+          "type": "boolean"
+        },
+        "compile-commands": {
+          "description": "Path of compile_commands.json, relative to the config file. Unset means auto-discovery.",
+          "type": "string",
+          "minLength": 1
+        },
+        "fallback": {
+          "description": "Compiler flags of files that the compilation database does not cover.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "c-std": { "$ref": "#/$defs/cStd" },
+            "cxx-std": { "$ref": "#/$defs/cxxStd" },
+            "include-dirs": { "$ref": "#/$defs/includeDirs" },
+            "defines": { "$ref": "#/$defs/defines" },
+            "extra-args": { "$ref": "#/$defs/extraArgs" },
+            "overrides": {
+              "description": "Flags per path. All matches apply in order: standards replace, lists append.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path"],
+                "properties": {
+                  "path": { "$ref": "#/$defs/pathRegex" },
+                  "c-std": { "$ref": "#/$defs/cStd" },
+                  "cxx-std": { "$ref": "#/$defs/cxxStd" },
+                  "include-dirs": { "$ref": "#/$defs/includeDirs" },
+                  "defines": { "$ref": "#/$defs/defines" },
+                  "extra-args": { "$ref": "#/$defs/extraArgs" }
+                }
+              }
+            }
+          }
+        },
+        "headers": {
+          "description": "Language of .h files.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "language": { "$ref": "#/$defs/language" },
+            "overrides": {
+              "description": "Language per path; the first match wins.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "language"],
+                "properties": {
+                  "path": { "$ref": "#/$defs/pathRegex" },
+                  "language": { "$ref": "#/$defs/language" }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -66,6 +131,16 @@
               }
             }
           }
+        },
+        "exclusions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "generated": {
+              "description": "How generated files are detected and skipped.",
+              "enum": ["lax", "strict", "disable"]
+            }
+          }
         }
       }
     },
@@ -88,6 +163,39 @@
     "linterName": {
       "description": "Name of a built-in linter.",
       "enum": ["line-length"]
+    },
+    "pathRegex": {
+      "description": "Go regular expression (RE2), matched on a slash-separated path.",
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "enum": ["c", "c++"]
+    },
+    "cStd": {
+      "description": "Standard of C files, e.g. c99 or gnu11. Unset means the compiler's default.",
+      "type": "string",
+      "pattern": "^(c|gnu|iso9899:)[0-9][0-9a-z]*$"
+    },
+    "cxxStd": {
+      "description": "Standard of C++ files, e.g. c++17 or gnu++20. Unset means the compiler's default.",
+      "type": "string",
+      "pattern": "^(c|gnu)\\+\\+[0-9][0-9a-z]*$"
+    },
+    "includeDirs": {
+      "description": "Include directories, relative to the config file.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "defines": {
+      "description": "Macros, NAME or NAME=value, without -D.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Za-z_]" }
+    },
+    "extraArgs": {
+      "description": "Other compiler arguments, passed as they are after the other flags.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
     },
     "duration": {
       "anyOf": [

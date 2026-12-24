@@ -9,7 +9,7 @@
    1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
    2. Stage 2 (tree-sitter spike) done.
    3. cgo CI on 3 OS is green on GitHub.
-   4. Next work: Stage 3, sources and flags.
+   4. Stage 3 (sources and flags) done; next work: Stage 4, doctor.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.

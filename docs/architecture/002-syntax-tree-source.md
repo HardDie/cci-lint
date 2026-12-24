@@ -132,8 +132,9 @@ Use option 1.
    1. A config setting with per-path overrides; default C.
    2. Exists now: `ccsyntax.LanguageForPath` maps `.h` to C.
    3. Exists now: `debug parse --h-lang`, `--h-lang-path` (spike only).
-   4. Scheduled: the config setting, Stage 3.
+   4. Exists now: `run.headers` in the config, `ccsyntax.Languages`.
    5. Later: take the language from including TUs in `compile_commands.json`.
+   6. Exists now: compiler flags of a header do that ([003](003-compilation-database.md)).
 8. Known-macro list.
    1. Config entries: `NAME`, `NAME=body`, `NAME(params)=body`.
    2. Built-in sets: Windows calling conventions; id Tech.
@@ -148,7 +149,10 @@ Use option 1.
    1. Default skip list covers common third-party dirs (`zlib`, `jpeg*`, SDK dirs).
    2. Data-table headers (only `{ … },` rows) count as generated.
    3. Exists now: `debug parse --exclude` (spike only).
-   4. Scheduled: `run.skip-dirs` defaults and generated detection, Stage 3.
+   4. Exists now: `run.skip-dirs` defaults and generated detection.
+   5. Data tables hold literals only; a row with an identifier is code.
+   6. Library names match alone or with a version: `jpeg-6b`, not `jpeg_decoder`.
+   7. Paths named on the command line are never skipped.
 10. Native linters report nothing inside `ERROR` or `MISSING` subtrees.
     1. A missed finding is better than a false one.
     2. `pkg/ccsyntax` exposes "has problems" per node for this.
@@ -160,7 +164,7 @@ Use option 1.
     3. Trade-off: only one branch stays visible to linters.
     4. Scheduled: Stage 6.
 12. Config key names are fixed in [006](006-config-format.md) when their stage lands.
-    1. None are in the JSON Schema yet.
+    1. Items 7 and 9 are in the JSON Schema; item 8 is not yet.
 13. State of items 1–4.
     1. Exists now: `pkg/ccsyntax` over cgo, with the pins of item 4.3.
     2. Exists now: hidden `cci-lint debug parse` and `pkg/parsestats` (spike tooling).

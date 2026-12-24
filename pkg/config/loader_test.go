@@ -3,6 +3,8 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"testing"
 	"time"
 
@@ -102,6 +104,31 @@ func TestLoad_Invalid(t *testing.T) {
 		{name: "unknown key", file: ".cci-lint.yml", content: "version: \"1\"\nfoo: 1\n", wantErr: "'foo' not allowed"},
 		{name: "unknown linter", file: ".cci-lint.yml", content: "version: \"1\"\nlinters:\n  enable: [nope]\n", wantErr: "/linters/enable/0"},
 		{name: "bad duration", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  timeout: soon\n", wantErr: "/run/timeout"},
+		{name: "bad skip-dirs regex", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  skip-dirs: [\"(\"]\n", wantErr: "run.skip-dirs"},
+		{
+			name: "bad header path regex", file: ".cci-lint.yml",
+			content: "version: \"1\"\nrun:\n  headers:\n    overrides:\n      - {path: \"(\", language: c}\n",
+			wantErr: "run.headers.overrides",
+		},
+		{
+			name: "bad fallback path regex", file: ".cci-lint.yml",
+			content: "version: \"1\"\nrun:\n  fallback:\n    overrides:\n      - path: \"(\"\n",
+			wantErr: "run.fallback.overrides",
+		},
+		{
+			name: "fallback override without path", file: ".cci-lint.yml",
+			content: "version: \"1\"\nrun:\n  fallback:\n    overrides:\n      - defines: [A]\n",
+			wantErr: "missing property 'path'",
+		},
+		{name: "c++ standard for c", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  fallback:\n    c-std: c++17\n", wantErr: "/run/fallback/c-std"},
+		{name: "c standard for c++", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  fallback:\n    cxx-std: c99\n", wantErr: "/run/fallback/cxx-std"},
+		{name: "define with -D", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  fallback:\n    defines: [-DA]\n", wantErr: "/run/fallback/defines/0"},
+		{name: "bad header language", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  headers:\n    language: go\n", wantErr: "/run/headers/language"},
+		{
+			name: "bad generated mode", file: ".cci-lint.yml",
+			content: "version: \"1\"\nlinters:\n  exclusions:\n    generated: maybe\n", wantErr: "/linters/exclusions/generated",
+		},
+		{name: "empty compile-commands", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  compile-commands: \"\"\n", wantErr: "/run/compile-commands"},
 		{name: "bad yaml", file: ".cci-lint.yml", content: "version: [\n", wantErr: "can't read config"},
 		{name: "empty file", file: ".cci-lint.yml", content: "", wantErr: "missing property 'version'"},
 		{name: "bad extension", file: "lint.ini", content: "", wantErr: "unsupported config extension"},
@@ -153,4 +180,60 @@ func TestReferenceConfigIsValid(t *testing.T) {
 	cfg := NewDefault()
 	require.NoError(t, LoadFile(filepath.Join("..", "..", ".cci-lint.reference.yml"), cfg))
 	assert.Equal(t, 4, cfg.Linters.Settings.LineLength.TabWidth)
+	assert.Equal(t, []HeaderOverride{{Path: "^src/engine/", Language: "c++"}}, cfg.Run.Headers.Overrides)
+	assert.Equal(t, "build/compile_commands.json", cfg.Run.CompileCommands)
+	assert.Equal(t, Fallback{
+		FallbackFlags: FallbackFlags{
+			CStd: "c99", CXXStd: "c++17",
+			IncludeDirs: []string{"include"}, Defines: []string{"DEBUG=1"}, ExtraArgs: []string{"-pthread"},
+		},
+		Overrides: []FallbackOverride{
+			{Path: "^tools/", FallbackFlags: FallbackFlags{CXXStd: "c++20", Defines: []string{"TOOLS"}}},
+		},
+	}, cfg.Run.Fallback)
+}
+
+func TestCompileCommandsPath(t *testing.T) {
+	root := t.TempDir()
+	wd := filepath.Join(root, "src")
+
+	cfg := NewDefault()
+	assert.Empty(t, cfg.CompileCommandsPath(wd))
+
+	cfg.Run.CompileCommands = "build/db.json"
+	assert.Equal(t, filepath.Join(wd, "build", "db.json"), cfg.CompileCommandsPath(wd))
+
+	cfg.ConfigFile = filepath.Join(root, ".cci-lint.yml")
+	assert.Equal(t, filepath.Join(root, "build", "db.json"), cfg.CompileCommandsPath(wd))
+
+	cfg.Run.CompileCommands = filepath.Join(wd, "db.json")
+	assert.Equal(t, filepath.Join(wd, "db.json"), cfg.CompileCommandsPath(wd))
+}
+
+func TestDefaultSkipDirs(t *testing.T) {
+	run := NewDefault().Run
+	res, err := run.SkipDirPatterns()
+	require.NoError(t, err)
+
+	match := func(dir string) bool {
+		return slices.ContainsFunc(res, func(re *regexp.Regexp) bool { return re.MatchString(dir) })
+	}
+
+	for _, dir := range []string{
+		"third_party", "a/thirdparty", "3rdParty", "vendor", "zlib", "libs/zlib-1.3.1",
+		"jpeg-6", "libs/jpeg6", "jpeg-6b", "libjpeg-turbo", "libpng", "libpng16",
+		"WinQuake/dxsdk", "scitech", "VulkanSDK", "build/CMakeFiles",
+	} {
+		assert.True(t, match(dir), dir)
+	}
+
+	for _, dir := range []string{"src", "libs", "jpeg_decoder", "pngout", "sdk", "mod-sdk-setup", "vendors", "zlib_glue"} {
+		assert.False(t, match(dir), dir)
+	}
+
+	run.SkipDirsUseDefault = false
+	run.SkipDirs = []string{"^gen$"}
+	res, err = run.SkipDirPatterns()
+	require.NoError(t, err)
+	assert.Len(t, res, 1)
 }

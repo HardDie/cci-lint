@@ -1,6 +1,8 @@
 // Package config defines the .cci-lint.yml structure and its loader.
 package config
 
+import "path/filepath"
+
 // Version is the only supported value of the top-level "version" key.
 const Version = "1"
 
@@ -20,11 +22,36 @@ type Config struct {
 func NewDefault() *Config {
 	return &Config{
 		Version: Version,
+		Run: Run{
+			SkipDirsUseDefault: true,
+			Headers:            Headers{Language: "c"},
+		},
 		Linters: Linters{
 			Default: GroupStandard,
 			Settings: LintersSettings{
 				LineLength: LineLengthSettings{Max: 120, TabWidth: 1},
 			},
+			Exclusions: Exclusions{Generated: GeneratedLax},
 		},
 	}
+}
+
+// BaseDir is the directory that paths and path regexes in the config are relative to:
+// the config file's directory, or wd when no file is loaded.
+func (c *Config) BaseDir(wd string) string {
+	if c.ConfigFile == "" {
+		return wd
+	}
+
+	return filepath.Dir(c.ConfigFile)
+}
+
+// CompileCommandsPath returns "run.compile-commands" resolved against BaseDir, or "" when unset.
+func (c *Config) CompileCommandsPath(wd string) string {
+	p := filepath.FromSlash(c.Run.CompileCommands)
+	if p == "" || filepath.IsAbs(p) {
+		return p
+	}
+
+	return filepath.Join(c.BaseDir(wd), p)
 }

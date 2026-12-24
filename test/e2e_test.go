@@ -171,6 +171,42 @@ func TestRun_Clean(t *testing.T) {
 	assert.Empty(t, r.stdout)
 }
 
+func TestRun_Selection(t *testing.T) {
+	dir := copyProject(t, "selection")
+
+	r := cciLint(t, dir, "run")
+	assert.Equal(t, 1, r.code, r.stderr)
+	golden(t, "selection.text", r.stdout)
+
+	// Paths named on the command line are always linted.
+	r = cciLint(t, dir, "run", "third_party", "src/parser.c")
+	assert.Equal(t, 1, r.code, r.stderr)
+	golden(t, "selection-named.text", r.stdout)
+}
+
+func TestRun_CompDB(t *testing.T) {
+	dir := copyProject(t, "basic")
+	db := filepath.Join(dir, "build", "compile_commands.json")
+	require.NoError(t, os.MkdirAll(filepath.Dir(db), 0o750))
+	require.NoError(t, os.WriteFile(db, []byte(`[{"directory": "..", "file": "src/main.c", "command": "cc -c src/main.c"}]`), 0o600))
+
+	// The database is found and changes nothing in the issues.
+	r := cciLint(t, dir, "run", "-v")
+	assert.Equal(t, 1, r.code, r.stderr)
+	assert.Contains(t, r.stderr, filepath.Join("build", "compile_commands.json")+" (1 entries)")
+	golden(t, "basic.text", r.stdout)
+
+	config, err := os.ReadFile(filepath.Join(dir, ".cci-lint.yml"))
+	require.NoError(t, err)
+
+	config = append(config, "\nrun:\n  compile-commands: missing.json\n"...)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, ".cci-lint.yml"), config, 0o600))
+
+	r = cciLint(t, dir, "run")
+	assert.Equal(t, 3, r.code)
+	assert.Contains(t, r.stderr, "missing.json")
+}
+
 func TestRun_NoSources(t *testing.T) {
 	r := cciLint(t, t.TempDir(), "run")
 

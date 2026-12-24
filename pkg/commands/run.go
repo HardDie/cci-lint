@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/HardDie/cci-lint/pkg/ccflags"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
-	"github.com/HardDie/cci-lint/pkg/fsutils"
 	"github.com/HardDie/cci-lint/pkg/lint"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/lint/lintersdb"
@@ -94,13 +94,24 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, errors.New("no linters enabled"))
 	}
 
-	files, err := fsutils.FindSources(wd, args)
+	files, err := findFiles(cfg, wd, args, log)
+	if err != nil {
+		return err
+	}
+
+	langs, err := headerLanguages(cfg, wd)
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	if len(files) == 0 {
-		return exitcodes.New(exitcodes.NoSourceFiles, errors.New("no C/C++ source files to analyze"))
+	db, err := loadCompDB(cfg, wd, log)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	fallback, err := ccflags.NewFallback(cfg.Run.Fallback, cfg.BaseDir(wd), langs)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
 	}
 
 	log.Infof("linting %d files with %d linters", len(files), len(enabled))
@@ -118,7 +129,9 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	}
 
 	runner := lint.NewRunner(log.Child("runner"), cfg.Run.Concurrency)
-	issues, runErr := runner.Run(ctx, enabled, &linter.Context{Files: files, Log: log})
+	issues, runErr := runner.Run(ctx, enabled, &linter.Context{
+		Files: files, Languages: langs, Flags: ccflags.NewResolver(db, fallback), Log: log,
+	})
 
 	issues, err = processors.Run(issues,
 		processors.NewPathPrettifier(wd),

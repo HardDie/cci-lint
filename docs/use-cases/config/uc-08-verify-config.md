@@ -22,6 +22,7 @@
 * **2b. `-c <file>` given:** That file is used; a missing file exits 3.
 * **2c. `--no-config` given:** Exit 6.
 * **5a. Unknown key, bad value or wrong `version`:** Exit 3; the error names the JSON path, e.g. `/run/timeout`.
+* **5b. Bad path regex:** Exit 3; the error names the key and the regex.
 
 ## Postconditions
 

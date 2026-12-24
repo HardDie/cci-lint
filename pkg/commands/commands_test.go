@@ -19,16 +19,20 @@ func project(t *testing.T, files map[string]string) string {
 	t.Helper()
 
 	dir := t.TempDir()
+	writeFiles(t, dir, files)
+	t.Chdir(dir)
+
+	return dir
+}
+
+func writeFiles(t *testing.T, dir string, files map[string]string) {
+	t.Helper()
 
 	for name, content := range files {
 		p := filepath.Join(dir, filepath.FromSlash(name))
 		require.NoError(t, os.MkdirAll(filepath.Dir(p), 0o750))
 		require.NoError(t, os.WriteFile(p, []byte(content), 0o600))
 	}
-
-	t.Chdir(dir)
-
-	return dir
 }
 
 func run(args ...string) (int, string, string) {

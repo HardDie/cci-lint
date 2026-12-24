@@ -38,13 +38,16 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 3. Sources and flags
 
-- [ ] File discovery, `run.skip-dirs`, generated-file detection
-- [ ] `compile_commands.json` loader and auto-discovery
-- [ ] Fallback flags and per-path overrides
-- [ ] `compdb detect`, `compdb wrap`, `compdb synth`, `compdb merge` ([ADR 003](architecture/003-compilation-database.md))
-- [ ] Default skip list for vendored dirs (`zlib`, `jpeg*`, SDK dirs) ([ADR 002](architecture/002-syntax-tree-source.md) item 9)
-- [ ] Data-table headers detected as generated (ADR 002 item 9)
-- [ ] `.h` language setting with per-path overrides, default C (ADR 002 item 7)
+- [x] File discovery, `run.skip-dirs`, generated-file detection
+- [x] `compile_commands.json` loader and auto-discovery
+  - No linter uses flags yet; the first user is Stage 5.
+- [x] Fallback flags and per-path overrides
+  - `pkg/ccflags`; no linter uses flags yet, the first user is Stage 5.
+- [x] `compdb detect`, `compdb wrap`, `compdb synth`, `compdb merge` ([ADR 003](architecture/003-compilation-database.md))
+- [x] Default skip list for vendored dirs (`zlib`, `jpeg*`, SDK dirs) ([ADR 002](architecture/002-syntax-tree-source.md) item 9)
+- [x] Data-table headers detected as generated (ADR 002 item 9)
+- [x] `.h` language setting with per-path overrides, default C (ADR 002 item 7)
+  - No linter parses files yet; the first user is Stage 6.
 
 ## Stage 4. Doctor
 
@@ -76,6 +79,8 @@ Tick a box only when the code, tests and docs for it are merged.
 
 - [ ] `nolint` directives and `nolintlint` ([ADR 007](architecture/007-suppression-directives.md))
 - [ ] Exclusions: paths, rules, generated
+  - Generated files are already skipped as inputs (Stage 3).
+  - Left: issues that external tools report in included generated headers.
 - [ ] uniq-by-line, max-same-issues, max-issues-per-linter, sort
 - [ ] Severity rules
 - [ ] `new-from-rev`, `new-from-patch` (diff filter)

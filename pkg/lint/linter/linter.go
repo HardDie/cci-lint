@@ -4,6 +4,8 @@ package linter
 import (
 	"context"
 
+	"github.com/HardDie/cci-lint/pkg/ccflags"
+	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/logutils"
 	"github.com/HardDie/cci-lint/pkg/result"
 )
@@ -19,5 +21,9 @@ type Linter interface {
 type Context struct {
 	// Files are absolute paths of the C/C++ files to lint, sorted.
 	Files []string
+	// Languages picks the grammar of a file, with the configured language for ".h".
+	Languages ccsyntax.Languages
+	// Flags finds the compiler calls of a file, with or without a compilation database.
+	Flags *ccflags.Resolver
 	Log   logutils.Log
 }

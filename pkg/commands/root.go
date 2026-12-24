@@ -66,6 +66,7 @@ func newRootCommand(o *rootOptions) *cobra.Command {
 		newRunCommand(o),
 		newLintersCommand(o),
 		newConfigCommand(o),
+		newCompdbCommand(o),
 		newVersionCommand(o),
 		newDebugCommand(o),
 	)

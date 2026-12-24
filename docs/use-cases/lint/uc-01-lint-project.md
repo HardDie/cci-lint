@@ -20,15 +20,19 @@
 ## Alternative scenarios and errors
 
 * **2a. No config file:** Defaults are used; the `standard` group runs.
-* **3a. No database:** Fallback flags are used; a hint names `cci-lint compdb detect`.
+* **3a. No database:** Fallback flags are used; with `-v`, a hint names `cci-lint compdb detect`.
+* **3b. `run.compile-commands` is missing or malformed:** Exit 3; the error names the file.
+* **3c. A discovered database is malformed:** A warning is printed; the next one is tried.
 * **4a. Tool missing, auto-install off:** Exit 3 with a hint to run `cci-lint doctor --install`.
 * **5a. Timeout:** Running linters stop; exit 4; partial issues are printed.
 * **6a. Invalid config:** Exit 3 with the schema error and its path.
 
 ## Implementation status
 
-* Done: steps 1, 2, 5 to 8; alternatives 2a, 5a, 6a.
-* Not yet: steps 3 and 4 (compilation database, doctor).
+* Done: steps 1 to 3, 5 to 8; alternatives 2a, 3a, 3b, 3c, 5a, 6a.
+* File selection is described in [UC-10](uc-10-select-files.md).
+* Not yet: step 4 (doctor).
+* Without a database the run goes on; no linter needs flags yet.
 
 ## Postconditions
 

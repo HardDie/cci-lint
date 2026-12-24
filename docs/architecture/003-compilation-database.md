@@ -45,14 +45,14 @@ Use option 1.
       1. Finds the build system.
       2. Prints the exact flag or command to export a database.
    2. `compdb wrap -- <build command>`
-      1. Sets `CC`, `CXX` to a cci-lint compiler shim.
+      1. Puts cci-lint compiler shims in `PATH`, `CC` and `CXX`: item 16.
       2. The shim records argv and cwd, then runs the real compiler.
       3. After the build, fragments merge into `compile_commands.json`.
       4. Pure Go; works on Windows, macOS and Linux.
    3. `compdb wrap --method=bear`
       1. Uses Bear when installed, for builds that hardcode compiler paths.
    4. `compdb synth`
-      1. Writes a database from fallback flags and a source glob.
+      1. Writes a database from fallback flags and path arguments.
       2. Also useful for clangd.
 4. Known build systems for `compdb detect`.
 
@@ -64,8 +64,112 @@ Use option 1.
 | Make, Autotools | `cci-lint compdb wrap -- make` |
 | Bazel | `hedron_compile_commands` rule |
 | xmake | `xmake project -k compile_commands` |
-| MSBuild | `cci-lint compdb wrap -- msbuild` (with `CC` respected) or clang-cl `-MJ` |
+| MSBuild | clang-cl with `/clang:-MJ<file>`, merged by `compdb merge`; `compdb wrap` only when the projects read `CC` |
 | clang only | `-MJ <file>` per compile, merged by `compdb merge` |
+
+5. Which database is used.
+   1. The key `run.compile-commands` is relative to the config file.
+   2. If that file is missing or malformed, `run` exits 3.
+   3. `config verify` does not open it; it may not be built yet.
+   4. Discovery takes the first match in the order of item 1.2.
+   5. Several `cmake-build-*` dirs are tried by name.
+   6. A malformed discovered file is a warning; the next match is tried.
+   7. `run -v` logs the chosen file and its entry count.
+6. Reading entries.
+   1. `arguments` wins over `command`.
+   2. A relative `directory` is relative to the database file.
+   3. `command` in a Windows `directory` is split by Windows rules.
+      1. Windows means `C:\`, `C:/` or `\\server`.
+      2. Backslashes survive, except before a double quote.
+   4. Any other `command` is split by POSIX shell rules.
+   5. The OS that runs cci-lint does not matter for the split.
+   6. One malformed entry makes the whole file malformed.
+7. Finding a file.
+   1. Paths are compared absolute and without `..`.
+   2. On Windows, case is ignored.
+   3. If that fails, symlinks in the requested path are resolved.
+   4. A file may have several entries; all are returned in order.
+8. Header flags (item 2.1).
+   1. The first entry in the database that reaches the header wins.
+   2. A text scan follows `#include` from each TU, transitively.
+   3. It searches the includer's dir and the dirs in the TU's flags.
+   4. Forced includes (`-include`, `/FI`) count.
+   5. The scan starts only when a linter asks for a header.
+   6. Includes in inactive `#if` branches and in comments count.
+   7. Includes through macros, compiler built-in dirs and `@file` args are not seen.
+   8. The entry is adapted to name the header: item 10.
+9. One resolver for all linters: `ccflags.Resolver`.
+   1. It returns compiler calls and their origin.
+   2. `database`: all entries of the file, unchanged.
+   3. `includer`: for a header, the adapted entry of a TU.
+   4. `fallback`: one call built from `run.fallback`.
+   5. There is always at least one call.
+   6. A `.c` file included by a TU does not inherit; it uses fallback.
+   7. The linter adds `-fsyntax-only`; entries keep `-c`.
+10. Adapting an entry to a header.
+    1. The header replaces the TU; the directory stays.
+    2. Object, dependency and PCH output flags are dropped.
+    3. The language is that of the TU, not `run.headers`.
+       1. `-std=c++17` with C is a compiler error.
+       2. The build does compile the header in that language.
+    4. gcc and clang get `-x c-header` or `-x c++-header`.
+       1. With plain `-x c`, clang warns about `#pragma once`.
+    5. cl and clang-cl get `/TC` or `/TP`.
+    6. `/Yu` and `/Fp` are dropped: headers do not include the PCH.
+11. Fallback calls.
+    1. Form: `clang` or `clang++`, gcc-style arguments.
+    2. Order: `-x`, `-std`, `-I`, `-D`, `extra-args`, `-c`, file.
+    3. Include dirs and the file are absolute.
+    4. Paths in `extra-args` are relative to the config's directory.
+    5. `.h` files take the language from `run.headers`.
+    6. `compdb synth` writes the same entries.
+    7. No default standard: without the key there is no `-std`.
+       1. Any fixed default is wrong for some project.
+12. The hint about `compdb detect`.
+    1. An info line, shown with `run -v`.
+    2. No linter needs flags yet, so a warning would be noise.
+    3. Stage 5 linters that need flags may raise it to a warning.
+13. `compdb detect`.
+    1. It reads marker files in one directory and runs nothing.
+    2. All matches are printed, best first.
+    3. Order: CMake, Meson, xmake, Bazel, Ninja, Autotools or Make, MSBuild.
+    4. Generators come before the files they generate.
+    5. Nothing found: exit 3; the error names `synth` and `wrap`.
+    6. MSBuild ignores `CC`, so clang-cl fragments come first.
+14. `compdb merge`.
+    1. Input files: `-MJ` fragments or complete databases.
+    2. An input directory means every `*.json` below it.
+       1. The output and `compile_commands.json` files are left out.
+       2. They are earlier results and may be stale.
+    3. Same source and same output: the last entry wins.
+    4. Same source, other output: both stay.
+    5. The database is replaced atomically, or not at all.
+15. `compdb synth`.
+    1. Files are selected as in `run`; generated files are kept.
+    2. Headers get no entries.
+       1. An own entry would hide the flags of the includer.
+       2. clangd infers header flags from the sources.
+    3. An existing output needs `--force`.
+    4. `run` prefers the written database to `run.fallback`.
+       1. After a config change, run `synth` again.
+    5. It warns when it hides another discovered database.
+    6. Paths are absolute, so the file is not for committing.
+16. `compdb wrap`.
+    1. A private temp dir holds links to cci-lint, named like compilers.
+    2. That dir goes to the front of `PATH`.
+       1. It catches the default compiler and `CC = gcc` in a Makefile.
+    3. `CC` and `CXX` get a shim only if the user has set them.
+       1. Otherwise `${CC:-clang}` in a script would pick another compiler.
+    4. Launchers such as `ccache` run, but are not recorded.
+    5. One entry per source; `@file` arguments are expanded.
+    6. Records are merged into an existing database.
+       1. Files that were not rebuilt keep their entries.
+       2. Entries whose source file is gone are dropped.
+    7. The build's exit code is returned, also when it fails.
+    8. A build without records exits 3; the database stays as it was.
+    9. A recording failure is a warning; it never breaks the build.
+    10. `configure` and `cmake` run before `wrap`, not inside.
+        1. They save the path of the compiler, and the shim is temporary.
 
 ## Consequences
 
@@ -76,10 +180,13 @@ Use option 1.
 
 ### Negative and risks
 
-1. The shim misses builds that ignore `CC` and `CXX`.
+1. The shim misses compilers called by absolute path.
 2. Fallback flags may hide include errors as missing-header noise.
    1. Those diagnostics get their own linter name, so users can see the cause.
+3. A header that its own call force-includes is read twice.
+   1. Example: `-include pch.h`, then linting `pch.h`.
+   2. Include guards handle it; `#pragma once` does not.
 
 ### Neutral
 
-1. The shim is the same binary, chosen by subcommand.
+1. The shim is the same binary, chosen by the name it is called with.

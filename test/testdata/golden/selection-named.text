@@ -1,0 +1,2 @@
+src/parser.c:2:1: line is 66 characters long, max is 40 (line-length)
+third_party/lib/lib.c:1:1: line is 66 characters long, max is 40 (line-length)

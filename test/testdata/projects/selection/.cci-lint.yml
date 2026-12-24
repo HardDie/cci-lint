@@ -1,0 +1,12 @@
+version: "1"
+run:
+  skip-dirs:
+    - ^tools/legacy$
+  headers:
+    overrides:
+      - path: ^src/
+        language: c++
+linters:
+  settings:
+    line-length:
+      max: 40

@@ -17,7 +17,7 @@ The pins live in the script. The downloaded code is untrusted data: it is only p
 
 ## `cci-lint debug parse`
 
-A hidden command (`pkg/commands/debug.go`, logic in `pkg/parsestats`). It walks the paths like `run` does (`fsutils.FindSources`), parses each file once with `pkg/ccsyntax`, and prints a short summary.
+A hidden command (`pkg/commands/debug.go`, logic in `pkg/parsestats`). It walks the paths with `fsutils.FindSources`, but without the skip rules and config that `run` applies, parses each file once with `pkg/ccsyntax`, and prints a short summary.
 
 ```sh
 cci-lint debug parse [--h-lang c|c++] [--h-lang-path REGEX=LANG]... [--exclude REGEX]...

@@ -5,6 +5,7 @@ import (
 	"os"
 	"runtime/debug"
 
+	"github.com/HardDie/cci-lint/pkg/ccwrap"
 	"github.com/HardDie/cci-lint/pkg/commands"
 )
 
@@ -16,6 +17,11 @@ var (
 )
 
 func main() {
+	// During "compdb wrap" this binary also runs under the names of compilers.
+	if code, ok := ccwrap.RunShim(); ok {
+		os.Exit(code)
+	}
+
 	os.Exit(commands.Execute(buildInfo()))
 }
 

@@ -1,7 +1,7 @@
 # UC-03: Generate a compilation database
 
-**Module:** `pkg/compdb`
-**Status:** Planned
+**Module:** `pkg/compdb`, `pkg/ccwrap`, `pkg/buildsys`
+**Status:** Implemented
 **Actors:** Developer
 **Goal:** `compile_commands.json` exists and matches the real build
 **Preconditions:** The project builds on this machine
@@ -18,9 +18,17 @@
 ## Alternative scenarios and errors
 
 * **2a. CMake found:** cci-lint prints `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
-* **4a. Build ignores `CC` and `CXX`:** No records; cci-lint suggests `--method=bear`.
+* **4a. Build calls the compiler by absolute path:** No records, exit 3; cci-lint suggests `--method=bear`.
+* **4c. Nothing to rebuild:** No records, exit 3; cci-lint suggests a clean build.
+* **4d. Incremental build:** Files that were not rebuilt keep their old entries.
 * **4b. Build fails:** Records so far are kept; exit code of the build is returned.
 * **3a. No build at all:** `cci-lint compdb synth` writes a database from fallback flags.
+* **2b. No known build system:** Exit 3; the error names `compdb synth` and `compdb wrap`.
+* **2c. A database exists already:** `compdb detect` names it first.
+* **3b. clang `-MJ` fragments:** `cci-lint compdb merge <dir>` joins them.
+* **3c. `synth` finds an existing database:** Exit 3; `--force` replaces it.
+* **3d. `run.fallback` changes after `synth`:** User runs `synth --force` again.
+* **5a. A fragment is malformed:** Exit 3; the error names the file.
 
 ## Postconditions
 

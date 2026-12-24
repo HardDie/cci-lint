@@ -12,6 +12,57 @@ run:
   # Number of linters run at once. 0 means the number of CPUs.
   # Default: 0
   concurrency: 4
+  # Directories to skip: regexes on the path relative to this file, with "/" separators.
+  # Paths named on the command line are always linted.
+  # Default: []
+  skip-dirs:
+    - ^tools/legacy$
+  # Also skip common third-party directories:
+  # third_party, 3rdparty, vendor, node_modules, zlib, jpeg, png, DirectX and Vulkan SDKs,
+  # CMakeFiles, _deps.
+  # Default: true
+  skip-dirs-use-default: true
+  # Language of .h files: c or c++. Other extensions have a fixed language.
+  headers:
+    # Default: c
+    language: c
+    # Language per path, a regex as in skip-dirs. The first match wins.
+    # Default: []
+    overrides:
+      - path: ^src/engine/
+        language: c++
+  # Compilation database with the compiler flags of each file.
+  # A path relative to this file; a missing or malformed database is an error.
+  # Default: compile_commands.json in the first of these directories that has it:
+  # this one, build, out, cmake-build-* (by name), builddir.
+  compile-commands: build/compile_commands.json
+  # Compiler flags, in gcc and clang form, for files that the database does not cover.
+  # Headers first take the flags of a file in the database that includes them.
+  fallback:
+    # Language standards of C and C++ files (-std).
+    # Default: none, the compiler decides.
+    c-std: c99
+    cxx-std: c++17
+    # Include directories, relative to this file (-I).
+    # Default: []
+    include-dirs:
+      - include
+    # Macros, NAME or NAME=value (-D).
+    # Default: []
+    defines:
+      - DEBUG=1
+    # Other arguments, passed as they are after the ones above.
+    # Default: []
+    extra-args:
+      - -pthread
+    # Flags per path, a regex as in skip-dirs, with the same keys as above.
+    # All matches apply in order: standards replace, lists append.
+    # Default: []
+    overrides:
+      - path: ^tools/
+        cxx-std: c++20
+        defines:
+          - TOOLS
 
 linters:
   # Base set of enabled linters: standard, fast, all, none.
@@ -31,6 +82,15 @@ linters:
       # Column width of a tab stop.
       # Default: 1
       tab-width: 4
+
+  exclusions:
+    # Generated files are not linted.
+    # lax: "do not edit" and similar markers in the leading comments,
+    #   and headers that hold only a table of literals.
+    # strict: only a "Code generated ... DO NOT EDIT." comment line.
+    # disable: lint generated files too.
+    # Default: lax
+    generated: lax
 
 output:
   # Enabled formats. Path is stdout, stderr or a file.

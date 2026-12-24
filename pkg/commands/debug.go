@@ -86,7 +86,7 @@ func (o *rootOptions) debugParse(opts debugParseOptions, args []string) error {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	files, err := fsutils.FindSources(wd, args)
+	src, err := fsutils.FindSources(wd, args, fsutils.Options{})
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
@@ -96,10 +96,10 @@ func (o *rootOptions) debugParse(opts debugParseOptions, args []string) error {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	results := make([]parsestats.File, 0, len(files))
+	results := make([]parsestats.File, 0, len(src.Files))
 	skipped := 0
 
-	for _, p := range files {
+	for _, p := range src.Files {
 		name := p
 		if r, err := filepath.Rel(wd, p); err == nil {
 			name = r

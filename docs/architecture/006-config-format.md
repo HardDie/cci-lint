@@ -41,6 +41,13 @@ run:
   timeout: 5m
   concurrency: 0                  # 0 = number of CPUs
   relative-path-mode: gitroot
+  skip-dirs: [^tools/legacy$]     # regexes
+  skip-dirs-use-default: true     # third-party dirs, see ADR 002
+  headers:
+    language: c                   # .h files: c | c++
+    overrides:                    # first match wins
+      - path: ^src/engine/
+        language: c++
   compile-commands: build/compile_commands.json
   fallback:
     c-std: c99
@@ -68,7 +75,7 @@ linters:
       lines: 80
       statements: 50
   exclusions:
-    generated: lax
+    generated: lax                # lax | strict | disable
     paths: [third_party/]
     rules:
       - path: _test\.c$
@@ -115,6 +122,22 @@ tools:
 ```
 
 7. Precedence: CLI flags, then config file, then defaults.
+8. Path regexes use Go syntax and `/` separators.
+   1. They match paths relative to the config file's directory.
+   2. Without a config file, relative to the working directory.
+   3. A bad regex fails `run` and `config verify`.
+9. `run.compile-commands` is a file path, not a regex.
+   1. Relative to the same directory as path regexes.
+   2. Unset means auto-discovery ([003](003-compilation-database.md) item 5).
+10. `run.fallback` flags ([003](003-compilation-database.md) item 11).
+    1. `include-dirs` are relative to the same directory as path regexes.
+    2. `defines` have no `-D`; `extra-args` are passed as they are.
+    3. All matching `overrides` apply, in file order.
+       1. This differs from `run.headers.overrides`, where the first wins.
+    4. `c-std` and `cxx-std` replace the earlier value.
+    5. `include-dirs`, `defines` and `extra-args` append to it.
+    6. To undo a base define, add `-UNAME` to `extra-args`.
+    7. Nothing is set by default, standards included.
 
 ## Consequences
 
