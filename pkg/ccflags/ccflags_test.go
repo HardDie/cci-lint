@@ -186,7 +186,7 @@ func TestCompilersAccept(t *testing.T) {
 			continue
 		}
 
-		flags := []string{"-fsyntax-only"}
+		var flags []string
 		if compiler == "clang" {
 			// Some gcc versions warn about "#pragma once" even in a "-header" language.
 			flags = append(flags, "-Werror")
@@ -196,7 +196,11 @@ func TestCompilersAccept(t *testing.T) {
 			t.Run(compiler+" "+name, func(t *testing.T) {
 				e := r.ForFile(filepath.Join(root, filepath.FromSlash(name))).Entries[0]
 
-				cmd := exec.CommandContext(t.Context(), path, slices.Concat(e.Arguments[1:], flags)...)
+				// Next to -fsyntax-only, clang warns that -c is unused.
+				args := slices.Concat(e.Arguments[1:], flags)
+				args[slices.Index(args, "-c")] = "-fsyntax-only"
+
+				cmd := exec.CommandContext(t.Context(), path, args...)
 				cmd.Dir = e.Directory
 				out, err := cmd.CombinedOutput()
 				require.NoError(t, err, "%s\n%s", cmd, out)

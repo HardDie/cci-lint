@@ -56,7 +56,8 @@ func NewResolver(db *compdb.Database, fallback *Fallback) *Resolver {
 // ForFile returns the compiler calls of file, an absolute path.
 //
 // Entries from the database are as the build wrote them, output flags included.
-// To check a file without writing anything, add -fsyntax-only (/Zs for cl).
+// To check a file without writing anything, replace -c with -fsyntax-only (/c with /Zs for cl).
+// With both, clang warns about the unused -c, and that is an error if the build has -Werror.
 func (r *Resolver) ForFile(file string) Calls {
 	if own := r.db.Lookup(file); len(own) > 0 {
 		return Calls{Origin: FromDatabase, Entries: own}

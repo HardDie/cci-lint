@@ -58,7 +58,11 @@ run:
 	}
 
 	for _, e := range db.Entries {
-		cmd := exec.Command(clang, slices.Concat(e.Arguments[1:], []string{"-fsyntax-only", "-Werror"})...)
+		// Next to -fsyntax-only, clang warns that -c is unused.
+		args := append(slices.Clone(e.Arguments[1:]), "-Werror")
+		args[slices.Index(args, "-c")] = "-fsyntax-only"
+
+		cmd := exec.Command(clang, args...)
 		cmd.Dir = e.Directory
 		msg, err := cmd.CombinedOutput()
 		assert.NoError(t, err, "%s\n%s", cmd, msg)

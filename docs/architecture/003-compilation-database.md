@@ -105,7 +105,8 @@ Use option 1.
    4. `fallback`: one call built from `run.fallback`.
    5. There is always at least one call.
    6. A `.c` file included by a TU does not inherit; it uses fallback.
-   7. The linter adds `-fsyntax-only`; entries keep `-c`.
+   7. The linter replaces `-c` with `-fsyntax-only`; entries keep `-c`.
+      1. With both, clang warns; with `-Werror` that is an error.
 10. Adapting an entry to a header.
     1. The header replaces the TU; the directory stays.
     2. Object, dependency and PCH output flags are dropped.

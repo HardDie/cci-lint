@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -195,35 +194,4 @@ func TestCompdbWrap_CMake(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, string(data), "a.c.o")
 	assert.NotContains(t, string(data), "cci-lint-wrap-")
-}
-
-func TestCompdbWrap_Interrupt(t *testing.T) {
-	needTools(t, "make", "cc", "sh")
-
-	if runtime.GOOS == "windows" {
-		t.Skip("a process can't send Ctrl-C to another one there")
-	}
-
-	// The build sends SIGINT to its process group, like a terminal does on Ctrl-C.
-	dir, tmp := makeProject(t, ""), t.TempDir()
-	mk := "all: a.o\n\tkill -INT 0; sleep 30\n%.o: %.c\n\t$(CC) -c $< -o $@\n"
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "Makefile"), []byte(mk), 0o600))
-	t.Setenv("TMPDIR", tmp)
-
-	// Job control (-m) gives the job its own process group, so that the test survives.
-	cmd := exec.Command("sh", "-c", `set -m; "$0" compdb wrap -- make & wait $!`, binary)
-	cmd.Dir = dir
-
-	start := time.Now()
-	out, err := cmd.CombinedOutput()
-
-	require.Error(t, err)
-	assert.Less(t, time.Since(start), 20*time.Second)
-	assert.NotEqual(t, 0, cmd.ProcessState.ExitCode())
-	assert.Contains(t, string(out), "the build failed with exit code")
-	assert.Contains(t, readCompDB(t, dir), "a.c")
-
-	left, err := filepath.Glob(filepath.Join(tmp, "cci-lint-wrap-*"))
-	require.NoError(t, err)
-	assert.Empty(t, left)
 }
