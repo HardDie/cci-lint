@@ -1,0 +1,235 @@
+// Package clangtidy runs clang-tidy, one process per main file.
+package clangtidy
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/HardDie/cci-lint/pkg/compdb"
+	"github.com/HardDie/cci-lint/pkg/config"
+	"github.com/HardDie/cci-lint/pkg/lint/linter"
+	"github.com/HardDie/cci-lint/pkg/result"
+	"github.com/HardDie/cci-lint/pkg/toolrun"
+)
+
+const (
+	linterName = "clang-tidy"
+	toolName   = "clang-tidy"
+)
+
+// Linter is the clang-tidy linter.
+type Linter struct {
+	checks     []string
+	configFile string
+}
+
+// New returns the linter for the given settings.
+func New(settings *config.ClangTidySettings) *Linter {
+	if settings == nil {
+		return &Linter{}
+	}
+
+	return &Linter{checks: settings.Checks, configFile: settings.ConfigFile}
+}
+
+func (*Linter) Name() string { return linterName }
+
+func (*Linter) Desc() string {
+	return "Finds bugs and bad style with clang-tidy and the clang static analyzer."
+}
+
+// job is one clang-tidy process and what came out of it.
+type job struct {
+	file string
+	// db is the index of the compilation database to use.
+	db     int
+	checks string
+
+	report report
+	err    error
+}
+
+func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, error) {
+	configFile, err := l.findConfigFile(lc.BaseDir)
+	if err != nil {
+		return nil, err
+	}
+
+	jobs, dbs, err := l.plan(lc, configFile)
+	if err != nil || len(jobs) == 0 {
+		return nil, err
+	}
+
+	dirs := make([]string, len(dbs))
+
+	for i, entries := range dbs {
+		dir, remove, err := toolrun.TempDatabase(entries)
+		if err != nil {
+			return nil, err
+		}
+		defer remove()
+
+		dirs[i] = dir
+	}
+
+	env := toolrun.ClangEnv()
+
+	issues, err := toolrun.ForEach(ctx, lc.Pool, jobs, func(ctx context.Context, j *job) ([]result.Issue, error) {
+		out, err := lc.Pool.Run(ctx, toolrun.Cmd{
+			Path: lc.Tools[toolName].Path,
+			Args: arguments(j, dirs[j.db], configFile),
+			Env:  env,
+		})
+		if err != nil {
+			j.err = err
+			return nil, nil // joined below
+		}
+
+		// All entries of a database have the same directory per file, and paths are relative to it.
+		j.report, j.err = parse(out, directoryOf(dbs[j.db], j.file))
+
+		return j.report.issues, nil
+	})
+
+	issues = append(issues, lc.HiddenErrors(compileErrors(jobs))...)
+
+	if err == nil {
+		logIgnoredFlags(lc.Log, jobs)
+		err = joinErrors(jobs)
+	}
+
+	return lc.Reportable(issues), err
+}
+
+func arguments(j *job, dbDir, configFile string) []string {
+	args := []string{
+		"-p", dbDir,
+		"--quiet",
+		"--use-color=false",
+		// A .clang-tidy that disables everything, as for vendored code, is not a failure.
+		"--allow-no-checks",
+		// Older versions hide issues in headers by default. Wins over HeaderFilterRegex of .clang-tidy.
+		"--header-filter=.*",
+		"--checks=" + j.checks,
+	}
+
+	if configFile != "" {
+		args = append(args, "--config-file="+configFile)
+	}
+
+	return append(args, j.file)
+}
+
+// plan returns the processes to start and the entries of their compilation databases.
+//
+// clang-tidy prints paths relative to the directory of the entry, but not which entry it was.
+// So entries of one file with different directories go to different databases and processes.
+func (l *Linter) plan(lc *linter.Context, configFile string) ([]*job, [][]compdb.Entry, error) {
+	var (
+		jobs []*job
+		dbs  [][]compdb.Entry
+	)
+
+	for _, file := range lc.MainFiles() {
+		checks, err := l.checksFor(file, configFile)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		var dirs []string
+
+		for _, e := range lc.Flags.ForFile(file).Entries {
+			db := slices.Index(dirs, e.Directory)
+			if db < 0 {
+				db = len(dirs)
+				dirs = append(dirs, e.Directory)
+				jobs = append(jobs, &job{file: file, db: db, checks: checks})
+			}
+
+			if db == len(dbs) {
+				dbs = append(dbs, nil)
+			}
+
+			check := e.ForCheck()
+			check.File = file // the name that clang-tidy is called with
+			dbs[db] = append(dbs[db], check)
+		}
+	}
+
+	return jobs, dbs, nil
+}
+
+func directoryOf(entries []compdb.Entry, file string) string {
+	i := slices.IndexFunc(entries, func(e compdb.Entry) bool { return e.File == file })
+	return entries[i].Directory
+}
+
+// compileErrors returns the errors in the code by main file.
+func compileErrors(jobs []*job) map[string][]result.Issue {
+	res := map[string][]result.Issue{}
+
+	for _, j := range jobs {
+		for _, issue := range j.report.issues {
+			if issue.FromLinter == linter.Typecheck {
+				res[j.file] = append(res[j.file], issue)
+			}
+		}
+	}
+
+	return res
+}
+
+// joinErrors returns the errors of all jobs. The same one for many files, such as a broken
+// .clang-tidy, is there once.
+func joinErrors(jobs []*job) error {
+	files := map[string]int{}
+
+	for _, j := range jobs {
+		if j.err != nil {
+			files[j.err.Error()]++
+		}
+	}
+
+	var errs []error
+
+	for _, j := range jobs {
+		if j.err == nil || files[j.err.Error()] == 0 {
+			continue
+		}
+
+		more := ""
+		if n := files[j.err.Error()] - 1; n > 0 {
+			more = fmt.Sprintf(" (and %d more)", n)
+		}
+
+		errs = append(errs, fmt.Errorf("%s%s: %w", j.file, more, j.err))
+		files[j.err.Error()] = 0
+	}
+
+	return errors.Join(errs...)
+}
+
+// logIgnoredFlags reports flags of the build that clang-tidy goes on without, once per run.
+func logIgnoredFlags(log interface {
+	Infof(format string, args ...any)
+	Warnf(format string, args ...any)
+}, jobs []*job) {
+	var ignored []string
+	for _, j := range jobs {
+		ignored = append(ignored, j.report.ignoredFlags...)
+	}
+
+	slices.Sort(ignored)
+
+	for _, msg := range slices.Compact(ignored) {
+		// Usual for the optimization flags of gcc. The others, such as a wrong -std, change the result.
+		if strings.HasPrefix(msg, unknownArgument) {
+			log.Infof("clang-tidy ignores a compiler flag: %s", msg)
+		} else {
+			log.Warnf("clang-tidy ignores a compiler flag: %s", msg)
+		}
+	}
+}

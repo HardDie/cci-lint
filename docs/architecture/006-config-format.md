@@ -138,6 +138,15 @@ tools:
     5. `include-dirs`, `defines` and `extra-args` append to it.
     6. To undo a base define, add `-UNAME` to `extra-args`.
     7. Nothing is set by default, standards included.
+11. `linters.settings` of external linters.
+    1. `clang-tidy`: `checks`, `config-file`.
+    2. `compiler-warnings`: `compiler`, `flags`.
+    3. `cppcheck`: `enable`, `inconclusive`, `suppress`.
+    4. `include-cleaner`: `unused`, `missing`, `ignore-headers`.
+12. `formatters`.
+    1. None is enabled by default.
+    2. `clang-format`: `style`, `fallback-style`.
+    3. Without a `.clang-format`, files stay as they are.
 
 ## Consequences
 

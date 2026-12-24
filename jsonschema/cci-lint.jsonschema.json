@@ -114,6 +114,78 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "clang-tidy": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "checks": {
+                  "description": "Globs of checks, \"-\" in front disables. Added after the ones of .clang-tidy, or after the default ones without that file.",
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^[^,\\s]+$" }
+                },
+                "config-file": {
+                  "description": "File to use instead of the nearest .clang-tidy, relative to the config file.",
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "compiler-warnings": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "compiler": {
+                  "description": "Compiler to run instead of the one of each file: a name on PATH or a path relative to the config file.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "flags": {
+                  "description": "Warning flags, added after the flags of the file.",
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "cppcheck": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enable": {
+                  "description": "Groups of checks. Errors are always reported.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["warning", "style", "performance", "portability", "information", "unusedFunction", "missingInclude"] }
+                },
+                "inconclusive": {
+                  "description": "Also report what cppcheck is not sure about.",
+                  "type": "boolean"
+                },
+                "suppress": {
+                  "description": "Message ids that are not reported, e.g. uninitvar.",
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^[A-Za-z0-9_*?-]+$" }
+                }
+              }
+            },
+            "include-cleaner": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "unused": {
+                  "description": "Report includes that nothing in the file needs.",
+                  "type": "boolean"
+                },
+                "missing": {
+                  "description": "Report headers that the file uses only through other headers.",
+                  "type": "boolean"
+                },
+                "ignore-headers": {
+                  "description": "Regexes on the end of header paths that are not reported.",
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^[^,]+$" }
+                }
+              }
+            },
             "line-length": {
               "type": "object",
               "additionalProperties": false,
@@ -139,6 +211,40 @@
             "generated": {
               "description": "How generated files are detected and skipped.",
               "enum": ["lax", "strict", "disable"]
+            }
+          }
+        }
+      }
+    },
+    "formatters": {
+      "description": "Run by fmt; run reports the files that they would change.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enable": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/formatterName" }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clang-format": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "style": {
+                  "description": "file (the nearest .clang-format), a predefined style, or {key: value, ...}.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fallback-style": {
+                  "description": "Style for files without a .clang-format when style is file. none leaves them as they are.",
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             }
           }
         }
@@ -177,7 +283,11 @@
   "$defs": {
     "linterName": {
       "description": "Name of a built-in linter.",
-      "enum": ["line-length"]
+      "enum": ["clang-tidy", "compiler-warnings", "cppcheck", "include-cleaner", "line-length"]
+    },
+    "formatterName": {
+      "description": "Name of a built-in formatter.",
+      "enum": ["clang-format"]
     },
     "pathRegex": {
       "description": "Go regular expression (RE2), matched on a slash-separated path.",

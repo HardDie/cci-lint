@@ -1,6 +1,9 @@
 package commands
 
 import (
+	"bytes"
+	"context"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -10,6 +13,8 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
+	"github.com/HardDie/cci-lint/pkg/lint/linter"
+	"github.com/HardDie/cci-lint/pkg/result"
 )
 
 func TestRun_AllSkipped(t *testing.T) {
@@ -109,4 +114,40 @@ func TestRun_CompDB(t *testing.T) {
 			}
 		})
 	}
+}
+
+type flagsLinter struct{}
+
+func (flagsLinter) Name() string { return "needs-flags" }
+func (flagsLinter) Desc() string { return "test" }
+func (flagsLinter) Run(context.Context, *linter.Context) ([]result.Issue, error) {
+	return nil, nil
+}
+
+func (l flagsLinter) Build(*config.Config) ([]*linter.Config, error) {
+	return []*linter.Config{linter.NewConfig(l).WithGroups(config.GroupStandard).WithCompilerFlags()}, nil
+}
+
+func TestRun_NoFlagsWarning(t *testing.T) {
+	const warning = "no compile_commands.json and no flags in run.fallback, so needs-flags may miss"
+
+	project(t, map[string]string{
+		"a.c":     "int a;\n",
+		"set.yml": "version: \"1\"\nrun:\n  fallback:\n    c-std: c99\n",
+	})
+
+	stderrOf := func(args ...string) string {
+		var out, errOut bytes.Buffer
+
+		o := &rootOptions{stdout: &out, stderr: &errOut, linters: flagsLinter{}}
+		require.Equal(t, exitcodes.Success, o.run(args), errOut.String())
+
+		return errOut.String()
+	}
+
+	assert.Contains(t, stderrOf("run"), warning)
+	assert.Empty(t, stderrOf("run", "-c", "set.yml"))
+
+	require.NoError(t, os.WriteFile("compile_commands.json", []byte("[]"), 0o600))
+	assert.Empty(t, stderrOf("run"))
 }

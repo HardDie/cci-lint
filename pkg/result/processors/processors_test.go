@@ -68,3 +68,15 @@ func TestRun(t *testing.T) {
 	_, err = Run(nil, NewSortResults(), failing{})
 	require.EqualError(t, err, "boom")
 }
+
+func TestUniqTypecheck(t *testing.T) {
+	got, err := NewUniqTypecheck("typecheck").Process([]result.Issue{
+		issue("a.c", 1, 1, "typecheck"), issue("a.c", 1, 1, "typecheck"), issue("a.c", 1, 2, "typecheck"),
+		issue("a.c", 3, 1, "x"), issue("a.c", 3, 1, "x"),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []result.Issue{
+		issue("a.c", 1, 1, "typecheck"), issue("a.c", 1, 2, "typecheck"),
+		issue("a.c", 3, 1, "x"), issue("a.c", 3, 1, "x"),
+	}, got)
+}

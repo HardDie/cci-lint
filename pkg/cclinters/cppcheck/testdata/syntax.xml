@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.23.0"/>
+    <errors>
+        <error id="syntaxError" severity="error" msg="Unmatched &apos;(&apos;. Configuration: &apos;__GNUC__=4;A=1&apos;." verbose="Unmatched &apos;(&apos;. Configuration: &apos;__GNUC__=4;A=1&apos;." file0="@DIR@/a.c">
+            <location file="@DIR@/a.c" line="1" column="6"/>
+        </error>
+    </errors>
+</results>

@@ -13,6 +13,8 @@ type Config struct {
 	URL string
 	// Tools are the names of the external tools that the linter runs, such as "clang-tidy".
 	Tools []string
+	// UsesFlags means that the linter needs the compiler flags of each file, from Context.Flags.
+	UsesFlags bool
 }
 
 // NewConfig starts a registry entry for l.
@@ -47,6 +49,13 @@ func (c *Config) WithGroups(groups ...string) *Config {
 // and passes them in Context.Tools.
 func (c *Config) WithTools(names ...string) *Config {
 	c.Tools = append(c.Tools, names...)
+	return c
+}
+
+// WithCompilerFlags marks a linter whose results depend on the compiler flags of each file.
+// "run" warns when it has none to offer.
+func (c *Config) WithCompilerFlags() *Config {
+	c.UsesFlags = true
 	return c
 }
 

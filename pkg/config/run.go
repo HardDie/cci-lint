@@ -11,7 +11,7 @@ import (
 type Run struct {
 	// Timeout stops the whole run; 0 disables it.
 	Timeout time.Duration `mapstructure:"timeout"`
-	// Concurrency is the number of linters run at once; 0 means the number of CPUs.
+	// Concurrency is the number of linters run at once, and of tool processes; 0 means the number of CPUs.
 	Concurrency int `mapstructure:"concurrency"`
 	// SkipDirs are regexes of directories that are not walked.
 	SkipDirs []string `mapstructure:"skip-dirs"`
@@ -46,6 +46,12 @@ type Fallback struct {
 	// Overrides change the flags per path. All matches apply, in order:
 	// standards replace, lists append.
 	Overrides []FallbackOverride `mapstructure:"overrides"`
+}
+
+// IsEmpty reports whether the user has set nothing.
+func (f *Fallback) IsEmpty() bool {
+	return len(f.Overrides) == 0 && f.CStd == "" && f.CXXStd == "" &&
+		len(f.IncludeDirs) == 0 && len(f.Defines) == 0 && len(f.ExtraArgs) == 0
 }
 
 // FallbackFlags are compiler flags; "" and empty lists add nothing.

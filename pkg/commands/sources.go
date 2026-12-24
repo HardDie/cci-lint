@@ -4,12 +4,14 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"strings"
 
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/compdb"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 	"github.com/HardDie/cci-lint/pkg/fsutils"
+	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/logutils"
 )
 
@@ -88,7 +90,7 @@ func headerLanguages(cfg *config.Config, wd string) (ccsyntax.Languages, error) 
 //
 // A bad "run.compile-commands" is an error. A bad discovered database is only a warning,
 // and the next one is tried: the user did not ask for it.
-func loadCompDB(cfg *config.Config, wd string, log logutils.Log) (*compdb.Database, error) {
+func loadCompDB(cfg *config.Config, wd string, enabled []*linter.Config, log logutils.Log) (*compdb.Database, error) {
 	if path := cfg.CompileCommandsPath(wd); path != "" {
 		db, err := compdb.Load(path)
 		if err != nil {
@@ -117,8 +119,22 @@ func loadCompDB(cfg *config.Config, wd string, log logutils.Log) (*compdb.Databa
 		return db, nil
 	}
 
-	// Not a warning: no linter needs flags yet (UC-01 3a).
-	log.Infof("no compilation database, using run.fallback flags; see `cci-lint compdb detect`")
+	const hint = "see `cci-lint compdb detect`"
+
+	var needFlags []string
+
+	for _, lc := range enabled {
+		if lc.UsesFlags {
+			needFlags = append(needFlags, lc.Name())
+		}
+	}
+
+	if len(needFlags) > 0 && cfg.Run.Fallback.IsEmpty() {
+		log.Warnf("no %s and no flags in run.fallback, so %s may miss include directories and macros; %s",
+			compdb.FileName, strings.Join(needFlags, ", "), hint)
+	} else {
+		log.Infof("no compilation database, using run.fallback flags; %s", hint)
+	}
 
 	return nil, nil
 }

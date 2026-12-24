@@ -1,0 +1,4 @@
+Error while processing /src/none.c.
+error: no input files [clang-diagnostic-error]
+error: no such file or directory: '/src/none.c' [clang-diagnostic-error]
+error: unknown argument: '-fbogus' [clang-diagnostic-error]

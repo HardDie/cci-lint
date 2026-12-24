@@ -24,6 +24,9 @@ var update = flag.Bool("update", false, "rewrite golden files")
 
 var binary string
 
+// userEnv is the environment before TestMain hides the tool cache of the user.
+var userEnv []string
+
 // envFakeTool has the output of the test binary when it plays a tool.
 const envFakeTool = "CCI_LINT_FAKE_TOOL_OUTPUT"
 
@@ -46,6 +49,8 @@ func TestMain(m *testing.M) {
 	if runtime.GOOS == "windows" {
 		binary += ".exe"
 	}
+
+	userEnv = os.Environ()
 
 	// No test may touch the cache of the user or download from the internet:
 	// nothing listens on the discard port.
@@ -109,8 +114,16 @@ type result struct {
 func cciLint(t *testing.T, dir string, args ...string) result {
 	t.Helper()
 
+	return runBinary(t, dir, nil, args...)
+}
+
+// runBinary runs cci-lint; a nil env means the environment of the test.
+func runBinary(t *testing.T, dir string, env []string, args ...string) result {
+	t.Helper()
+
 	cmd := exec.Command(binary, args...)
 	cmd.Dir = dir
+	cmd.Env = env
 
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
@@ -179,7 +192,7 @@ func TestRun_Subdir(t *testing.T) {
 }
 
 func TestRun_Clean(t *testing.T) {
-	r := cciLint(t, copyProject(t, "basic"), "run", "--no-config")
+	r := cciLint(t, copyProject(t, "basic"), "run", "--no-config", "--default=fast")
 
 	assert.Equal(t, 0, r.code, r.stderr)
 	assert.Empty(t, r.stdout)
@@ -246,7 +259,7 @@ func TestConfigVerify_Reference(t *testing.T) {
 }
 
 func TestLinters(t *testing.T) {
-	r := cciLint(t, copyProject(t, "basic"), "linters")
+	r := cciLint(t, t.TempDir(), "linters")
 
 	assert.Equal(t, 0, r.code, r.stderr)
 	golden(t, "linters.text", r.stdout)

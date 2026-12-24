@@ -1,0 +1,9 @@
+version: "1"
+run:
+  fallback:
+    c-std: c99
+    include-dirs: [include]
+linters:
+  enable: [include-cleaner]
+formatters:
+  enable: [clang-format]

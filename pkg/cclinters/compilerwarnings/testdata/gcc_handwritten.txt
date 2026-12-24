@@ -1,0 +1,12 @@
+gcc: warning: unrecognized command-line option '-Wfoo'
+In file included from a.c:1:
+h.h: In function 'hh':
+h.h:1:27: warning: unused variable 'q' [-Wunused-variable]
+    1 | static int hh(void) { int q; return 0; }
+      |                           ^
+a.c: In function 'f':
+a.c:3:18: error: unused variable 'u' [-Werror=unused-variable]
+a.c:4:5: warning: format '%d' expects argument of type 'int' [-Wformat=]
+a.c:5:1: error: expected ';' before '}' token
+a.c:6:1: error: something without a flag [-Werror]
+cc1: some warnings being treated as errors

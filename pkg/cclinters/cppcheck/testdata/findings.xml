@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.23.0"/>
+    <errors>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;stdio.h&gt; not found. Please note: Standard library headers do not need to be provided to get proper results." verbose="Include file: &lt;stdio.h&gt; not found. Please note: Standard library headers do not need to be provided to get proper results.">
+            <location file="@DIR@/a.c" line="1" column="2"/>
+        </error>
+        <error id="arrayIndexOutOfBounds" severity="error" msg="Array &apos;a[2]&apos; accessed at index 5, which is out of bounds." verbose="Array &apos;a[2]&apos; accessed at index 5, which is out of bounds." cwe="788" hash="16132485036096265012" file0="@DIR@/a.c">
+            <location file="@DIR@/a.c" line="7" column="13" info="Array index out of bounds"/>
+        </error>
+        <error id="nullPointer" severity="error" msg="Null pointer dereference: p" verbose="Null pointer dereference: p" cwe="476" hash="5936931341925485660" file0="@DIR@/a.c">
+            <location file="@DIR@/inc/s.h" line="1" column="41" info="Null pointer dereference"/>
+            <location file="@DIR@/inc/s.h" line="1" column="30" info="Assignment &apos;p=0&apos;, assigned value is 0"/>
+            <symbol>p</symbol>
+        </error>
+        <error id="literalWithCharPtrCompare" severity="warning" msg="String literal compared with variable &apos;b&apos;. Did you intend to use strcmp() instead?" verbose="String literal compared with variable &apos;b&apos;. Did you intend to use strcmp() instead?" cwe="595" hash="7083017009050228427" file0="@DIR@/a.c">
+            <location file="@DIR@/a.c" line="5" column="11"/>
+            <symbol>b</symbol>
+        </error>
+        <error id="uninitvar" severity="error" msg="Uninitialized variable: a" verbose="Uninitialized variable: a" cwe="457" hash="3891110293077809337" file0="@DIR@/a.c">
+            <location file="@DIR@/a.c" line="7" column="12"/>
+            <symbol>a</symbol>
+        </error>
+        <error id="unmatchedSuppression" severity="information" msg="Unmatched suppression: nope" verbose="Unmatched suppression: nope"/>
+        <error id="checkersReport" severity="information" msg="Active checkers: 74/189 (use --checkers-report=&lt;filename&gt; to see details)" verbose="Active checkers: 74/189 (use --checkers-report=&lt;filename&gt; to see details)"/>
+    </errors>
+</results>

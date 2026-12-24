@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.23.0"/>
+    <errors>
+        <error id="preprocessorErrorDirective" severity="error" msg="#error caf\351 \001" verbose="#error caf\351 \001">
+            <location file="@DIR@/a.c" line="1" column="2"/>
+        </error>
+    </errors>
+</results>

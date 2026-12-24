@@ -7,6 +7,7 @@ run:
       - path: ^src/
         language: c++
 linters:
+  default: fast
   settings:
     line-length:
       max: 40

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.23.0"/>
+    <errors>
+        <error id="syntaxError" severity="error" msg="Unmatched &apos;(&apos;. Configuration: &apos;&apos;." verbose="Unmatched &apos;(&apos;. Configuration: &apos;&apos;." file0="@DIR@/a.c">
+            <location file="@DIR@/a.c" line="1" column="6"/>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;used&apos; is never used." verbose="The function &apos;used&apos; is never used." cwe="561" hash="7019229754483659043">
+            <location file="@DIR@/u.c" line="1" column="5"/>
+            <symbol>used</symbol>
+        </error>
+    </errors>
+</results>

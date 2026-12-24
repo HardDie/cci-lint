@@ -1,7 +1,7 @@
 # UC-01: Lint a project
 
 **Module:** `pkg/commands`
-**Status:** In progress
+**Status:** Implemented
 **Actors:** Developer, CI job
 **Goal:** All enabled linters report issues in one output
 **Preconditions:** cci-lint binary on `PATH`
@@ -20,20 +20,23 @@
 ## Alternative scenarios and errors
 
 * **2a. No config file:** Defaults are used; the `standard` group runs.
-* **3a. No database:** Fallback flags are used; with `-v`, a hint names `cci-lint compdb detect`.
+* **3a. No database:** Fallback flags are used; without any, a warning names `cci-lint compdb detect`.
 * **3b. `run.compile-commands` is missing or malformed:** Exit 3; the error names the file.
 * **3c. A discovered database is malformed:** A warning is printed; the next one is tried.
 * **4a. Tool missing, auto-install off:** Exit 3 with a hint to run `cci-lint doctor --install`.
 * **4b. Tool unusable:** Exit 3; the error names the tool and the linters that need it.
 * **5a. Timeout:** Running linters stop; exit 4; partial issues are printed.
 * **6a. Invalid config:** Exit 3 with the schema error and its path.
+* **5b. Code does not compile:** The compiler error is an issue of `typecheck`.
+* **5c. A linter fails:** The others go on; issues are printed; exit 3.
+* **5d. No C or C++ compiler:** `compiler-warnings` fails with a hint; exit 3.
+* **5e. A formatter is enabled:** Badly formatted places are issues, see [UC-11](../format/uc-11-format-code.md).
 
 ## Implementation status
 
-* Done: steps 1 to 3, 5 to 8; alternatives 2a, 3a, 3b, 3c, 5a, 6a.
+* Done: all steps and alternatives.
 * File selection is described in [UC-10](uc-10-select-files.md).
-* Step 4 and 4a work, but no linter needs an external tool yet (Stage 5).
-* Without a database the run goes on; no linter needs flags yet.
+* `--fix` and issue filters come with Stage 7.
 
 ## Postconditions
 

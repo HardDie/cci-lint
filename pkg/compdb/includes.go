@@ -283,12 +283,15 @@ func newSearchPath(e *Entry) searchPath {
 	return sp
 }
 
+// clName is cl, clang-cl or clang-cl-18.
+var clName = regexp.MustCompile(`^(cl|clang-cl(-[0-9.]+)?)$`)
+
 // isCL reports whether the compiler takes MSVC flags.
 // It may stand behind a launcher such as ccache.
 func isCL(args []string) bool {
 	for _, a := range args[:min(2, len(args))] {
 		name := strings.ToLower(a[strings.LastIndexAny(a, `/\`)+1:])
-		if name = strings.TrimSuffix(name, ".exe"); name == "cl" || name == "clang-cl" {
+		if name = strings.TrimSuffix(name, ".exe"); clName.MatchString(name) {
 			return true
 		}
 	}

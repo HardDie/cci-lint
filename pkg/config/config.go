@@ -8,11 +8,12 @@ const Version = "1"
 
 // Config is the whole configuration file (see ADR 006).
 type Config struct {
-	Version string  `mapstructure:"version"`
-	Run     Run     `mapstructure:"run"`
-	Linters Linters `mapstructure:"linters"`
-	Tools   Tools   `mapstructure:"tools"`
-	Output  Output  `mapstructure:"output"`
+	Version    string     `mapstructure:"version"`
+	Run        Run        `mapstructure:"run"`
+	Linters    Linters    `mapstructure:"linters"`
+	Tools      Tools      `mapstructure:"tools"`
+	Formatters Formatters `mapstructure:"formatters"`
+	Output     Output     `mapstructure:"output"`
 
 	// ConfigFile is the absolute path of the loaded file, or "" when defaults are used.
 	ConfigFile string `mapstructure:"-"`
@@ -30,9 +31,15 @@ func NewDefault() *Config {
 		Linters: Linters{
 			Default: GroupStandard,
 			Settings: LintersSettings{
-				LineLength: LineLengthSettings{Max: 120, TabWidth: 1},
+				CompilerWarnings: CompilerWarningsSettings{Flags: []string{"-Wall", "-Wextra"}},
+				Cppcheck:         CppcheckSettings{Enable: []string{"warning", "performance", "portability"}},
+				IncludeCleaner:   IncludeCleanerSettings{Unused: true, Missing: true},
+				LineLength:       LineLengthSettings{Max: 120, TabWidth: 1},
 			},
 			Exclusions: Exclusions{Generated: GeneratedLax},
+		},
+		Formatters: Formatters{
+			Settings: FormattersSettings{ClangFormat: ClangFormatSettings{Style: "file", FallbackStyle: "none"}},
 		},
 		Tools: Tools{AutoInstall: true},
 	}

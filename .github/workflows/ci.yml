@@ -39,4 +39,12 @@ jobs:
       - run: mise exec -- go env CGO_ENABLED CC
       - run: mise run test
       - run: mise run test:e2e
+      # Real pinned tools; the key changes with the manifest.
+      - uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/cci-lint-tools
+          key: tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pkg/tools/manifest.json') }}
+      - run: mise run test:integration
+        env:
+          CCI_LINT_TOOLS_DIR: ${{ runner.temp }}/cci-lint-tools
       - run: mise run build

@@ -1,0 +1,14 @@
+clang: warning: -lfoo: 'linker' input unused [-Wunused-command-line-argument]
+warning: unknown warning option '-Wno-such-thing'; did you mean '-Wno-section'? [-Wunknown-warning-option]
+In file included from a.c:1:
+./h.h:1:27: warning: unused variable 'q' [-Wunused-variable]
+    1 | static int hh(void) { int q; return 0; }
+      |                           ^
+a.c:3:18: error: unused variable 'u' [-Werror,-Wunused-variable]
+    3 | int f(void){ int u; return 0; }
+      |                  ^
+a.c:4:21: error: call to undeclared function 'nope'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+    4 | int g(void){ return nope(); }
+      |                     ^
+a.c:5:6: note: to match this '('
+2 warnings and 2 errors generated.

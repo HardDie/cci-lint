@@ -130,6 +130,8 @@ Use option 1.
     1. An info line, shown with `run -v`.
     2. No linter needs flags yet, so a warning would be noise.
     3. Stage 5 linters that need flags may raise it to a warning.
+    4. They do: linters marked `WithCompilerFlags`.
+       1. Only without a database and with an empty `run.fallback`.
 13. `compdb detect`.
     1. It reads marker files in one directory and runs nothing.
     2. All matches are printed, best first.
@@ -171,6 +173,10 @@ Use option 1.
     9. A recording failure is a warning; it never breaks the build.
     10. `configure` and `cmake` run before `wrap`, not inside.
         1. They save the path of the compiler, and the shim is temporary.
+17. Flags for checking: `Entry.ForCheck`.
+    1. Drops flags that write files, precompiled headers and `-Werror`.
+    2. `-Werror=name` becomes `-Wname`.
+    3. The linter adds `-fsyntax-only` or `/Zs`.
 
 ## Consequences
 

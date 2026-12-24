@@ -32,6 +32,8 @@ Use option 1.
    1. Build tag `integration`.
    2. Real clang-tidy and cppcheck from the doctor cache.
    3. Pinned tool versions make the expected output stable.
+   4. `mise run test:integration` runs them; CI does on 3 OS.
+   5. `test/external_e2e_test.go` runs the built binary with all tools.
 3. E2E tests.
    1. Live in `test/`.
    2. Build the binary, run it on fixture projects in `test/testdata/projects/`.

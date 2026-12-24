@@ -8,8 +8,8 @@
 2. `pkg/config` finds `.cci-lint.{yml,yaml,toml,json}` upward from the working directory, decodes it into `map[string]any`, validates the map against the embedded JSON Schema (`jsonschema/`), then decodes it strictly (mapstructure, `ErrorUnused`) over `config.NewDefault()`. CLI flags are applied afterwards, only when the user set them.
 3. `pkg/lint/lintersdb` builds every linter (`builder_linter.go`) and computes the enabled set: the `linters.default` group, plus `enable`, minus `disable`.
 4. `pkg/fsutils` expands the path arguments into absolute, sorted C/C++ file paths. Directory walks skip hidden directories, `run.skip-dirs` matches and generated files (`IsGenerated`); paths named as arguments are never skipped. `pkg/commands/sources.go` turns the config into `fsutils.Options` and into `ccsyntax.Languages`, which linters get in `linter.Context` to pick C or C++ for `.h` files. `loadCompDB` in the same file loads `run.compile-commands` or the first database that `compdb.Find` discovers; the result is nil when there is none. The database and `run.fallback` go into a `ccflags.Resolver`, which linters get as `linter.Context.Flags`: `ForFile` returns the compiler calls of a file and their origin (its own entries, the entry of a file that includes the header, or fallback flags).
-5. `pkg/lint` (`Runner`) runs the enabled linters in parallel, bounded by `run.concurrency`. A failing or panicking linter does not stop the others; its error is reported and the exit code becomes 3.
-6. `pkg/result/processors` rewrites the issue list: `path_prettifier` (relative paths), then `sort_results`.
+5. `pkg/lint` (`Runner`) runs the enabled linters in parallel, bounded by `run.concurrency`. A failing or panicking linter does not stop the others; its error is reported and the exit code becomes 3. Wrapped tools run through `linter.Context.Pool`, which bounds the processes of all linters together. Enabled formatters join as linters.
+6. `pkg/result/processors` rewrites the issue list: `path_prettifier` (relative paths), then `sort_results`, then `uniq_typecheck` (one compiler error per position).
 7. `pkg/printers` writes text and/or JSON to stdout, stderr or files.
 8. `pkg/exitcodes` maps the outcome to the process exit code.
 
@@ -18,13 +18,16 @@
 | Package | Role |
 |---|---|
 | `cmd/cci-lint` | `main`; hands over to `ccwrap.RunShim` when called under a compiler name; fills version info from ldflags or Go build info |
-| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `version`, `doctor`, `compdb detect`, `merge`, `synth`, `wrap`; hidden `debug parse` |
+| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `version`, `doctor`, `fmt`, `formatters`, `compdb detect`, `merge`, `synth`, `wrap`; hidden `debug parse` |
 | `pkg/config` | config structs, loader, schema validation |
 | `jsonschema` | embedded `cci-lint.jsonschema.json` |
 | `pkg/lint/linter` | `Linter` interface, `Context`, registry entry `Config` |
 | `pkg/lint/lintersdb` | registry and enabled-set logic |
 | `pkg/lint` | `Runner` |
 | `pkg/cclinters/<name>` | one package per linter |
+| `pkg/ccformatters` | formatter registry, `Format`, line diff, the adapter that lets `run` report unformatted places; `clangformat` |
+| `pkg/toolrun` | runs external tools: `Pool`, `ForEach`, `ParseDiagnostics` (clang and gcc text), `TempDatabase`, `ClangEnv` (macOS SDK) |
+| `pkg/tools/tooltest` | real tools for integration tests |
 | `pkg/result` | `Issue` |
 | `pkg/result/processors` | issue processors |
 | `pkg/printers` | output formats |
@@ -33,7 +36,7 @@
 | `pkg/exitcodes` | exit codes and `ExitError` |
 | `pkg/ccsyntax` | tree-sitter C/C++ parsing (cgo); `Languages` (grammar per file), `Tree`, `Problems` (ERROR/MISSING nodes), `Stats`, `BlankConstantConditionals` |
 | `pkg/ccflags` | the compiler calls of a file: `Resolver.ForFile` (database, then includer, then fallback), `Fallback.Entry` (a complete `compdb.Entry` from `run.fallback`) |
-| `pkg/compdb` | reads `compile_commands.json`: `Find` (auto-discovery), `Load`, `Database.Lookup` (entries of a file), `Database.Includer` (an entry whose file includes a header), `Entry.ForHeader` (that entry rewritten for the header); writes it: `Merge`, `ReadFragments` (clang `-MJ` output), `Write` (atomic) |
+| `pkg/compdb` | reads `compile_commands.json`: `Find` (auto-discovery), `Load`, `Database.Lookup` (entries of a file), `Database.Includer` (an entry whose file includes a header), `Entry.ForHeader` (that entry rewritten for the header), `Entry.ForCheck` (without flags that write files); writes it: `Merge`, `ReadFragments` (clang `-MJ` output), `Write` (atomic) |
 | `pkg/tools` | external tools: `Manifest` (embedded `manifest.json`), `Store` (cache, download, verify, unpack), `FindSystem`/`FindPath` (tools on the machine), `Resolver` (config to a usable `Program`; used by `doctor` and `run`) |
 | `scripts/toolmanifest` | generates `pkg/tools/manifest.json` from GitHub releases |
 | `pkg/ccwrap` | `compdb wrap`: `Run` starts the build with compiler shims, each shim records its call and runs the real compiler; the package comment shows the temp dir layout |

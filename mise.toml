@@ -23,9 +23,21 @@ run = "gotestsum --format pkgname -- -count=1 -tags e2e ./test/..."
 description = "Regenerate e2e golden files"
 run = "go test -count=1 -tags e2e ./test/... -update"
 
+[tasks."test:integration"]
+description = "Run linters with the real pinned tools; downloads missing ones (ADR 009)"
+depends = ["test:integration:pkg", "test:integration:e2e"]
+
+[tasks."test:integration:pkg"]
+description = "Integration tests of the linter packages"
+run = "gotestsum --format pkgname -- -count=1 -tags integration ./pkg/cclinters/... ./pkg/ccformatters/..."
+
+[tasks."test:integration:e2e"]
+description = "Integration tests with the built binary"
+run = "gotestsum --format pkgname -- -count=1 -tags e2e,integration -run External ./test/..."
+
 [tasks.lint]
 description = "Lint this repo's Go code"
-run = "golangci-lint run --build-tags e2e"
+run = "golangci-lint run --build-tags e2e,integration"
 
 [tasks.fmt]
 description = "Format Go code"

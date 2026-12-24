@@ -60,11 +60,12 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 5. External linters
 
-- [ ] `clang-tidy`
-- [ ] `cppcheck`
-- [ ] `compiler-warnings` (clang or gcc, `-fsyntax-only -Wall -Wextra`)
-- [ ] `include-cleaner` (clang-include-cleaner)
-- [ ] Formatter `clang-format` and `cci-lint fmt`
+- [x] `clang-tidy`
+- [x] `cppcheck`
+- [x] `compiler-warnings` (clang or gcc, `-fsyntax-only -Wall -Wextra`)
+- [x] `include-cleaner` (clang-include-cleaner)
+- [x] Formatter `clang-format` and `cci-lint fmt`
+  - CI on Linux and Windows not run yet for this stage.
 
 ## Stage 6. Native linter framework
 

@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/HardDie/cci-lint/pkg/ccformatters"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 	"github.com/HardDie/cci-lint/pkg/lint/lintersdb"
@@ -36,6 +37,7 @@ type rootOptions struct {
 	// Tests replace these.
 	linters      lintersdb.Builder
 	loadManifest func() (*tools.Manifest, error)
+	formatters   ccformatters.Builder // nil means the built-in ones
 }
 
 // Execute runs the command line with the process arguments and returns the exit code.
@@ -77,7 +79,9 @@ func newRootCommand(o *rootOptions) *cobra.Command {
 
 	root.AddCommand(
 		newRunCommand(o),
+		newFmtCommand(o),
 		newLintersCommand(o),
+		newFormattersCommand(o),
 		newDoctorCommand(o),
 		newConfigCommand(o),
 		newCompdbCommand(o),

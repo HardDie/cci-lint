@@ -19,6 +19,8 @@ go install github.com/HardDie/cci-lint/cmd/cci-lint@latest
 cci-lint run                     # lint the working directory, recursively
 cci-lint run src/ include/...    # lint some paths
 cci-lint run --output.json.path=stdout
+cci-lint fmt                     # format with clang-format (formatters.enable)
+cci-lint fmt --diff              # show the changes only
 cci-lint linters                 # list enabled and disabled linters
 cci-lint config verify           # validate .cci-lint.yml
 cci-lint doctor                  # show external tools and their versions
@@ -28,7 +30,8 @@ cci-lint compdb wrap -- make     # record it from a build
 cci-lint compdb synth            # write it from the flags in the config
 ```
 
-Only the `line-length` linter exists so far.
+Linters: `clang-tidy`, `compiler-warnings`, `cppcheck` and `line-length` by default; `include-cleaner` on request.
+The first run downloads the pinned tools. For good results, give it a `compile_commands.json`.
 Third-party directories and generated files are skipped by default; `-v` lists them.
 All config keys are listed in [.cci-lint.reference.yml](.cci-lint.reference.yml).
 
@@ -37,10 +40,7 @@ Exit codes: 0 clean, 1 issues found, 3 failure, 4 timeout, 5 no sources, 6 no co
 ## Planned usage
 
 ```sh
-cci-lint run                     # lint the project
 cci-lint run --new-from-rev=origin/main
-cci-lint fmt                     # format with clang-format
-cci-lint linters                 # list linters
 ```
 
 ## Docs

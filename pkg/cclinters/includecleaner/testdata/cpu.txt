@@ -1,0 +1,5 @@
+error: unknown argument: '-fno-tree-foo'
+error: unsupported argument 'zzz' to option '-mcpu='
+error: unknown target CPU 'zzz'
+note: valid target CPU values are: a64fx, ampere1
+Error while processing {DIR}/a.c.

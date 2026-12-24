@@ -2,7 +2,7 @@
 
 | ID | Name | Module | Status | File |
 |---|---|---|---|---|
-| UC-01 | Lint a project | `pkg/commands` | In progress | [uc-01-lint-project.md](lint/uc-01-lint-project.md) |
+| UC-01 | Lint a project | `pkg/commands` | Implemented | [uc-01-lint-project.md](lint/uc-01-lint-project.md) |
 | UC-02 | Install tools with doctor | `pkg/tools` | Implemented | [uc-02-doctor-install.md](doctor/uc-02-doctor-install.md) |
 | UC-03 | Generate a compilation database | `pkg/compdb` | Implemented | [uc-03-generate-compdb.md](compdb/uc-03-generate-compdb.md) |
 | UC-04 | Suppress an issue inline | `pkg/result/processors` | Planned | [uc-04-suppress-issue.md](lint/uc-04-suppress-issue.md) |
@@ -12,3 +12,4 @@
 | UC-08 | Verify the configuration | `pkg/config` | Implemented | [uc-08-verify-config.md](config/uc-08-verify-config.md) |
 | UC-09 | List linters | `pkg/lint/lintersdb` | Implemented | [uc-09-list-linters.md](lint/uc-09-list-linters.md) |
 | UC-10 | Select files to lint | `pkg/fsutils` | Implemented | [uc-10-select-files.md](lint/uc-10-select-files.md) |
+| UC-11 | Format the code | `pkg/ccformatters` | Implemented | [uc-11-format-code.md](format/uc-11-format-code.md) |

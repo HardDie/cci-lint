@@ -89,6 +89,54 @@ var Analyzer = &ccanalysis.Analyzer{
    1. Entries must be alphabetical.
    2. Every linter needs `Since`, `URL` and a description.
    3. Linter names must match `$defs.linterName` in the JSON Schema.
+10. The tool runner is `pkg/toolrun`.
+    1. One `Pool` per run limits tool processes across all linters.
+    2. Its size is `run.concurrency`.
+    3. An exit code is a result; only a crash or a failed start is an error.
+    4. Clang, gcc and clang-tidy text share one parser.
+11. Files given to tools.
+    1. Sources are main files; headers are checked through them.
+    2. With headers only, each header is a main file.
+    3. A header that no linted source includes is not checked by them.
+    4. Issues outside the linted files are dropped.
+    5. Repeated issues from shared headers are reported once.
+12. Compiler errors are reported as `typecheck`, as in golangci-lint.
+    1. They mean wrong flags or broken code.
+    2. One is kept per position, whichever tool met it.
+    3. An error in a file that is not linted moves to line 1 of the main file.
+    4. `typecheck` is not a linter and can't be disabled.
+    5. cppcheck errors stay `cppcheck`: it stops at valid code too.
+13. Linters of the `standard` group.
+    1. `clang-tidy`, `compiler-warnings`, `cppcheck`, `line-length`.
+    2. `include-cleaner` is off: it is noisy on an untouched project.
+    3. `fast` has `line-length` only.
+14. `WithCompilerFlags` marks linters that need flags: [003](003-compilation-database.md) item 12.
+15. clang-tidy.
+    1. Without `Checks` in a `.clang-tidy`, `clangtidy.DefaultChecks` apply.
+    2. Compiler warnings are left to `compiler-warnings`.
+    3. `HeaderFilterRegex` is overridden; `ExcludeHeaderFilterRegex` is honored.
+16. compiler-warnings.
+    1. Runs the compiler of the database entry.
+       1. A project can thus choose a program that cci-lint runs.
+    2. Without a database: the first of clang, gcc, cc on `PATH`.
+    3. `-Wno-X` of the build stays off, unless the settings name X.
+    4. `cl` is not supported; those files are skipped with a warning.
+    5. clang-cl is supported.
+17. cppcheck.
+    1. One process per compiler call, with explicit arguments.
+       1. `--project` refuses headers and ignores `-x`.
+    2. Predefined macros of the target compiler are added.
+    3. `unusedFunction` runs once over all linted files.
+       1. Linting a part of the project gives false reports.
+18. include-cleaner.
+    1. The tool gives no line for a missing include; line 1 is used.
+    2. Internal system headers are never suggested.
+    3. If the tool suggests one, unused `<...>` includes of that file are dropped.
+       1. Following that advice can break the build.
+19. Formatters: `pkg/ccformatters`.
+    1. Interface: source in, formatted source out.
+    2. An adapter makes each one a linter for `run`.
+    3. `fmt` writes files; `run` only reports.
 
 ## Consequences
 
@@ -101,6 +149,8 @@ var Analyzer = &ccanalysis.Analyzer{
 
 1. `cci-lint custom` needs a C toolchain, because tree-sitter uses cgo.
 2. Process plugins add an API to keep stable.
+3. clang tools do not take the target from a cross compiler's name.
+   1. `arm-none-eabi-gcc -mcpu=cortex-m4` fails without `--target`.
 
 ### Neutral
 

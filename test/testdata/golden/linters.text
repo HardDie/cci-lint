@@ -1,4 +1,8 @@
 Enabled by your configuration linters:
+clang-tidy: Finds bugs and bad style with clang-tidy and the clang static analyzer. [standard]
+compiler-warnings: Reports the warnings of the project's compiler. [standard]
+cppcheck: Finds bugs such as null dereferences, leaks and out of bounds access with cppcheck. [standard]
 line-length: Reports lines longer than the limit. [standard, fast]
 
 Disabled by your configuration linters:
+include-cleaner: Finds unused and missing includes with clang-include-cleaner.

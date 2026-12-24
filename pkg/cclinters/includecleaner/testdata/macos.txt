@@ -1,0 +1,5 @@
+- <pthread.h> @Line:1
+- "u.h" @Line:2
++ <string.h>
++ <sys/_pthread/_pthread_mutex_t.h>
++ <sys/errno.h>

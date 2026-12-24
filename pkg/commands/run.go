@@ -9,12 +9,14 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/HardDie/cci-lint/pkg/ccflags"
+	"github.com/HardDie/cci-lint/pkg/ccformatters"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 	"github.com/HardDie/cci-lint/pkg/lint"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/lint/lintersdb"
 	"github.com/HardDie/cci-lint/pkg/printers"
 	"github.com/HardDie/cci-lint/pkg/result/processors"
+	"github.com/HardDie/cci-lint/pkg/toolrun"
 )
 
 type runOptions struct {
@@ -32,7 +34,7 @@ func newRunCommand(o *rootOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "run [paths...]",
 		Short: "Run the linters",
-		Long: "Run the enabled linters on C/C++ files.\n" +
+		Long: "Run the enabled linters on C/C++ files; enabled formatters only report what they would change.\n" +
 			"Directories are walked recursively; with no paths, the working directory is used.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return ro.execute(cmd, o, args)
@@ -41,7 +43,7 @@ func newRunCommand(o *rootOptions) *cobra.Command {
 
 	fs := cmd.Flags()
 	fs.DurationVar(&ro.timeout, "timeout", 0, "Stop after this duration, e.g. 5m, tool downloads included (0 disables)")
-	fs.IntVarP(&ro.concurrency, "concurrency", "j", 0, "Linters run at once (0 = number of CPUs)")
+	fs.IntVarP(&ro.concurrency, "concurrency", "j", 0, "Linters and tool processes run at once (0 = number of CPUs)")
 	fs.IntVar(&ro.issuesExitCode, "issues-exit-code", exitcodes.IssuesFound, "Exit code when issues are found")
 	fs.StringVar(&ro.textPath, "output.text.path", "", "Text output: stdout, stderr or a file")
 	fs.StringVar(&ro.jsonPath, "output.json.path", "", "JSON output: stdout, stderr or a file")
@@ -85,11 +87,24 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
+	allFormatters, formatters, err := o.enabledFormatters(cfg)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	for _, name := range ro.linters.enable {
+		if ccformatters.Has(allFormatters, name) {
+			return exitcodes.New(exitcodes.Failure,
+				fmt.Errorf("%s is a formatter: add it to formatters.enable in the config", name))
+		}
+	}
+
 	enabled, err := mgr.GetEnabledLinters()
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
+	enabled = append(enabled, ccformatters.LinterConfigs(formatters)...)
 	if len(enabled) == 0 {
 		return exitcodes.New(exitcodes.Failure, errors.New("no linters enabled"))
 	}
@@ -104,7 +119,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	db, err := loadCompDB(cfg, wd, log)
+	db, err := loadCompDB(cfg, wd, enabled, log)
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
@@ -142,11 +157,13 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	runner := lint.NewRunner(log.Child("runner"), cfg.Run.Concurrency)
 	issues, runErr := runner.Run(ctx, enabled, &linter.Context{
 		Files: files, Languages: langs, Flags: ccflags.NewResolver(db, fallback), Tools: programs, Log: log,
+		Pool: toolrun.NewPool(cfg.Run.Concurrency), BaseDir: cfg.BaseDir(wd),
 	})
 
 	issues, err = processors.Run(issues,
 		processors.NewPathPrettifier(wd),
 		processors.NewSortResults(),
+		processors.NewUniqTypecheck(linter.Typecheck),
 	)
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)

@@ -5,12 +5,17 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
+	"github.com/HardDie/cci-lint/pkg/lint/linter"
+	"github.com/HardDie/cci-lint/pkg/lint/lintersdb"
+	"github.com/HardDie/cci-lint/pkg/tools"
 )
 
 var testInfo = BuildInfo{GoVersion: "go1.x", Version: "v0.0.1", Commit: "abc", Date: "today"}
@@ -48,9 +53,21 @@ func writeFiles(t *testing.T, dir string, files map[string]string) {
 	}
 }
 
+// nativeLinters leaves out the linters that run programs of this machine.
+type nativeLinters struct{}
+
+func (nativeLinters) Build(cfg *config.Config) ([]*linter.Config, error) {
+	all, err := lintersdb.NewLinterBuilder().Build(cfg)
+	return slices.DeleteFunc(all, func(lc *linter.Config) bool { return !lc.InGroup(config.GroupFast) }), err
+}
+
 func run(args ...string) (int, string, string) {
 	var out, errOut bytes.Buffer
-	code := Run(args, &out, &errOut, testInfo)
+	o := &rootOptions{
+		info: testInfo, stdout: &out, stderr: &errOut,
+		linters: nativeLinters{}, loadManifest: tools.LoadManifest,
+	}
+	code := o.run(args)
 
 	return code, out.String(), errOut.String()
 }

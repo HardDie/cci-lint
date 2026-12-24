@@ -61,7 +61,7 @@ func TestCompdbMerge_Clang(t *testing.T) {
 	assert.Contains(t, strings.Join(entries[0].Arguments, " "), "REBUILT")
 	assert.Contains(t, strings.Join(entries[1].Arguments, " "), "RELEASE")
 
-	r = cciLint(t, dir, "run", "-v")
+	r = cciLint(t, dir, "run", "-v", "--default=fast")
 	assert.Equal(t, 0, r.code, r.stderr)
 	assert.Contains(t, r.stderr, "compile_commands.json (2 entries)")
 }

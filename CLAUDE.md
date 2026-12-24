@@ -9,8 +9,8 @@
    1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
    2. Stage 2 (tree-sitter spike) done.
    3. cgo CI on 3 OS is green on GitHub.
-   4. Stages 3 and 4 done.
-   5. Next work: Stage 5, external linters.
+   4. Stages 3, 4 and 5 done.
+   5. Next work: Stage 6, native linter framework.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -39,6 +39,7 @@
    2. Keep `builder_linter.go` entries alphabetical; `nolintlint` last.
    3. Add the name to `$defs.linterName` in `jsonschema/cci-lint.jsonschema.json`.
    4. Add its settings to the schema and `.cci-lint.reference.yml`.
+   5. Wrapped tools: use `pkg/toolrun` and the `linter.Context` helpers.
 
 7. Commands
    1. `mise run ci`: everything CI runs.
@@ -49,6 +50,7 @@
    6. `mise run spike:corpus`: fetch the Stage 2 parse corpus into `.cache/spike/`.
    7. `mise run spike:parse`: parse it with hidden `cci-lint debug parse`.
    8. `mise run generate:tools`: pin the newest tool releases; needs network.
+   9. `mise run test:integration`: linters with the real tools; may download them.
 
 8. Config rules
    1. The JSON Schema is strict: unknown keys fail.

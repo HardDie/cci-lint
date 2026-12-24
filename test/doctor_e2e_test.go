@@ -111,7 +111,7 @@ func TestDoctor_Interrupt(t *testing.T) {
 	assert.Empty(t, left)
 }
 
-// Today no linter needs a tool, so "run" doesn't even look at them.
+// Without a linter that needs a tool, "run" doesn't even look at them.
 func TestRun_NoTools(t *testing.T) {
 	cache := toolsMirror(t, func(http.ResponseWriter, *http.Request) { t.Error("nothing to download") })
 

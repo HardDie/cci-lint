@@ -1,0 +1,7 @@
+include/shape.h:6:16: Division by zero (clang-analyzer-core.DivideZero) (clang-tidy)
+include/shape.h:6:16: Division by zero. (zerodiv) (cppcheck)
+src/area.c:1: unused include "extra.h" (include-cleaner)
+src/area.c:11:10: Dereference of null pointer (loaded from variable 'size') (clang-analyzer-core.NullDereference) (clang-tidy)
+src/area.c:11:11: Null pointer dereference: size (nullPointer) (cppcheck)
+src/broken.c:1:27: use of undeclared identifier 'missing' (typecheck)
+src/style.c:1: File is not properly formatted (clang-format)

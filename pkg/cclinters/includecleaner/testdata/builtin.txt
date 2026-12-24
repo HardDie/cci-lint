@@ -1,0 +1,6 @@
+<built-in>:1:10: fatal error: 'zz.h' file not found
+    1 | #include "zz.h"
+      |          ^~~~~~
+Skipping file a.c due to compiler errors. clang-include-cleaner expects to work on compilable source code.
+1 error generated.
+Error while processing {DIR}/a.c.

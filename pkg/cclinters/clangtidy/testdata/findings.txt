@@ -1,0 +1,17 @@
+Error while processing /src/p q/a.c.
+error: unknown argument: '-fbogus' [clang-diagnostic-error]
+error: unsupported argument 'bogus' to option '-march=' [clang-diagnostic-error]
+./h.h:2:38: warning: an assignment within an 'if' condition is bug-prone [bugprone-assignment-in-if-condition]
+    2 | static inline int hdr(int a) { if (a = 1) return 2; return 10 / (a - a); }
+      |                                    ~~^~~
+./h.h:2:38: note: if it should be an assignment, move it out of the 'if' condition
+a.c:2:19: error: declaration uses identifier '_Bad', which is a reserved identifier [bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp,-warnings-as-errors]
+    2 | int g(int x){ int _Bad; assert(x++); int a = 1, b = 0; if (a = b) return 1; return a/0; }
+      |                   ^~~~
+      |                   Bad
+a.c:3:3: error: unmatched 'NOLINTBEGIN' comment without a subsequent 'NOLINTEND' comment [clang-tidy-nolint]
+a.c:4:67: warning: Dereference of null pointer (loaded from variable 'p') [clang-analyzer-core.NullDereference]
+a.c:4:28: note: 'p' initialized to a null pointer value
+a.c:5:22: error: use of undeclared identifier 'nope' [clang-diagnostic-error]
+a.c:6:22: error: call to undeclared function 'f'; ISO C99 and later do not support implicit function declarations [clang-diagnostic-implicit-function-declaration]
+a.c:7:20: warning: unused variable 'unused' [clang-diagnostic-unused-variable]

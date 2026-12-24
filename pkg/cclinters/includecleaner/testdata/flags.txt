@@ -1,0 +1,5 @@
+warning: unknown warning option '-Wbogus' [-Wunknown-warning-option]
+error: unknown argument: '-fno-tree-foo'
+error: invalid value 'c99999' in '-std=c99999'
+note: use 'c89', 'c90', or 'iso9899:1990' for 'ISO C 1990' standard
+1 warning generated.

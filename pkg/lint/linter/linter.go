@@ -8,6 +8,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/logutils"
 	"github.com/HardDie/cci-lint/pkg/result"
+	"github.com/HardDie/cci-lint/pkg/toolrun"
 	"github.com/HardDie/cci-lint/pkg/tools"
 )
 
@@ -28,5 +29,9 @@ type Context struct {
 	Flags *ccflags.Resolver
 	// Tools has the usable programs that the enabled linters asked for with Config.WithTools, by name.
 	Tools map[string]tools.Program
-	Log   logutils.Log
+	// Pool runs the tool processes of all linters under one limit.
+	Pool *toolrun.Pool
+	// BaseDir is the absolute directory that paths in the config are relative to.
+	BaseDir string
+	Log     logutils.Log
 }

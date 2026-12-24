@@ -9,7 +9,7 @@ run:
   # Stop the run after this duration. 0 disables the timeout.
   # Default: 0
   timeout: 5m
-  # Number of linters run at once. 0 means the number of CPUs.
+  # Number of linters run at once, and of tool processes. 0 means the number of CPUs.
   # Default: 0
   concurrency: 4
   # Directories to skip: regexes on the path relative to this file, with "/" separators.
@@ -75,6 +75,52 @@ linters:
   disable: []
 
   settings:
+    clang-tidy:
+      # Checks, as globs; "-" in front disables.
+      # They are added after the ones of .clang-tidy, or after the default ones without that file.
+      # Default: []
+      checks:
+        - bugprone-*
+        - -bugprone-easily-swappable-parameters
+      # File to use instead of the nearest .clang-tidy, relative to this file.
+      # Default: none
+      config-file: .clang-tidy
+    compiler-warnings:
+      # Compiler to run instead of the one of each file:
+      # a name on PATH, or a path relative to this file.
+      # Default: the compiler in the database; without one, the first of clang, gcc and cc on PATH.
+      compiler: gcc
+      # Added after the flags of the file.
+      # Default: [-Wall, -Wextra]
+      flags:
+        - -Wall
+        - -Wextra
+    cppcheck:
+      # Groups: warning, style, performance, portability, information, unusedFunction, missingInclude.
+      # Errors are always reported.
+      # Default: [warning, performance, portability]
+      enable:
+        - warning
+        - performance
+        - portability
+      # Also report what cppcheck is not sure about.
+      # Default: false
+      inconclusive: false
+      # Message ids that are not reported.
+      # Default: []
+      suppress:
+        - uninitvar
+    include-cleaner:
+      # Report includes that nothing in the file needs.
+      # Default: true
+      unused: true
+      # Report headers that the file uses only through other headers.
+      # Default: true
+      missing: true
+      # Regexes on the end of header paths that are not reported.
+      # Default: []
+      ignore-headers:
+        - config\.h
     line-length:
       # Longest allowed line, in columns.
       # Default: 120
@@ -91,6 +137,20 @@ linters:
     # disable: lint generated files too.
     # Default: lax
     generated: lax
+
+# Formatters rewrite files with "cci-lint fmt". "run" reports the files that they would change.
+formatters:
+  # Default: []
+  enable:
+    - clang-format
+  settings:
+    clang-format:
+      # file: the nearest .clang-format. Or a predefined style such as LLVM, or "{key: value, ...}".
+      # Default: file
+      style: file
+      # Style for files without a .clang-format. none leaves them as they are.
+      # Default: none
+      fallback-style: none
 
 # External programs that linters run.
 tools:
