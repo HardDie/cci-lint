@@ -27,7 +27,7 @@ func newLintersCommand(o *rootOptions) *cobra.Command {
 
 			lf.apply(cmd.Flags(), cfg)
 
-			mgr, err := lintersdb.NewManager(cfg, lintersdb.NewLinterBuilder())
+			mgr, err := lintersdb.NewManager(cfg, o.linters)
 			if err != nil {
 				return exitcodes.New(exitcodes.Failure, err)
 			}

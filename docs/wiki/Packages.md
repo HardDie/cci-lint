@@ -18,7 +18,7 @@
 | Package | Role |
 |---|---|
 | `cmd/cci-lint` | `main`; hands over to `ccwrap.RunShim` when called under a compiler name; fills version info from ldflags or Go build info |
-| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `version`, `compdb detect`, `merge`, `synth`, `wrap`; hidden `debug parse` |
+| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `version`, `doctor`, `compdb detect`, `merge`, `synth`, `wrap`; hidden `debug parse` |
 | `pkg/config` | config structs, loader, schema validation |
 | `jsonschema` | embedded `cci-lint.jsonschema.json` |
 | `pkg/lint/linter` | `Linter` interface, `Context`, registry entry `Config` |
@@ -34,6 +34,8 @@
 | `pkg/ccsyntax` | tree-sitter C/C++ parsing (cgo); `Languages` (grammar per file), `Tree`, `Problems` (ERROR/MISSING nodes), `Stats`, `BlankConstantConditionals` |
 | `pkg/ccflags` | the compiler calls of a file: `Resolver.ForFile` (database, then includer, then fallback), `Fallback.Entry` (a complete `compdb.Entry` from `run.fallback`) |
 | `pkg/compdb` | reads `compile_commands.json`: `Find` (auto-discovery), `Load`, `Database.Lookup` (entries of a file), `Database.Includer` (an entry whose file includes a header), `Entry.ForHeader` (that entry rewritten for the header); writes it: `Merge`, `ReadFragments` (clang `-MJ` output), `Write` (atomic) |
+| `pkg/tools` | external tools: `Manifest` (embedded `manifest.json`), `Store` (cache, download, verify, unpack), `FindSystem`/`FindPath` (tools on the machine), `Resolver` (config to a usable `Program`; used by `doctor` and `run`) |
+| `scripts/toolmanifest` | generates `pkg/tools/manifest.json` from GitHub releases |
 | `pkg/ccwrap` | `compdb wrap`: `Run` starts the build with compiler shims, each shim records its call and runs the real compiler; the package comment shows the temp dir layout |
 | `pkg/buildsys` | `Detect`: build systems by marker files, with the steps to export a database |
 | `pkg/parsestats` | per-file parse stats for `cci-lint debug parse` (Stage 2 spike) |

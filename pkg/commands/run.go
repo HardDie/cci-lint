@@ -40,7 +40,7 @@ func newRunCommand(o *rootOptions) *cobra.Command {
 	}
 
 	fs := cmd.Flags()
-	fs.DurationVar(&ro.timeout, "timeout", 0, "Stop after this duration, e.g. 5m (0 disables)")
+	fs.DurationVar(&ro.timeout, "timeout", 0, "Stop after this duration, e.g. 5m, tool downloads included (0 disables)")
 	fs.IntVarP(&ro.concurrency, "concurrency", "j", 0, "Linters run at once (0 = number of CPUs)")
 	fs.IntVar(&ro.issuesExitCode, "issues-exit-code", exitcodes.IssuesFound, "Exit code when issues are found")
 	fs.StringVar(&ro.textPath, "output.text.path", "", "Text output: stdout, stderr or a file")
@@ -80,7 +80,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		log.Infof("config file: %s", cfg.ConfigFile)
 	}
 
-	mgr, err := lintersdb.NewManager(cfg, lintersdb.NewLinterBuilder())
+	mgr, err := lintersdb.NewManager(cfg, o.linters)
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
@@ -114,8 +114,6 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	log.Infof("linting %d files with %d linters", len(files), len(enabled))
-
 	ctx := cmd.Context()
 	if ctx == nil {
 		ctx = context.Background()
@@ -128,9 +126,22 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		defer cancel()
 	}
 
+	programs, err := prepareTools(ctx, o, cfg, wd, enabled, log)
+	if err != nil && errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return exitcodes.New(exitcodes.Timeout,
+			fmt.Errorf("timeout exceeded after %s while preparing tools: "+
+				"run \"cci-lint doctor --install\" first or try a larger --timeout", cfg.Run.Timeout))
+	}
+
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	log.Infof("linting %d files with %d linters", len(files), len(enabled))
+
 	runner := lint.NewRunner(log.Child("runner"), cfg.Run.Concurrency)
 	issues, runErr := runner.Run(ctx, enabled, &linter.Context{
-		Files: files, Languages: langs, Flags: ccflags.NewResolver(db, fallback), Log: log,
+		Files: files, Languages: langs, Flags: ccflags.NewResolver(db, fallback), Tools: programs, Log: log,
 	})
 
 	issues, err = processors.Run(issues,

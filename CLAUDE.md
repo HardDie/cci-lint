@@ -9,7 +9,8 @@
    1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
    2. Stage 2 (tree-sitter spike) done.
    3. cgo CI on 3 OS is green on GitHub.
-   4. Stage 3 (sources and flags) done; next work: Stage 4, doctor.
+   4. Stages 3 and 4 done.
+   5. Next work: Stage 5, external linters.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -47,6 +48,7 @@
    5. `mise run lint`, `mise run fmt`: golangci-lint on this repo.
    6. `mise run spike:corpus`: fetch the Stage 2 parse corpus into `.cache/spike/`.
    7. `mise run spike:parse`: parse it with hidden `cci-lint debug parse`.
+   8. `mise run generate:tools`: pin the newest tool releases; needs network.
 
 8. Config rules
    1. The JSON Schema is strict: unknown keys fail.

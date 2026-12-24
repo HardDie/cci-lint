@@ -21,6 +21,8 @@ cci-lint run src/ include/...    # lint some paths
 cci-lint run --output.json.path=stdout
 cci-lint linters                 # list enabled and disabled linters
 cci-lint config verify           # validate .cci-lint.yml
+cci-lint doctor                  # show external tools and their versions
+cci-lint doctor --install        # fetch pinned clang-tidy, clang-format, cppcheck and others
 cci-lint compdb detect           # how to get compile_commands.json for your build
 cci-lint compdb wrap -- make     # record it from a build
 cci-lint compdb synth            # write it from the flags in the config
@@ -35,7 +37,6 @@ Exit codes: 0 clean, 1 issues found, 3 failure, 4 timeout, 5 no sources, 6 no co
 ## Planned usage
 
 ```sh
-cci-lint doctor --install        # fetch pinned clang-tidy, clang-format, cppcheck
 cci-lint run                     # lint the project
 cci-lint run --new-from-rev=origin/main
 cci-lint fmt                     # format with clang-format

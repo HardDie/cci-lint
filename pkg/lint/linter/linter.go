@@ -8,6 +8,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/logutils"
 	"github.com/HardDie/cci-lint/pkg/result"
+	"github.com/HardDie/cci-lint/pkg/tools"
 )
 
 // Linter is a native analyzer or a wrapped external tool.
@@ -25,5 +26,7 @@ type Context struct {
 	Languages ccsyntax.Languages
 	// Flags finds the compiler calls of a file, with or without a compilation database.
 	Flags *ccflags.Resolver
+	// Tools has the usable programs that the enabled linters asked for with Config.WithTools, by name.
+	Tools map[string]tools.Program
 	Log   logutils.Log
 }

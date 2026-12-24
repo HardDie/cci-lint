@@ -38,6 +38,7 @@ Use option 1.
    6. `fmt`, `generate` (schema, tool manifest), `release:snapshot`.
    7. `test:e2e:update`: rewrites e2e golden files.
    8. `ci`: lint, test, test:e2e and build, as CI runs them.
+   9. `generate:tools`: the tool manifest; part of `generate`.
 3. CI workflow `ci.yml`, on push and PR.
    1. Matrix: ubuntu, macos, windows.
    2. Steps: `mise install`, `mise run lint`, `mise run test`, `mise run test:e2e`.

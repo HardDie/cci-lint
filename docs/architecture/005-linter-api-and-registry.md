@@ -43,7 +43,7 @@ type Linter interface {
 ```go
 linter.NewConfig(clangtidy.New(&cfg.Linters.Settings.ClangTidy)).
     WithSince("v0.1.0").
-    WithTool(tools.ClangTidy).
+    WithTools("clang-tidy").
     WithLoadMode(linter.LoadCompileDB).
     WithGroups(config.GroupStandard).
     WithAutoFix().
@@ -83,8 +83,8 @@ var Analyzer = &ccanalysis.Analyzer{
       2. Declared under `linters.custom` with `type: process`.
    3. Go `.so` plugins are not supported.
 8. Builder methods arrive with the stage that needs them.
-   1. Now: `WithSince`, `WithURL`, `WithGroups`.
-   2. `WithTool`, `WithLoadMode`, `WithAutoFix` come in stages 3 to 7.
+   1. Now: `WithSince`, `WithURL`, `WithGroups`, `WithTools`.
+   2. `WithLoadMode`, `WithAutoFix` come in stages 3 to 7.
 9. Registry tests guard the rules.
    1. Entries must be alphabetical.
    2. Every linter needs `Since`, `URL` and a description.

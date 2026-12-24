@@ -24,7 +24,16 @@ var update = flag.Bool("update", false, "rewrite golden files")
 
 var binary string
 
+// envFakeTool has the output of the test binary when it plays a tool.
+const envFakeTool = "CCI_LINT_FAKE_TOOL_OUTPUT"
+
 func TestMain(m *testing.M) {
+	// The test binary can play an external tool, so the tests need no real one.
+	if out, ok := os.LookupEnv(envFakeTool); ok {
+		fmt.Print(out)
+		os.Exit(0)
+	}
+
 	flag.Parse()
 
 	dir, err := os.MkdirTemp("", "cci-lint-e2e")
@@ -37,6 +46,11 @@ func TestMain(m *testing.M) {
 	if runtime.GOOS == "windows" {
 		binary += ".exe"
 	}
+
+	// No test may touch the cache of the user or download from the internet:
+	// nothing listens on the discard port.
+	_ = os.Setenv("CCI_LINT_TOOLS_DIR", filepath.Join(dir, "tools"))
+	_ = os.Setenv("CCI_LINT_TOOLS_MIRROR", "http://127.0.0.1:9")
 
 	build := exec.Command("go", "build", "-o", binary, "../cmd/cci-lint")
 	build.Stdout, build.Stderr = os.Stdout, os.Stderr

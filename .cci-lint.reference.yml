@@ -92,6 +92,34 @@ linters:
     # Default: lax
     generated: lax
 
+# External programs that linters run.
+tools:
+  # Let "run" download missing managed tools.
+  # Default: true
+  auto-install: true
+  # The keys are the same for every tool:
+  # clang-tidy, clang-format, clang-include-cleaner, cppcheck.
+  clang-tidy:
+    # Where the tool comes from.
+    # managed: a pinned build that cci-lint downloads.
+    # system: the first match on PATH.
+    # path: the binary at "path".
+    # Default: managed
+    source: managed
+    # Full version or its leading part: "23", "23.1", "23.1.8". Quotes are required.
+    # For system and path it is the version that the tool must have.
+    # Default: the newest pinned release for managed, any version for the others.
+    version: "23"
+  clang-format:
+    source: system
+    version: "23.1"
+  clang-include-cleaner:
+    source: managed
+  cppcheck:
+    source: path
+    # Only with source path, and required there. Relative to this file.
+    path: tools/bin/cppcheck
+
 output:
   # Enabled formats. Path is stdout, stderr or a file.
   # Default: text to stdout when no format is set.

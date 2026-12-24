@@ -31,6 +31,14 @@ run = "golangci-lint run --build-tags e2e"
 description = "Format Go code"
 run = "golangci-lint fmt"
 
+[tasks.generate]
+description = "Regenerate checked-in generated files"
+depends = ["generate:tools"]
+
+[tasks."generate:tools"]
+description = "Pin the newest tool releases in pkg/tools/manifest.json; needs network (ADR 004)"
+run = "go run ./scripts/toolmanifest"
+
 [tasks.ci]
 description = "Everything CI runs"
 depends = ["lint", "test", "test:e2e", "build"]

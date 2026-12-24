@@ -11,6 +11,7 @@ type Config struct {
 	Version string  `mapstructure:"version"`
 	Run     Run     `mapstructure:"run"`
 	Linters Linters `mapstructure:"linters"`
+	Tools   Tools   `mapstructure:"tools"`
 	Output  Output  `mapstructure:"output"`
 
 	// ConfigFile is the absolute path of the loaded file, or "" when defaults are used.
@@ -33,6 +34,7 @@ func NewDefault() *Config {
 			},
 			Exclusions: Exclusions{Generated: GeneratedLax},
 		},
+		Tools: Tools{AutoInstall: true},
 	}
 }
 
@@ -48,7 +50,16 @@ func (c *Config) BaseDir(wd string) string {
 
 // CompileCommandsPath returns "run.compile-commands" resolved against BaseDir, or "" when unset.
 func (c *Config) CompileCommandsPath(wd string) string {
-	p := filepath.FromSlash(c.Run.CompileCommands)
+	return c.resolve(c.Run.CompileCommands, wd)
+}
+
+// ToolPath returns "tools.<name>.path" resolved against BaseDir, or "" when unset.
+func (c *Config) ToolPath(name, wd string) string {
+	return c.resolve(c.Tools.Tool(name).Path, wd)
+}
+
+func (c *Config) resolve(path, wd string) string {
+	p := filepath.FromSlash(path)
 	if p == "" || filepath.IsAbs(p) {
 		return p
 	}

@@ -3,7 +3,7 @@
 | ID | Name | Module | Status | File |
 |---|---|---|---|---|
 | UC-01 | Lint a project | `pkg/commands` | In progress | [uc-01-lint-project.md](lint/uc-01-lint-project.md) |
-| UC-02 | Install tools with doctor | `pkg/tools` | Planned | [uc-02-doctor-install.md](doctor/uc-02-doctor-install.md) |
+| UC-02 | Install tools with doctor | `pkg/tools` | Implemented | [uc-02-doctor-install.md](doctor/uc-02-doctor-install.md) |
 | UC-03 | Generate a compilation database | `pkg/compdb` | Implemented | [uc-03-generate-compdb.md](compdb/uc-03-generate-compdb.md) |
 | UC-04 | Suppress an issue inline | `pkg/result/processors` | Planned | [uc-04-suppress-issue.md](lint/uc-04-suppress-issue.md) |
 | UC-05 | Lint only new code | `pkg/result/processors` | Planned | [uc-05-lint-new-code.md](lint/uc-05-lint-new-code.md) |

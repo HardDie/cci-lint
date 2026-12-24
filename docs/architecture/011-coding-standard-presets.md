@@ -29,7 +29,7 @@
    2. Guidelines are rules (normative) and recommendations.
    3. IDs: category prefix, number, language suffix (`EXP33-C`).
    4. clang-tidy has about 42 `cert-*` checks, many of them aliases.
-   5. cppcheck ships a small `cert` addon.
+   5. cppcheck had a small `cert` addon; current releases do not (seen in 2.23.0).
 5. Linux kernel style findings (`process/coding-style`).
    1. Tabs, 8 wide; no trailing whitespace.
    2. Preferred limit: 80 columns; user-visible strings are never split.
@@ -77,7 +77,7 @@ Use option 1.
 6. `cert-c` contents.
    1. clang-tidy `cert-*` and matching `bugprone-*` checks.
    2. clang static analyzer checks.
-   3. cppcheck with the `cert` addon.
+   3. No cppcheck addon: `cert` was removed upstream.
    4. Rules and recommendations can be turned on separately.
 7. `linux-kernel` contents.
    1. clang-format settings written from the documented rules.

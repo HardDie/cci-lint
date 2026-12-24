@@ -51,10 +51,12 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 4. Doctor
 
-- [ ] Embedded tool manifest and its update script
-- [ ] Download, SHA-512 verify, cache, `CCI_LINT_TOOLS_DIR`, mirror
-- [ ] `doctor`, `doctor --install`, `tools.auto-install`
-- [ ] `HardDie/cci-lint-tools` repo: static cppcheck builds ([ADR 004](architecture/004-tool-provisioning-doctor.md))
+- [x] Embedded tool manifest and its update script
+- [x] Download, SHA-512 verify, cache, `CCI_LINT_TOOLS_DIR`, mirror
+- [x] `doctor`, `doctor --install`, `tools.auto-install`
+  - No linter declares a tool yet; the first user is Stage 5.
+- [x] `HardDie/cci-lint-tools` repo: static cppcheck builds ([ADR 004](architecture/004-tool-provisioning-doctor.md))
+  - First release: `cppcheck-2.23.0`, all six platforms.
 
 ## Stage 5. External linters
 
@@ -160,7 +162,7 @@ Planned native and wrapped linters, by analogy.
 | — | no-typedef-struct, local-vars | syntax | 14 |
 | — | macro-do-while, comment-style | tokens | 14 |
 | — | checkpatch | `checkpatch.pl` (system) | 14 |
-| — | cppcheck `misra`, `cert` addons | cppcheck | 14 |
+| — | cppcheck `misra` addon | cppcheck | 14 |
 
 ## Stage 14. Coding standard presets
 
@@ -169,7 +171,7 @@ See [ADR 011](architecture/011-coding-standard-presets.md).
 - [ ] Rule ID mapping on issues; SARIF taxa
 - [ ] Coverage maps in `pkg/standards/<name>/rules.yaml`
 - [ ] `cci-lint standards coverage <name>` ([UC-07](use-cases/standards/uc-07-standard-coverage.md))
-- [ ] `cert-c` preset: clang-tidy `cert-*`, analyzer, cppcheck `cert` addon
+- [ ] `cert-c` preset: clang-tidy `cert-*`, analyzer
 - [ ] `misra-c-2012` preset: cppcheck `misra` addon, user rule texts, strict compiler flags
 - [ ] `linux-kernel` preset: clang-format settings, naming, native rules, optional `checkpatch`
 - [ ] E2E fixtures per standard

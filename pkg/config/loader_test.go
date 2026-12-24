@@ -129,6 +129,31 @@ func TestLoad_Invalid(t *testing.T) {
 			content: "version: \"1\"\nlinters:\n  exclusions:\n    generated: maybe\n", wantErr: "/linters/exclusions/generated",
 		},
 		{name: "empty compile-commands", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  compile-commands: \"\"\n", wantErr: "/run/compile-commands"},
+		{name: "unknown tool", file: ".cci-lint.yml", content: "version: \"1\"\ntools:\n  gcc: {}\n", wantErr: "'gcc' not allowed"},
+		{name: "unknown tool key", file: ".cci-lint.yml", content: "version: \"1\"\ntools:\n  cppcheck: {foo: 1}\n", wantErr: "'foo' not allowed"},
+		{name: "bad tool source", file: ".cci-lint.yml", content: "version: \"1\"\ntools:\n  cppcheck: {source: brew}\n", wantErr: "/tools/cppcheck/source"},
+		{
+			// YAML reads 23.10 as the number 23.1, so numbers are refused.
+			name: "tool version without quotes", file: ".cci-lint.yml",
+			content: "version: \"1\"\ntools:\n  clang-tidy: {version: 23.10}\n",
+			wantErr: "at '/tools/clang-tidy/version': got number, want string",
+		},
+		{name: "tool version range", file: ".cci-lint.yml", content: "version: \"1\"\ntools:\n  clang-tidy: {version: \">=18\"}\n", wantErr: "/tools/clang-tidy/version"},
+		{
+			name: "tool source path without path", file: ".cci-lint.yml",
+			content: "version: \"1\"\ntools:\n  cppcheck: {source: path}\n",
+			wantErr: `tools.cppcheck: source "path" needs "path"`,
+		},
+		{
+			name: "tool path with system", file: ".cci-lint.yml",
+			content: "version: \"1\"\ntools:\n  cppcheck: {source: system, path: a}\n",
+			wantErr: `tools.cppcheck: "path" needs source "path", got "system"`,
+		},
+		{
+			name: "tool path without source", file: ".cci-lint.yml",
+			content: "version: \"1\"\ntools:\n  cppcheck: {path: a}\n",
+			wantErr: `tools.cppcheck: "path" needs source "path", got "managed"`,
+		},
 		{name: "bad yaml", file: ".cci-lint.yml", content: "version: [\n", wantErr: "can't read config"},
 		{name: "empty file", file: ".cci-lint.yml", content: "", wantErr: "missing property 'version'"},
 		{name: "bad extension", file: "lint.ini", content: "", wantErr: "unsupported config extension"},
@@ -191,6 +216,39 @@ func TestReferenceConfigIsValid(t *testing.T) {
 			{Path: "^tools/", FallbackFlags: FallbackFlags{CXXStd: "c++20", Defines: []string{"TOOLS"}}},
 		},
 	}, cfg.Run.Fallback)
+	assert.Equal(t, Tools{
+		AutoInstall: true,
+		ByName: map[string]Tool{
+			"clang-tidy":            {Source: SourceManaged, Version: "23"},
+			"clang-format":          {Source: SourceSystem, Version: "23.1"},
+			"clang-include-cleaner": {Source: SourceManaged},
+			"cppcheck":              {Source: SourcePath, Path: "tools/bin/cppcheck"},
+		},
+	}, cfg.Tools)
+}
+
+func TestLoad_ToolDefaults(t *testing.T) {
+	p := writeFile(t, t.TempDir(), ".cci-lint.yml", "version: \"1\"\ntools:\n  clang-tidy: {version: \"22\"}\n")
+
+	cfg, err := Load(LoadOptions{Path: p})
+	require.NoError(t, err)
+	assert.True(t, cfg.Tools.AutoInstall)
+	assert.Equal(t, Tool{Source: SourceManaged, Version: "22"}, cfg.Tools.Tool("clang-tidy"))
+	assert.Equal(t, Tool{Source: SourceManaged}, cfg.Tools.Tool("cppcheck"))
+}
+
+func TestToolPath(t *testing.T) {
+	root := t.TempDir()
+	wd := filepath.Join(root, "src")
+
+	cfg := NewDefault()
+	assert.Empty(t, cfg.ToolPath("cppcheck", wd))
+
+	cfg.Tools.ByName = map[string]Tool{"cppcheck": {Source: SourcePath, Path: "bin/cppcheck"}}
+	assert.Equal(t, filepath.Join(wd, "bin", "cppcheck"), cfg.ToolPath("cppcheck", wd))
+
+	cfg.ConfigFile = filepath.Join(root, ".cci-lint.yml")
+	assert.Equal(t, filepath.Join(root, "bin", "cppcheck"), cfg.ToolPath("cppcheck", wd))
 }
 
 func TestCompileCommandsPath(t *testing.T) {

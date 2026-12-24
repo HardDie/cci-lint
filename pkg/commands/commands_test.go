@@ -2,6 +2,7 @@ package commands
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,6 +14,18 @@ import (
 )
 
 var testInfo = BuildInfo{GoVersion: "go1.x", Version: "v0.0.1", Commit: "abc", Date: "today"}
+
+// envFakeTool has the output of the test binary when it plays an external tool.
+const envFakeTool = "CCI_LINT_FAKE_TOOL_OUTPUT"
+
+func TestMain(m *testing.M) {
+	if out, ok := os.LookupEnv(envFakeTool); ok {
+		fmt.Print(out)
+		os.Exit(0)
+	}
+
+	os.Exit(m.Run())
+}
 
 // project creates files in a temp dir and makes it the working directory.
 func project(t *testing.T, files map[string]string) string {

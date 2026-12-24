@@ -1,0 +1,998 @@
+{
+  "tools": {
+    "clang-format": {
+      "versions": [
+        {
+          "version": "23.1.8",
+          "release": "23.1.8",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-format-23_macos-amd64",
+                  "sha512": "82640b04c957b5c168e4e05dd4dbd93ffe4be63c25e251caa124ef751eb117bdc4d5dcf2b7fee4567027d486c16e0ccad4c5403caeb165c1cb4295fe37604d08",
+                  "size": 4885336,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-format-23_macos-arm64",
+                  "sha512": "1c4a5f8bb5a15bd177375c174367693f659c851e59325ec5b1cdda0c7fe50c86daa13cd2a9093b6b2516116b9af618b5fcb519f36d6bc359de63b71ca4b421c9",
+                  "size": 4822832,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-format-23_linux-amd64",
+                  "sha512": "90766194b76aebb8ba52af81d176d51b88b42863f8a61c17f279876e5294b77b7823e8c84f18d3216c705d423be7a1f8a48aab89b55c43881d498d67c86979eb",
+                  "size": 4531544,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-format-23_linux-arm64",
+                  "sha512": "f0b5677635bbbcb746b290df03e3960492a04ca6a4546e6d70e2dbb2811a7ac3e45f9fdd2d5b4fa492e1904836e812be2f0749d7ca573ba767d22e67edfeb55f",
+                  "size": 4070280,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-format.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-format-23_windows-amd64.exe",
+                  "sha512": "2bb92ca26fa45067e0f2d5b1ec602d4cb30cd8f93ca3b08739272307b3e20e38485fd0b8dbf8d475b9a41997463f22de2d4a19b50a465f07be447b11b93a9315",
+                  "size": 3524608,
+                  "path": "bin/clang-format.exe"
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-format.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-format-23_windows-arm64.exe",
+                  "sha512": "76908c82f039fc6797a89d00db4d939befc9499c77aaff53b541e68b3a280e07ff79ec2125b03e645984c81ac9efda1fa47c160fd75570827ee533aae6b9f8ba",
+                  "size": 3468288,
+                  "path": "bin/clang-format.exe"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "22.1.8",
+          "release": "22.1.8-6",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-format-22_macos-amd64",
+                  "sha512": "189653251be598bc920b0460579af34cf5791a6bc5f556cc8b48e4fa074691ebd8ccf9cb281040e9a548edca7b734ffaa27fc6f6dc3393c3e92886de732fa975",
+                  "size": 4663072,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-format-22_macos-arm64",
+                  "sha512": "ae6defe9ae8d5c30b6730592c2d564ca00520c2017fa5facc6fe73639c1c33ad8d131d811d61c10f05dc621a31c9674883a2b3170162768f2fe208e610e31653",
+                  "size": 4619360,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-format-22_linux-amd64",
+                  "sha512": "4101641e341a03037ce70c14d5071a1694e1d198203cfb25462cb7e894419ecef94c627b5d3335f8ec12e649cf5904624ef58a60e01610885492b280d84c75f1",
+                  "size": 4388152,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-format-22_linux-arm64",
+                  "sha512": "f568de647419d7c864025152b86988276cb076da34326e9c14557ee2469739ff410e5bbf2f38aa09a2d7721ca28c052afe169dbe7af64c76a256b1ec3a1b864c",
+                  "size": 3943280,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-format.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-format-22_windows-amd64.exe",
+                  "sha512": "afbb91041e9934867b3e4035440eeaf39be0907ee9281f8cb1bd3365acd32cbd55f972dbffba68db8caeb9ace1678e75a2371b5338c696b60665df76fee372ef",
+                  "size": 3384832,
+                  "path": "bin/clang-format.exe"
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-format.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-format-22_windows-arm64.exe",
+                  "sha512": "9d6098112ffb87c1684879f57d512bc01c641ca2f0b9f93dcf475c2ecf5df312e20c15330535ae7b05c9f55f03ed63057611d145091a992cd085b70410784f6c",
+                  "size": 3337216,
+                  "path": "bin/clang-format.exe"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "21.1.8",
+          "release": "21.1.8-4",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-format-21_macos-amd64",
+                  "sha512": "5dcb78e087e53063eb1bfadbed183e2cf0601885fdede3d3b2dc431c9fc9ad995c1049e895dfc1acc055450b71fa343a98221d75ab28a5067eb0677972ef305d",
+                  "size": 4518168,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-format-21_macos-arm64",
+                  "sha512": "cbb0245188721d9b1ca8d68a93777324091986fbf05ac17de179402bb3437dc5c136828b81aa14c64fa17b6f96719b252c99e3ba768d891e6f18fe42c5be9831",
+                  "size": 4464320,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-format-21_linux-amd64",
+                  "sha512": "93110e5def4a713ec1e3cdd350bc05e879bf93f291f6fa688808683b662c876797b743d84bd643a9290cf4be0355435455fee7420e6b3b7c3ebff1c739a0eb41",
+                  "size": 4293720,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-format",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-format-21_linux-arm64",
+                  "sha512": "2ad67f926a5091be58dc2d11f22973d03e9eafc62680d2d6b50a48fdc0c0b72f34c1b04d76afcf10e5b24cb27961e87d68c12a4fc9250f1fb551cc26c11f097b",
+                  "size": 3849304,
+                  "path": "bin/clang-format"
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-format.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-format-21_windows-amd64.exe",
+                  "sha512": "1ebf64f69cac70dfb5f88b37f33ffec9618859dd226c5923ac08d9b6f6964729af91413b4b80676d76a161f6e21cbdac87492a01281637b08c0c88319b69c09a",
+                  "size": 3295232,
+                  "path": "bin/clang-format.exe"
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-format.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-format-21_windows-arm64.exe",
+                  "sha512": "c6501100cacb0fa68990b2dc4f8f6b5578c79e712f1fea107d2e775dc85b79f9cc071b99ffc163fa971a712eda9465ff0e3a94effddc327a6c843dfdc4bfa579",
+                  "size": 3255296,
+                  "path": "bin/clang-format.exe"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "clang-include-cleaner": {
+      "versions": [
+        {
+          "version": "23.1.8",
+          "release": "23.1.8",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-include-cleaner-23_macos-amd64",
+                  "sha512": "12893e567a316d14fc6aad7401e8524a5ba97cfc9f03a21ca3ba94f74b53be9b21cf124e14ef8bc2eb0146829b73642869a1732719a378e42c99a6030335c85a",
+                  "size": 41778912,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-include-cleaner-23_macos-arm64",
+                  "sha512": "c8efd18a8100923465e36c9f47b8eec2655a1cdb17d5e4b044c31e01f1c785f2aba3148daa6fad7b6e5e50f0da8f73c57a917888c5c6bd66d125b9f59643cc1d",
+                  "size": 40242040,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-include-cleaner-23_linux-amd64",
+                  "sha512": "6b3d9a2d36586d9b1fd68fc1ecf6ed2d0074a2524db81776f8a48104fa1759536ac4955537618ede39e91424fc30f8712ee0adbb5566730139221003b9513613",
+                  "size": 28276992,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-include-cleaner-23_linux-arm64",
+                  "sha512": "6b2f556c8ad7be15933b461c55ad0fc4028e660dea9554ffdf940f7e6bc106a77dc71b1218639f0c02594ab9c4edb8dc4985deaa161592291bf34e34ae1863a7",
+                  "size": 27552712,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-include-cleaner.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-include-cleaner-23_windows-amd64.exe",
+                  "sha512": "832c5c504d1b345088454e2110b58e1c6bddeb65750628801a2463e2bd2e3bfa1f08a377a1f9f1d57291f0bee48fd17ef3ac797a317670de5d97a9583bd57b92",
+                  "size": 28239360,
+                  "path": "bin/clang-include-cleaner.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-include-cleaner.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-include-cleaner-23_windows-arm64.exe",
+                  "sha512": "7bbbdaa51cea1c574bf9419979e6fec6a86ee99d09335cc1f277baefb5c86107fb50ccce0a82058006f14a9b32abe83e759397d48c8520b8ac4f7454bc310432",
+                  "size": 27392512,
+                  "path": "bin/clang-include-cleaner.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "22.1.8",
+          "release": "22.1.8-6",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-include-cleaner-22_macos-amd64",
+                  "sha512": "82134f6fa3eba14c046a1f776984e2193599dd2cae4797aee180677f9186e6b5b9860d66f7de86ff6fe52184e95b8920d7c895faf50d2f761708321cc65d7b50",
+                  "size": 38617528,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-include-cleaner-22_macos-arm64",
+                  "sha512": "59433a3265232f27bd5dc98d4a6671da25b8d0575adda50d968f90d9b33deff1b66591c0eb1b72f8d5bf35ff287b0c38c83f4f8d3f253a869d3e78f96c51ba93",
+                  "size": 37380552,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-include-cleaner-22_linux-amd64",
+                  "sha512": "d7a088afb28d67e4d379cded42f9d53e1c02bcd756d8201b9a0d2f435703029b92a1f01b8f1d846a73e2d9911e505d558009675d329db5f1542673b37344defe",
+                  "size": 26215008,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-include-cleaner-22_linux-arm64",
+                  "sha512": "8d596457f8f4a77b553a7c2461e0d0f8b86ecf1cc2bdfd6f9937ab1dcc3c4d6478bb6265705b9df518db56cfbea626928cc62f8aa2d5b788ba1b3b8de1ce8f55",
+                  "size": 25584920,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-include-cleaner.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-include-cleaner-22_windows-amd64.exe",
+                  "sha512": "f2030883aff70ac49679b0d0ce7ce02d5bab9750135532bc77d7494fb507975b57438d40cda2df5e8ae9e230b56fd45b542b5216bab2a3563a3e155a710d5cd8",
+                  "size": 26491904,
+                  "path": "bin/clang-include-cleaner.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-include-cleaner.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-include-cleaner-22_windows-arm64.exe",
+                  "sha512": "5c26ba0ae440de6e6037348e951cd9d6a243b09ccef9753941db6c86fcb06cdfadba45e06246f7d44e7502e27528b21ebff653c58d9ebeb3bb97dc8d9767d196",
+                  "size": 25786368,
+                  "path": "bin/clang-include-cleaner.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "21.1.8",
+          "release": "21.1.8-4",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-include-cleaner-21_macos-amd64",
+                  "sha512": "f477ec5371bba22d04c8b62ede63e4303438cd3b60d318cc20de9179b7f04a88eee2262e3897d4eb3f27cafcd2e9986fd640b56d9afc4890e0c94577fb701cc9",
+                  "size": 36065952,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-include-cleaner-21_macos-arm64",
+                  "sha512": "53d68390b9e341b9eed29974701e58b1d451618e5a80c5c9f1deeaffe96547c5229af8e3b7e4ccfc38b9fab190130a1862407d41845d04b6520744d679d7edd1",
+                  "size": 34929656,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-include-cleaner-21_linux-amd64",
+                  "sha512": "2e44f284362fceeac45e6422dcc7a1ef56fbe59ba90c451a0bcc65e27ea08edea707c1c840e3775f3ed457f85d5d840d0d996d1473cb74fe772e042c77d49702",
+                  "size": 25218464,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-include-cleaner",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-include-cleaner-21_linux-arm64",
+                  "sha512": "34af2d5cbdb5655c618f2a02c117d31b7912cd18c2268daac2982c3c3ca734adf0790cc3945e254f4f16c5fc3cc56e4e6956297c64c103880abb0d871874d3e4",
+                  "size": 24505040,
+                  "path": "bin/clang-include-cleaner"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-include-cleaner.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-include-cleaner-21_windows-amd64.exe",
+                  "sha512": "7b5c15b1d5be9847b65ce697eab214864e07e85281e8c2dbbc77173b41287305da91a1edfb7474e80c1feb80f124f8967029060a13d8926dd0e0a130b4ddd4a2",
+                  "size": 25446912,
+                  "path": "bin/clang-include-cleaner.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-include-cleaner.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-include-cleaner-21_windows-arm64.exe",
+                  "sha512": "cf5eb96e69f09bc82bb3d0c47cb0304bd9f087dd3124b8c6614ea6115d743eda347d19e8a7b1f4faf100d0a98d08fb21af1f87217ff038fbb764cfec29ebe3c9",
+                  "size": 24638976,
+                  "path": "bin/clang-include-cleaner.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "clang-tidy": {
+      "versions": [
+        {
+          "version": "23.1.8",
+          "release": "23.1.8",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-tidy-23_macos-amd64",
+                  "sha512": "aad3baed321ded66bdb34dccb5ed0c26d5f1b1f9a65262f1efc623f0cbe88a3556be68dee4b41abf8448c5ac3c69e0c117c4ca92303e7d94f0601199827b920f",
+                  "size": 82482080,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-tidy-23_macos-arm64",
+                  "sha512": "353cfe627cf80ad81f1652b9f5cda4c732d5edbe510d3d6d0d9fffd9d30b49b3d74e6e04f84f91a02ba21e61d6b7f50dde5727953abfc92907405716b87d51cc",
+                  "size": 80160936,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-tidy-23_linux-amd64",
+                  "sha512": "867f8d69cda07d7f6bfa396101dd320ddf4fa4890f13688551371ebceeb2a28e143d965a109e73440c27f860b233a6d9580cb0917af9ab880113d1758f96a64b",
+                  "size": 88108832,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-tidy-23_linux-arm64",
+                  "sha512": "8eb02ec6b3f5f6dcf896e69a9fb64ca00e85f6944975b20f321aef25d50b3f66a798e0e4d34c5910373f6acd0b2915e3c8832bc034ae04c19650e9eaef3f2e66",
+                  "size": 87209392,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-tidy.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-tidy-23_windows-amd64.exe",
+                  "sha512": "cc5be7ad5a81e69d8a586fb0c7044b1747cf7926d32cc6449b1c9077c57caa7362843405630b50d2d2f09c5fc8a21bb3259195bb2d4b50bfaea73d45c5585b2e",
+                  "size": 80177152,
+                  "path": "bin/clang-tidy.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-tidy.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-tidy-23_windows-arm64.exe",
+                  "sha512": "548637e61774fd534e83a482aa8e0261c51169da607ff6f7f1059e849c837af27f966c5a1a1547b02d2813ebad499afc781e79c03b9f1b9795ca5a1533bbb714",
+                  "size": 42250240,
+                  "path": "bin/clang-tidy.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-23.1.8/clang-resource-headers-23.tar.gz",
+                  "sha512": "99b725d043e1e999e0c7673d27b75d08fcf1612659eb94f89ad07d05a71916ff1eae0b470a96acf81fa8583c1c692244d9714b458b92ce97fe6f535e88b30f5b",
+                  "size": 1068662,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "22.1.8",
+          "release": "22.1.8-6",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-tidy-22_macos-amd64",
+                  "sha512": "8c643d24fc431defdd7acc07f8a4c4f95a8e4136074bb892e29b8f1d8452f4ff79695bbc119a56db77126d2ce976961f37fb9495c98f2a65597b22a9ae149629",
+                  "size": 78269328,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-tidy-22_macos-arm64",
+                  "sha512": "f1c7b6af75c8591943599eb1db5e187134ce76fd32f4d6c842fdb10dc73311cb832da02f1ac8cdbfc6879483960ee17aef49a34f0a1aa22464885634e534ac69",
+                  "size": 76385624,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-tidy-22_linux-amd64",
+                  "sha512": "6947a32ad10c73a9cbfcbcf2b8043429d03154a5a28169ecddc6ff246e129fffb45f299033ef1e572a81f91ac3916698b0355c8ba48403188304ca858a0bad3e",
+                  "size": 80218720,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-tidy-22_linux-arm64",
+                  "sha512": "193cc565a2945419189e9b41c766bc7700eb8235d15dd7a1832f3d11be5ae42814421642d65c386d5c94853507dce9f4585155c724cb91213e9c97705744cdc4",
+                  "size": 79323512,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-tidy.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-tidy-22_windows-amd64.exe",
+                  "sha512": "6a0b701a1043e469e7f9875eaa1242e8f91757b327d19ea1cb20394f21cf806ca0966342de9355fff52fc9c428dec0e875a73c3833d31a8d847fad1966e22ada",
+                  "size": 71995392,
+                  "path": "bin/clang-tidy.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-tidy.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-tidy-22_windows-arm64.exe",
+                  "sha512": "4de09ada585bb43c371cf6bcb324aadf97ab2cb4a35ef2b26a65df47772d220c0fb39eeac68f2866ac7c85ee3471e0fc317b0785cdb250c2846b8093e4ce96e7",
+                  "size": 39882752,
+                  "path": "bin/clang-tidy.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-22.1.8-6/clang-resource-headers-22.tar.gz",
+                  "sha512": "6df8fd8f84f75279651965ab239525e64d55cedb31e6eee6f6161f6880f924c49ae41f7879c8d80fb137ed7a5b20728317fd0d91b2c7594478353c564627bb61",
+                  "size": 1044863,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "21.1.8",
+          "release": "21.1.8-4",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-tidy-21_macos-amd64",
+                  "sha512": "3a3d904ba8bb3ffbfc8312400c0e83873f633ea1f9e9ad6db03899e9c5afe7902b3bc169e31448e09f77f010198b560a3d543bd05653253e4c60d85582a3f4e5",
+                  "size": 72707104,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-tidy-21_macos-arm64",
+                  "sha512": "b88017f33cecc1cf1f2e7ea02bfcfdb0242a92e52dcb90557abf19e9af9111f18860a2df5af082b96a2f2d59c443ef9a2f0323a4e96f25602b4ad8cf4647e7b9",
+                  "size": 70738552,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-tidy-21_linux-amd64",
+                  "sha512": "b219faec1aa22e44be3bc9e51a0cdfcbf7a802075a2b1132dd19f2b2f955355077a9585c308772358c13b8c71974454dbfd15ecbb7d7f3a8e611889cbaa48015",
+                  "size": 74280000,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/clang-tidy",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-tidy-21_linux-arm64",
+                  "sha512": "35f6570076eb2319e613ccb9127dae43c4b51a7d428ea74c8276d74b48c9ef6103b637f31e2624c97d1a4114e63897798ec886410546b8d55e4f0a081e73fd79",
+                  "size": 73500768,
+                  "path": "bin/clang-tidy"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/clang-tidy.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-tidy-21_windows-amd64.exe",
+                  "sha512": "50a0a1be1e784ad6da8c61fb4c45c2376398c31461eb46053b225fc79fa7db8183c317ebf84ca8f5a09692ccd4a53f8f4f8da5b905d5361144f10fe6c63fb122",
+                  "size": 66332160,
+                  "path": "bin/clang-tidy.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/clang-tidy.exe",
+              "files": [
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-tidy-21_windows-arm64.exe",
+                  "sha512": "88f080d1785f63336ff64c5361b136fb5a830e2e65887c66fe652671f312ecea957c08606899a373b3106f027633b0ef17ec6ee4bd6d025aae0e175ce275b218",
+                  "size": 37152256,
+                  "path": "bin/clang-tidy.exe"
+                },
+                {
+                  "url": "https://github.com/cpp-linter/clang-tools-static-binaries/releases/download/llvm-21.1.8-4/clang-resource-headers-21.tar.gz",
+                  "sha512": "13c71d4bb1c7177e51c4cf771a9af168677d100d66364d24d255e0cec29123ffe8b78ed7721fe8ca07b5cbbd10e1645ef46a77d83fba20e7a0a5ade33f5d0f59",
+                  "size": 1034568,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "cppcheck": {
+      "versions": [
+        {
+          "version": "2.23.0",
+          "release": "2.23.0",
+          "builds": {
+            "darwin/amd64": {
+              "bin": "bin/cppcheck",
+              "files": [
+                {
+                  "url": "https://github.com/HardDie/cci-lint-tools/releases/download/cppcheck-2.23.0/cppcheck-2.23.0_macos-amd64.tar.gz",
+                  "sha512": "a3024abfad15f8262bb3ac122ffafaa9ec8f1c932df0eefec25f50f5df4737531d30ecc137b0e36bbed1b6c589d0c00c917b0ad329736d8d507783d53bafb664",
+                  "size": 2958925,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "darwin/arm64": {
+              "bin": "bin/cppcheck",
+              "files": [
+                {
+                  "url": "https://github.com/HardDie/cci-lint-tools/releases/download/cppcheck-2.23.0/cppcheck-2.23.0_macos-arm64.tar.gz",
+                  "sha512": "8314ffd7d6f4a1662a12367ffd590220b9f80d725675d454f2f9d231695ddaf452b19d4949f1afc92079d2a99d70e658fe784bd66e4fac62a518263fb6d13ad6",
+                  "size": 2801961,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/amd64": {
+              "bin": "bin/cppcheck",
+              "files": [
+                {
+                  "url": "https://github.com/HardDie/cci-lint-tools/releases/download/cppcheck-2.23.0/cppcheck-2.23.0_linux-amd64.tar.gz",
+                  "sha512": "f299770b58ec411843cf868d752f768371e0729b8e33ab2b1eb785bad63d5b0c7c83e8db31ff547cd33114950709d1b60d5e4f45aa10a64806443bd64d5661ae",
+                  "size": 3988891,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "linux/arm64": {
+              "bin": "bin/cppcheck",
+              "files": [
+                {
+                  "url": "https://github.com/HardDie/cci-lint-tools/releases/download/cppcheck-2.23.0/cppcheck-2.23.0_linux-arm64.tar.gz",
+                  "sha512": "9b519e3b03c9a5e51ac954f23a212ac30cf44da5d379d24a3e6b59bb67e402527b5f01976428136a20360a3824d60bef1032073488a752cbf6fa2971c69d0f5f",
+                  "size": 3640630,
+                  "archive": "tar.gz",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/amd64": {
+              "bin": "bin/cppcheck.exe",
+              "files": [
+                {
+                  "url": "https://github.com/HardDie/cci-lint-tools/releases/download/cppcheck-2.23.0/cppcheck-2.23.0_windows-amd64.zip",
+                  "sha512": "5ce84ee7285c056a17d2a3db1c7f27514a69bcdd99447f00febb29041ab9f109b1483a2f376faf783263920f009552e5d4f43483b22b30474d2a83856574d016",
+                  "size": 3075402,
+                  "archive": "zip",
+                  "path": "."
+                }
+              ]
+            },
+            "windows/arm64": {
+              "bin": "bin/cppcheck.exe",
+              "files": [
+                {
+                  "url": "https://github.com/HardDie/cci-lint-tools/releases/download/cppcheck-2.23.0/cppcheck-2.23.0_windows-arm64.zip",
+                  "sha512": "6a5548fd0cde03109fc263849917c51610b1a88eeee9b76a90f667417c924e8f9588b3e58fba8654d27909516108da673636e4fe15a1935578990b612f65a0e6",
+                  "size": 2914254,
+                  "archive": "zip",
+                  "path": "."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

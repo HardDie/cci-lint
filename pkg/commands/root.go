@@ -11,7 +11,9 @@ import (
 
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
+	"github.com/HardDie/cci-lint/pkg/lint/lintersdb"
 	"github.com/HardDie/cci-lint/pkg/logutils"
+	"github.com/HardDie/cci-lint/pkg/tools"
 )
 
 // BuildInfo describes the binary; it is filled at link time or from Go build info.
@@ -30,6 +32,10 @@ type rootOptions struct {
 	info   BuildInfo
 	stdout io.Writer
 	stderr io.Writer
+
+	// Tests replace these.
+	linters      lintersdb.Builder
+	loadManifest func() (*tools.Manifest, error)
 }
 
 // Execute runs the command line with the process arguments and returns the exit code.
@@ -39,14 +45,21 @@ func Execute(info BuildInfo) int {
 
 // Run runs the command line with explicit arguments and writers; used by tests.
 func Run(args []string, stdout, stderr io.Writer, info BuildInfo) int {
-	o := &rootOptions{info: info, stdout: stdout, stderr: stderr}
+	o := &rootOptions{
+		info: info, stdout: stdout, stderr: stderr,
+		linters: lintersdb.NewLinterBuilder(), loadManifest: tools.LoadManifest,
+	}
 
+	return o.run(args)
+}
+
+func (o *rootOptions) run(args []string) int {
 	root := newRootCommand(o)
 	root.SetArgs(args)
-	root.SetOut(stdout)
-	root.SetErr(stderr)
+	root.SetOut(o.stdout)
+	root.SetErr(o.stderr)
 
-	return exitCode(root.Execute(), stderr)
+	return exitCode(root.Execute(), o.stderr)
 }
 
 func newRootCommand(o *rootOptions) *cobra.Command {
@@ -65,6 +78,7 @@ func newRootCommand(o *rootOptions) *cobra.Command {
 	root.AddCommand(
 		newRunCommand(o),
 		newLintersCommand(o),
+		newDoctorCommand(o),
 		newConfigCommand(o),
 		newCompdbCommand(o),
 		newVersionCommand(o),

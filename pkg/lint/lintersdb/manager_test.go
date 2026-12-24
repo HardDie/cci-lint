@@ -13,6 +13,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/result"
+	"github.com/HardDie/cci-lint/pkg/tools"
 )
 
 type fakeLinter struct{ name string }
@@ -131,7 +132,7 @@ func TestBuiltinLintersAreSorted(t *testing.T) {
 	assert.True(t, slices.IsSorted(got), "builder_linter.go entries are not sorted: %v", got)
 }
 
-// Every built-in linter needs metadata and must be known to the JSON Schema.
+// Every built-in linter needs metadata, must be known to the JSON Schema and may only use known tools.
 func TestBuiltinLintersMatchSchema(t *testing.T) {
 	lcs, err := NewLinterBuilder().Build(config.NewDefault())
 	require.NoError(t, err)
@@ -145,7 +146,14 @@ func TestBuiltinLintersMatchSchema(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(schemafiles.Schema, &doc))
 
+	manifest, err := tools.LoadManifest()
+	require.NoError(t, err)
+
 	for _, lc := range lcs {
+		for _, name := range lc.Tools {
+			assert.Contains(t, manifest.Tools, name, lc.Name())
+		}
+
 		assert.NotEmpty(t, lc.Since, lc.Name())
 		assert.NotEmpty(t, lc.URL, lc.Name())
 		assert.NotEmpty(t, lc.Linter.Desc(), lc.Name())

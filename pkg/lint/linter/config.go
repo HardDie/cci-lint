@@ -11,6 +11,8 @@ type Config struct {
 	Since string
 	// URL points to the linter's documentation.
 	URL string
+	// Tools are the names of the external tools that the linter runs, such as "clang-tidy".
+	Tools []string
 }
 
 // NewConfig starts a registry entry for l.
@@ -38,6 +40,13 @@ func (c *Config) WithURL(url string) *Config {
 // WithGroups adds the groups (config.GroupStandard, config.GroupFast) the linter belongs to.
 func (c *Config) WithGroups(groups ...string) *Config {
 	c.Groups = append(c.Groups, groups...)
+	return c
+}
+
+// WithTools adds external tools that the linter runs. "run" makes sure that they are usable
+// and passes them in Context.Tools.
+func (c *Config) WithTools(names ...string) *Config {
+	c.Tools = append(c.Tools, names...)
 	return c
 }
 

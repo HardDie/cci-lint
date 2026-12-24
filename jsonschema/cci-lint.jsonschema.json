@@ -144,6 +144,21 @@
         }
       }
     },
+    "tools": {
+      "description": "External programs that linters run.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "auto-install": {
+          "description": "Let run download missing managed tools.",
+          "type": "boolean"
+        },
+        "clang-tidy": { "$ref": "#/$defs/tool" },
+        "clang-format": { "$ref": "#/$defs/tool" },
+        "clang-include-cleaner": { "$ref": "#/$defs/tool" },
+        "cppcheck": { "$ref": "#/$defs/tool" }
+      }
+    },
     "output": {
       "type": "object",
       "additionalProperties": false,
@@ -196,6 +211,26 @@
       "description": "Other compiler arguments, passed as they are after the other flags.",
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "description": "Full version or its leading part, in quotes: \"23\", \"23.1\". Unset means the default release for managed, any version for system and path.",
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)*$"
+        },
+        "source": {
+          "description": "managed: a pinned build that cci-lint downloads. system: the first match on PATH. path: the binary at path.",
+          "enum": ["managed", "system", "path"]
+        },
+        "path": {
+          "description": "The binary, relative to the config file. Required with source path, an error with the others.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "duration": {
       "anyOf": [
