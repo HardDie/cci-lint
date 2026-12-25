@@ -60,6 +60,7 @@ func TestTags(t *testing.T) {
 		"require":   {Require: []string{config.TypedefStruct, config.TypedefUnion, config.TypedefEnum}},
 		"samename":  {SameName: true},
 		"nokeyword": {NoKeyword: true},
+		"keyword":   {Keyword: true},
 	}
 
 	for dir, settings := range tests {

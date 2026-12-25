@@ -235,6 +235,13 @@ Measure false reports on the Stage 2 corpus before a release.
 - [x] `commented-code`: comments that parse as code
   - In function bodies by default; a setting for whole files, which also finds `#define` lines.
 
+### Wave 5. Settings that were left
+
+- [x] `typedef-style`: `keyword`, `struct foo` instead of the typedef
+- [x] `declaration-place`: `static-inline` for headers
+- [x] `macro-style`: `functions`, macros that could be functions
+- [x] `comment-style`: `marks: by-length`, `//` for one line and `/* */` for several
+
 ## Stage 16. More linters from golangci-lint
 
 Checks of golangci-lint that fit C and C++ and have no native linter here.

@@ -28,6 +28,24 @@ func TestNever(t *testing.T) {
 	analysistest.Run(t, "testdata/never", New(&config.DeclarationPlaceSettings{HeaderBodies: config.HeaderBodiesNever}))
 }
 
+func TestStaticInline(t *testing.T) {
+	for _, mode := range []string{config.HeaderBodiesAny, config.HeaderBodiesInline} {
+		analysistest.Run(t, "testdata/static", New(&config.DeclarationPlaceSettings{HeaderBodies: mode, StaticInline: true}))
+	}
+
+	never := New(&config.DeclarationPlaceSettings{HeaderBodies: config.HeaderBodiesNever, StaticInline: true})
+	issues, err := lint(t, "a.h", "inline int f(void) { return 1; }\n", never)
+	require.NoError(t, err)
+	require.Len(t, issues, 1, "one issue per function")
+	assert.Contains(t, issues[0].Text, "move it to a source")
+
+	issues, err = lint(t, "a.h", "#define FAST inline\nFAST int f(void) { return 1; }\nstatic FAST int g(void) { return 1; }\n",
+		New(&config.DeclarationPlaceSettings{HeaderBodies: config.HeaderBodiesInline, StaticInline: true}))
+	require.NoError(t, err)
+	require.Len(t, issues, 1, "macros of the file")
+	assert.Contains(t, issues[0].Text, "'f'")
+}
+
 func TestMainFile(t *testing.T) {
 	analysistest.Run(t, "testdata/main", New(&config.DeclarationPlaceSettings{
 		HeaderBodies: config.HeaderBodiesAny, MainFile: `^main\.c`,

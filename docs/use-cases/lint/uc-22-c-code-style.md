@@ -48,6 +48,10 @@
 24. Global variables that can change: `global-vars`.
 25. Numbers without a name: `magic-numbers`.
 26. Functions that end the program, for the rules above: `run.no-return`.
+27. `struct` keyword instead of the typedef: `typedef-style.keyword`.
+28. `static inline` in headers: `declaration-place.static-inline`.
+29. Functions instead of macros: `macro-style.functions`.
+30. `//` for one line, `/* */` for several: `comment-style.marks: by-length`.
 
 ## Postconditions
 

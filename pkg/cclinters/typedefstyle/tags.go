@@ -45,6 +45,10 @@ func checkTags(p *ccanalysis.Pass, s *config.TypedefStyleSettings) {
 	if s.NoKeyword {
 		t.checkNoKeyword(p)
 	}
+
+	if s.Keyword {
+		t.checkKeyword(p)
+	}
 }
 
 func collectTags(p *ccanalysis.Pass) *tags {
@@ -184,6 +188,42 @@ func (t *tags) checkNoKeyword(p *ccanalysis.Pass) {
 			}
 		}
 	}
+}
+
+func (t *tags) checkKeyword(p *ccanalysis.Pass) {
+	type named struct {
+		alias
+
+		typ taggedType
+	}
+
+	names := map[string][]named{}
+
+	for typ, aliases := range t.aliases {
+		for _, a := range aliases {
+			names[a.name.Text()] = append(names[a.name.Text()], named{a, typ})
+		}
+	}
+
+	if len(names) == 0 {
+		return
+	}
+
+	p.Tree.Reliable(func(n ccsyntax.Node) {
+		pos := n.Pos()
+
+		// The name of a new typedef is a type_identifier too.
+		if typ := n.Parent().Field("type"); typ.IsZero() || typ.Pos() != pos || !isUse(n) {
+			return
+		}
+
+		for _, a := range names[n.Text()] {
+			if a.name.Pos().Offset < pos.Offset && pos.Offset < a.end {
+				p.Reportf(pos, "use '%s %s' instead of the typedef '%s'", a.typ.keyword, a.typ.tag, n.Text())
+				break
+			}
+		}
+	}, "type_identifier")
 }
 
 // typeOf returns false for types without a tag, and for all that is no struct, union or enum.

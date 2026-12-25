@@ -317,6 +317,10 @@
                   "description": "Functions that may have a body in a header. any: all. inline: only inline functions. never: only templates, constexpr functions and methods in a class.",
                   "enum": ["any", "inline", "never"]
                 },
+                "static-inline": {
+                  "description": "Report inline functions with a body in a header that are not static, in C.",
+                  "type": "boolean"
+                },
                 "source-extern": {
                   "description": "Report functions that a source declares with extern: they belong to a header.",
                   "type": "boolean"
@@ -557,6 +561,15 @@
                 "constants": {
                   "description": "Report macros that stand for a number or a string, instead of an enum or const.",
                   "type": "boolean"
+                },
+                "functions": {
+                  "description": "Report macros with parameters that could be functions.",
+                  "type": "boolean"
+                },
+                "ignore-functions": {
+                  "description": "Regexes on the names of macros that functions does not report.",
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/textRegex" }
                 }
               }
             },
@@ -830,6 +843,10 @@
                 "no-keyword": {
                   "description": "Report struct, union and enum in declarations where the file has a typedef for the type, in C.",
                   "type": "boolean"
+                },
+                "keyword": {
+                  "description": "The opposite of no-keyword: report the typedef in declarations where struct, union or enum with the tag is possible, in C.",
+                  "type": "boolean"
                 }
               }
             },
@@ -941,8 +958,8 @@
                   "enum": ["any", "kernel"]
                 },
                 "marks": {
-                  "description": "Allowed comment marks. any: both. line: only //. block: only /* */.",
-                  "enum": ["any", "line", "block"]
+                  "description": "Allowed comment marks. any: both. line: only //. block: only /* */. by-length: // for one line, /* */ for several.",
+                  "enum": ["any", "line", "block", "by-length"]
                 },
                 "scripts": {
                   "description": "Unicode scripts that letters in comments may be from, e.g. Latin. Empty allows all.",

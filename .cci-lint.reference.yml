@@ -167,6 +167,7 @@ linters:
       # Default: any
       block: kernel
       # Allowed comment marks. any: both. line: only //. block: only /* */.
+      # by-length: // for a comment on one line, /* */ for one on several. Doxygen comments are fine.
       # Default: any
       marks: block
       # Unicode scripts that letters in comments may be from: [Latin] reports comments in Russian,
@@ -200,6 +201,9 @@ linters:
       # never: only templates, constexpr functions and methods in a class.
       # Default: inline
       header-bodies: inline
+      # Report inline functions with a body in a header that are not static, for C only.
+      # Default: false
+      static-inline: true
       # Report functions that a source declares with extern: they belong to a header.
       # Default: true
       source-extern: true
@@ -330,6 +334,14 @@ linters:
       # Report macros that stand for a number or a string: use an enum or const.
       # Default: false
       constants: false
+      # Report macros with parameters that could be functions.
+      # Fine is what a function can't do: # and ##, return, __LINE__, types as arguments and so on.
+      # Default: false
+      functions: true
+      # Regexes on the names of macros that "functions" does not report.
+      # Default: []
+      ignore-functions:
+        - ^(MIN|MAX)$
     magic-numbers:
       # Where numbers are reported. array is a size or an index.
       # Default: all of these
@@ -472,6 +484,9 @@ linters:
       # Report "struct foo x" where the file has a typedef for struct foo.
       # Default: false
       no-keyword: false
+      # The opposite: report "foo x" where the file has a typedef for struct foo.
+      # Default: false
+      keyword: false
     whitespace:
       # Spaces and tabs at the end of a line.
       # Default: true

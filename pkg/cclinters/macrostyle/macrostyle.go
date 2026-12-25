@@ -14,9 +14,16 @@
 //   - constants: one number, character or string, with a sign, a cast or parentheses. Fine is what
 //     the preprocessor needs: names in other directives, strings next to strings, and all that is
 //     before the first #include.
+//   - functions: a macro with parameters whose replacement a function could have as its body. See functions.go
+//     for what a function can't do.
 package macrostyle
 
 import (
+	"errors"
+	"fmt"
+	"regexp"
+	"sync"
+
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
@@ -33,19 +40,40 @@ func New(settings *config.MacroStyleSettings) *ccanalysis.Analyzer {
 
 	s := *settings
 
+	var (
+		ignore []*regexp.Regexp
+		errs   []error
+		once   sync.Once
+	)
+
+	for _, i := range s.IgnoreFunctions {
+		re, err := regexp.Compile(i)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("ignore-functions: %w", err))
+			continue
+		}
+
+		ignore = append(ignore, re)
+	}
+
 	return &ccanalysis.Analyzer{
 		Name: Name,
 		Doc:  "Reports macros that are not safe to use.",
 		Load: ccanalysis.LoadTokens,
 		Run: func(p *ccanalysis.Pass) error {
-			run(p, s)
-			return nil
+			run(p, s, ignore)
+
+			var err error
+
+			once.Do(func() { err = errors.Join(errs...) }) // not again for every file
+
+			return err
 		},
 	}
 }
 
-func run(p *ccanalysis.Pass, s config.MacroStyleSettings) {
-	if s == (config.MacroStyleSettings{}) {
+func run(p *ccanalysis.Pass, s config.MacroStyleSettings, ignore []*regexp.Regexp) {
+	if !s.DoWhile && !s.Parentheses && !s.Arguments && !s.UnknownNames && !s.Constants && !s.Functions {
 		return
 	}
 
@@ -85,6 +113,10 @@ func run(p *ccanalysis.Pass, s config.MacroStyleSettings) {
 
 	if s.Constants {
 		checkConstants(p, macros, directives)
+	}
+
+	if s.Functions {
+		checkFunctions(p, macros, directives, ignore)
 	}
 }
 

@@ -190,6 +190,24 @@ func TestMarks_Fix(t *testing.T) {
 	}
 }
 
+func TestMarks_ByLength(t *testing.T) {
+	s := &config.CommentStyleSettings{Marks: config.CommentMarksByLength}
+	analysistest.Run(t, "testdata", New(s), "bylength.c")
+
+	for src, want := range map[string]string{
+		"/* a */\nint b;\n":          "// a\nint b;\n",
+		"int a; /* a */\n// b\n":     "int a; // a\n// b\n",
+		"/* a */\n/* b */\n":         "/* a */\n/* b */\n",
+		"// a\n/* b */\n":            "// a\n/* b */\n",
+		"// a\r\n// b\r\n":           "// a\r\n// b\r\n",
+		"/* a\n */\n/* b */\nint c;": "/* a\n */\n/* b */\nint c;",
+	} {
+		got, issues := fix(t, s, src)
+		assert.Equal(t, want, got)
+		assert.NotEmpty(t, issues, "%q", src)
+	}
+}
+
 func TestMarks_WithKernel(t *testing.T) {
 	_, issues := fix(t, &config.CommentStyleSettings{Block: config.CommentBlockKernel, Marks: config.CommentMarksLine}, "/* a\n * b\n */\n")
 	require.Len(t, issues, 2)

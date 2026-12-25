@@ -11,6 +11,11 @@
 // Macros are not expanded, but a macro is known as inline by its name or by its #define in the
 // same file.
 //
+// "static-inline" is for C, where a function that is only inline has no body for calls that are not
+// inlined, and one that is extern inline has a body in each source. C++ has no such problem. It is
+// quiet about macros such as ID_INLINE that the file does not define, as they may have static in
+// them, and about gnu_inline, which has rules of its own.
+//
 // In sources, only a function with an extern of its own counts. extern "C" sets the linkage and is
 // not one. "extern inline" and aliases make a definition, so they belong to a source.
 package declarationplace
@@ -57,8 +62,8 @@ func New(settings *config.DeclarationPlaceSettings) *ccanalysis.Analyzer {
 		Doc:  "Checks which functions and declarations stand in headers and which in sources.",
 		Load: ccanalysis.LoadSyntax,
 		Run: func(p *ccanalysis.Pass) error {
-			if s.HeaderBodies != config.HeaderBodiesAny && isHeader(p.File) {
-				checkBodies(p, s.HeaderBodies == config.HeaderBodiesNever)
+			if isHeader(p.File) {
+				checkBodies(p, s.HeaderBodies, s.StaticInline && p.Lang == ccsyntax.C)
 			}
 
 			if s.SourceExtern && !fsutils.IsHeader(p.File) {
@@ -88,7 +93,11 @@ func isHeader(file string) bool {
 	}
 }
 
-func checkBodies(p *ccanalysis.Pass, never bool) {
+func checkBodies(p *ccanalysis.Pass, mode string, staticInline bool) {
+	if mode == config.HeaderBodiesAny && !staticInline {
+		return
+	}
+
 	funcs := cfunc.All(p.Tree)
 	if len(funcs) == 0 {
 		return
@@ -100,7 +109,7 @@ func checkBodies(p *ccanalysis.Pass, never bool) {
 		advice = "make it inline or move it to a source"
 	)
 
-	if never {
+	if mode == config.HeaderBodiesNever {
 		advice = "move it to a source"
 	}
 
@@ -116,11 +125,15 @@ func checkBodies(p *ccanalysis.Pass, never bool) {
 			continue
 		}
 
-		if k := w.before(def.Pos().Offset, f.Pos.Offset); k.fixed || k.inline && !never {
-			continue
-		}
+		k := w.before(def.Pos().Offset, f.Pos.Offset)
 
-		p.Reportf(f.Pos, "function '%s' has a body in a header, %s", f.Name, advice)
+		switch {
+		case k.fixed:
+		case mode == config.HeaderBodiesNever, mode != config.HeaderBodiesAny && !k.inline:
+			p.Reportf(f.Pos, "function '%s' has a body in a header, %s", f.Name, advice)
+		case staticInline && k.keyword && !k.static && !k.unsure:
+			p.Reportf(f.Pos, "inline function '%s' in a header is not static, make it static inline", f.Name)
+		}
 	}
 }
 

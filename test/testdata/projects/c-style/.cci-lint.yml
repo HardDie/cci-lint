@@ -38,6 +38,7 @@ linters:
       max: 1
     declaration-place:
       main-file: ^main\.c$
+      static-inline: true
     file-length:
       max: 40
     file-name:
@@ -54,6 +55,7 @@ linters:
       arguments: true
       unknown-names: true
       constants: true
+      functions: true
     pointer-checks:
       parameters: true
       ignore-functions: [_unchecked$]

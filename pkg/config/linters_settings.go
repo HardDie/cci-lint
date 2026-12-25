@@ -116,7 +116,8 @@ const (
 type CommentStyleSettings struct {
 	// Block is the form of comments of several lines: CommentBlockAny or CommentBlockKernel.
 	Block string `mapstructure:"block"`
-	// Marks are the allowed comment marks: CommentMarksAny, CommentMarksLine or CommentMarksBlock.
+	// Marks are the allowed comment marks: CommentMarksAny, CommentMarksLine,
+	// CommentMarksBlock or CommentMarksByLength.
 	Marks string `mapstructure:"marks"`
 	// Scripts are the Unicode scripts that letters in comments may be from, such as "Latin";
 	// empty allows all.
@@ -185,6 +186,10 @@ type MacroStyleSettings struct {
 	UnknownNames bool `mapstructure:"unknown-names"`
 	// Constants reports macros that stand for a number or a string.
 	Constants bool `mapstructure:"constants"`
+	// Functions reports macros with parameters that could be functions.
+	Functions bool `mapstructure:"functions"`
+	// IgnoreFunctions are regexes on the names of macros that Functions does not report.
+	IgnoreFunctions []string `mapstructure:"ignore-functions"`
 }
 
 // Values of MemberOrderSettings.Variables.
@@ -278,6 +283,8 @@ type TypedefStyleSettings struct {
 	SameName bool `mapstructure:"same-name"`
 	// NoKeyword reports "struct foo x" where the file has a typedef for struct foo.
 	NoKeyword bool `mapstructure:"no-keyword"`
+	// Keyword is the opposite: it reports "foo x" where the file has a typedef for struct foo.
+	Keyword bool `mapstructure:"keyword"`
 }
 
 // WhitespaceSettings configures the whitespace linter.
@@ -424,6 +431,8 @@ const (
 	CommentMarksAny   = "any"
 	CommentMarksLine  = "line"
 	CommentMarksBlock = "block"
+	// CommentMarksByLength is "//" for one line and "/* */" for several.
+	CommentMarksByLength = "by-length"
 )
 
 // Values of DeclarationPlaceSettings.HeaderBodies.
@@ -438,6 +447,8 @@ type DeclarationPlaceSettings struct {
 	// HeaderBodies is which functions may have a body in a header: HeaderBodiesAny,
 	// HeaderBodiesInline or HeaderBodiesNever.
 	HeaderBodies string `mapstructure:"header-bodies"`
+	// StaticInline reports inline functions with a body in a C header that are not static.
+	StaticInline bool `mapstructure:"static-inline"`
 	// SourceExtern reports functions that a source declares with extern.
 	SourceExtern bool `mapstructure:"source-extern"`
 	// MainFile is a regex for the name of the file with main(); "" allows any name.

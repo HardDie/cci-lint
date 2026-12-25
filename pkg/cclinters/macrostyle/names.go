@@ -18,7 +18,21 @@ var variable = regexp.MustCompile(`^_*[a-z]`)
 
 // checkNames looks for variables of the caller: names that a replacement uses and nobody declares.
 func checkNames(p *ccanalysis.Pass, macros []macro, directives []ccsyntax.Directive) {
-	known, functionLike := fileNames(p), map[string]bool{}
+	known, functionLike := knownNames(p, macros, directives)
+
+	for _, m := range macros {
+		if r, ok := readReplacement(p, m); ok && !r.isAlias() {
+			for _, i := range r.unknownNames(known, functionLike) {
+				p.Reportf(r.toks[i].Pos, "macro '%s' uses '%s', which is neither a parameter nor known in this file",
+					m.name.Text(p.Src), r.text(i))
+			}
+		}
+	}
+}
+
+// knownNames returns the names that the file has outside of functions, and those of its macros with parameters.
+func knownNames(p *ccanalysis.Pass, macros []macro, directives []ccsyntax.Directive) (known, functionLike map[string]bool) {
+	known, functionLike = fileNames(p), map[string]bool{}
 
 	for _, m := range macros {
 		if m.params != nil {
@@ -37,11 +51,7 @@ func checkNames(p *ccanalysis.Pass, macros []macro, directives []ccsyntax.Direct
 		}
 	}
 
-	for _, m := range macros {
-		if r, ok := readReplacement(p, m); ok && !r.isAlias() {
-			r.checkNames(p, m.name.Text(p.Src), known, functionLike)
-		}
-	}
+	return known, functionLike
 }
 
 // fileNames returns all names outside of the bodies and the parameters of functions.
@@ -113,7 +123,10 @@ func (r *replacement) isAlias() bool {
 	return len(r.toks)%2 != 0
 }
 
-func (r *replacement) checkNames(p *ccanalysis.Pass, macro string, known, functionLike map[string]bool) {
+// unknownNames returns the index of the first use of each variable that nobody declares.
+func (r *replacement) unknownNames(known, functionLike map[string]bool) []int {
+	var res []int
+
 	seen := r.declared()
 
 	for i := 0; i < len(r.toks); i++ {
@@ -129,8 +142,11 @@ func (r *replacement) checkNames(p *ccanalysis.Pass, macro string, known, functi
 		}
 
 		seen[name] = true
-		p.Reportf(r.toks[i].Pos, "macro '%s' uses '%s', which is neither a parameter nor known in this file", macro, name)
+
+		res = append(res, i)
 	}
+
+	return res
 }
 
 // isVariable reports whether the name at i can only be a variable.

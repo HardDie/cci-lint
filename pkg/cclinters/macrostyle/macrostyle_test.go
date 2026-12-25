@@ -51,7 +51,7 @@ func TestSettings(t *testing.T) {
 // Nothing that somebody types may break the parser, and a wrapped macro is always fine.
 func TestRandom(t *testing.T) {
 	rnd := rand.New(rand.NewPCG(1, 2))
-	all := New(&config.MacroStyleSettings{Parentheses: true, Arguments: true, UnknownNames: true, Constants: true})
+	all := New(&config.MacroStyleSettings{Parentheses: true, Arguments: true, UnknownNames: true, Constants: true, Functions: true})
 	path := filepath.Join(t.TempDir(), "a.cpp")
 	parts := []string{
 		"(", ")", "{", "}", "[", "]", ";", ";", "if", "else", "for", "while", "do", "switch", "case", ":", "x", "foo",

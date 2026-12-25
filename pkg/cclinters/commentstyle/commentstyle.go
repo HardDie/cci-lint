@@ -5,6 +5,10 @@
 //
 // For marks and scripts, "//" comments on consecutive lines are one comment if nothing else is on
 // these lines. It gets one issue.
+//
+// "by-length" wants "//" for a comment on one line and "/* */" for one on several. It leaves alone
+// Doxygen comments, which have a form of their own, and counts neither lines for tools nor lines
+// without text, such as the frame of a box.
 package commentstyle
 
 import (
@@ -61,14 +65,19 @@ func run(p *ccanalysis.Pass, s config.CommentStyleSettings, scripts *scripts) {
 	}
 
 	line, block := s.Marks == config.CommentMarksLine, s.Marks == config.CommentMarksBlock
-	if !line && !block && scripts == nil {
+
+	byLength := s.Marks == config.CommentMarksByLength
+	if !line && !block && !byLength && scripts == nil {
 		return
 	}
 
-	for _, c := range comments(p) {
+	all := comments(p)
+	for i, c := range all {
 		switch {
+		case byLength:
+			checkLength(p, all, i)
 		case line && c[0].Kind == ccsyntax.TokenBlockComment:
-			wantLine(p, c[0])
+			wantLine(p, c[0], true)
 		case block && c[0].Kind == ccsyntax.TokenLineComment:
 			wantBlock(p, c)
 		}

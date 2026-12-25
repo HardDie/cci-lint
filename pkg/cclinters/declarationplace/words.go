@@ -13,10 +13,18 @@ type kind struct {
 	inline bool
 	// fixed means that the body must be in the header: a template or a constexpr function.
 	fixed bool
+	// keyword means that there is a real inline, and not only a macro or an attribute like it.
+	keyword bool
+	static  bool
+	// unsure means that a word may stand for static or changes what inline means.
+	unsure bool
 }
 
 func (k kind) or(other kind) kind {
-	return kind{inline: k.inline || other.inline, fixed: k.fixed || other.fixed}
+	return kind{
+		inline: k.inline || other.inline, fixed: k.fixed || other.fixed, keyword: k.keyword || other.keyword,
+		static: k.static || other.static, unsure: k.unsure || other.unsure,
+	}
 }
 
 // words looks at the tokens of a file. The tree is not enough: the parser may have left out macros.
@@ -84,17 +92,23 @@ func (w *words) before(start, name int) kind {
 
 func (w *words) kind(word string) kind {
 	switch strings.Trim(word, "_") {
-	case "inline", "forceinline", "force_inline", "always_inline":
+	case "inline":
+		return kind{inline: true, keyword: true}
+	case "static":
+		return kind{static: true}
+	case "gnu_inline":
+		return kind{unsure: true}
+	case "forceinline", "force_inline", "always_inline":
 		return kind{inline: true}
 	case "constexpr", "consteval":
 		return kind{fixed: true}
 	}
 
-	return w.macros[word].or(kind{
-		inline: strings.Contains(word, "INLINE") &&
-			!strings.Contains(word, "NOINLINE") && !strings.Contains(word, "NO_INLINE"),
-		fixed: strings.Contains(word, "CONSTEXPR"),
-	})
+	inline := strings.Contains(word, "INLINE") &&
+		!strings.Contains(word, "NOINLINE") && !strings.Contains(word, "NO_INLINE")
+	known, defined := w.macros[word]
+
+	return known.or(kind{inline: inline, fixed: strings.Contains(word, "CONSTEXPR"), unsure: inline && !defined})
 }
 
 // classes returns the code between the braces of classes. The tree is not enough here either: in a

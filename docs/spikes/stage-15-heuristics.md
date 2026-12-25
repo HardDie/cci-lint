@@ -36,3 +36,21 @@
 3. The false reports of `whole-file` are prototypes that serve as documentation.
    1. All 9 are in one file, `macosx_qgl.h`.
 4. Unknown functions that do not return cause some false reports of `alloc-style`.
+
+## Settings of wave 5
+
+1. Same corpus, after two rounds of fixes.
+2. Read by one AI agent: only the line of the report, not its uses.
+
+| Linter | Setting | Reports | Read | False |
+|---|---|---|---|---|
+| `macro-style` | `functions` | 460 | 45 | 1 |
+| `typedef-style` | `keyword` | 2529 | 40 | 0 |
+| `comment-style` | `marks: by-length`, wants `/* */` | 8943 | 25 | 0 |
+| `comment-style` | `marks: by-length`, wants `//` | 5546 | 25 | 0 |
+| `declaration-place` | `static-inline` | 2 | 2 | 0 |
+
+1. The false one is `CONST_FLOORPOWEROF10`: other files need it as a constant.
+2. Fixed in the first round.
+   1. `functions` reported macros that use local variables of the caller.
+   2. `by-length` counted empty lines and rules such as `// ====`.

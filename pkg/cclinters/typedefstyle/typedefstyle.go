@@ -23,6 +23,10 @@
 // "no-keyword" reports "struct foo" after the typedef, except in declarations of the type and in
 // typedefs that give it one more name. A typedef in an #if branch counts up to the end of the
 // branch. Bodies of macros, and arguments such as in va_arg, are not looked at.
+//
+// "keyword" is the opposite of "no-keyword" and looks at the same places: it reports "foo" where
+// "struct foo" is possible. A type without a tag has only its typedef. A name in "sizeof(foo)" is
+// not reported, as it may be a variable.
 package typedefstyle
 
 import (
@@ -58,7 +62,7 @@ func New(settings *config.TypedefStyleSettings) *ccanalysis.Analyzer {
 				run(p, settings.Forbid)
 			}
 
-			if p.Lang == ccsyntax.C && (len(settings.Require) > 0 || settings.SameName || settings.NoKeyword) {
+			if p.Lang == ccsyntax.C && (len(settings.Require) > 0 || settings.SameName || settings.NoKeyword || settings.Keyword) {
 				checkTags(p, settings)
 			}
 

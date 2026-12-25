@@ -265,7 +265,7 @@ var Analyzer = &ccanalysis.Analyzer{
     1. `declaration-place`, `doxygen`, `section-order`.
     2. New settings: `comment-style`, `macro-style`, `typedef-style`.
 39. What they check. All see one file at a time.
-    1. `typedef-style`: `require`, `same-name` and `no-keyword` are for C only.
+    1. `typedef-style`: `require`, `same-name`, `no-keyword` and `keyword` are for C only.
        1. The typedef of an opaque type may be in its header, so a source is quiet then.
     2. `declaration-place`: bodies in a class are always fine.
        1. `extern "C"` alone is no `extern` of a source.
@@ -332,6 +332,19 @@ var Analyzer = &ccanalysis.Analyzer{
     1. `alloc-style`, `pointer-checks` and `switch-cases` share it: `internal/noreturn`.
     2. It is in `run`, like `macros`: a fact about the code, not a taste.
     3. A `noreturn` in another file is never seen; hence the setting.
+46. More settings for C styles; all are off by default.
+    1. `typedef-style` `keyword` is the opposite of `no-keyword`.
+       1. It knows only typedefs of the same file.
+    2. `declaration-place` `static-inline` is for C only.
+       1. An unknown macro such as `ID_INLINE` may have `static` in it, so it is quiet.
+    3. `macro-style` `functions` reports a macro only if a function can do the same.
+       1. It is quiet about types as arguments, `#`, `return` and `__LINE__`.
+       2. It is quiet about names that the file does not know: `unknown-names` has them.
+       3. Uses as a constant in another file are not seen; hence `ignore-functions`.
+    4. `comment-style` `marks: by-length` counts lines with text.
+       1. Doxygen comments and lines for tools do not count.
+       2. No fix where it would join two comments.
+    5. Reports on real code: `docs/spikes/stage-15-heuristics.md`.
 
 ## Consequences
 

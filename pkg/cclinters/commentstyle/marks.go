@@ -22,9 +22,73 @@ var (
 	forTool = regexp.MustCompile(`(?i)nolint|clang-format|cppcheck-suppress|iwyu|^/[/*]\s*lint\b`)
 )
 
+// doxygen matches the comments that Doxygen reads, but not a rule such as "/*****" or "//////".
+var doxygen = regexp.MustCompile(`^(?:/\*(?:\*(?:[^*/]|$)|!)|//(?:/(?:[^/]|$)|!))`)
+
+// hasText matches lines that are more than a frame around the text, such as "//" or "// ======". Letters
+// in other encodings than UTF-8 count.
+var hasText = regexp.MustCompile(`[\pL\pN]|\x{FFFD}`)
+
+// checkLength wants "//" if comment i has one line of text, and "/* */" if it has several.
+func checkLength(p *ccanalysis.Pass, all [][]ccsyntax.Token, i int) {
+	c := all[i]
+	text := c[0].Text(p.Src)
+
+	if doxygen.MatchString(text) {
+		return
+	}
+
+	if c[0].Kind == ccsyntax.TokenBlockComment {
+		if !strings.Contains(text, "\n") {
+			wantLine(p, c[0], !hasNeighbor(p, all, i))
+		}
+
+		return
+	}
+
+	lines := 0
+
+	for _, t := range c {
+		text := t.Text(p.Src)
+		if onlyLine.MatchString(text) || forTool.MatchString(text) {
+			continue
+		}
+
+		for line := range strings.SplitSeq(text, "\n") {
+			if hasText.MatchString(line) {
+				lines++
+			}
+		}
+	}
+
+	if lines > 1 {
+		wantBlock(p, c)
+	}
+}
+
+// hasNeighbor reports whether there is another comment on the line before or after comment i. With
+// "//" they would become one comment of several lines.
+func hasNeighbor(p *ccanalysis.Pass, all [][]ccsyntax.Token, i int) bool {
+	t := all[i][0]
+	if !t.FirstOnLine {
+		return false
+	}
+
+	if i > 0 {
+		before := all[i-1]
+		last := before[len(before)-1]
+
+		if last.FirstOnLine && last.Pos.Line+strings.Count(last.Text(p.Src), "\n") == t.Pos.Line-1 {
+			return true
+		}
+	}
+
+	return i+1 < len(all) && all[i+1][0].FirstOnLine && all[i+1][0].Pos.Line == t.Pos.Line+1
+}
+
 // wantLine reports a block comment that could be a line comment: nothing follows it on its line,
 // not even the backslash of a macro.
-func wantLine(p *ccanalysis.Pass, t ccsyntax.Token) {
+func wantLine(p *ccanalysis.Pass, t ccsyntax.Token, fix bool) {
 	text := t.Text(p.Src)
 	rest, _, _ := bytes.Cut(p.Src[t.End:], []byte("\n"))
 
@@ -34,7 +98,7 @@ func wantLine(p *ccanalysis.Pass, t ccsyntax.Token) {
 
 	const message = "use // instead of /* */"
 
-	if body, ok := plain(text, text[2:len(text)-2]); ok {
+	if body, ok := plain(text, text[2:len(text)-2]); ok && fix {
 		p.ReportFix(t.Pos, t.Pos.Offset, t.End, "//"+body, message)
 	} else {
 		p.Reportf(t.Pos, message)

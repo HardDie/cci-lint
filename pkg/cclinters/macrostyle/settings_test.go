@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/ccanalysis/analysistest"
 	"github.com/HardDie/cci-lint/pkg/config"
 )
@@ -27,6 +28,19 @@ func TestConstants(t *testing.T) {
 	analysistest.Run(t, filepath.Join("testdata", "constants"), New(&config.MacroStyleSettings{Constants: true}))
 }
 
+func TestFunctions(t *testing.T) {
+	analysistest.Run(t, filepath.Join("testdata", "functions"),
+		New(&config.MacroStyleSettings{Functions: true, IgnoreFunctions: []string{"^IGNORED_"}}))
+}
+
+func TestBadRegex(t *testing.T) {
+	a := New(&config.MacroStyleSettings{IgnoreFunctions: []string{"("}})
+	pass := &ccanalysis.Pass{}
+
+	require.ErrorContains(t, a.Run(pass), "ignore-functions: ")
+	require.NoError(t, a.Run(pass), "the error is returned once")
+}
+
 // Each setting reports only what it is for, and all of them are off by default.
 func TestIndependent(t *testing.T) {
 	const src = "#define TEN 10\n#define MAX(a, b) ((a) > (b) ? a : b + n)\nint x = MAX(i++, 1);\n"
@@ -40,6 +54,7 @@ func TestIndependent(t *testing.T) {
 		{&config.MacroStyleSettings{Arguments: true}, []string{"argument of macro 'MAX' has a side effect: 'i++'"}},
 		{&config.MacroStyleSettings{UnknownNames: true}, []string{"macro 'MAX' uses 'n', which is neither a parameter nor known in this file"}},
 		{&config.MacroStyleSettings{Constants: true}, []string{"macro 'TEN' is a constant, use an enum or const"}},
+		{&config.MacroStyleSettings{IgnoreFunctions: []string{"A"}}, nil},
 	}
 	for _, tt := range tests {
 		var got []string
