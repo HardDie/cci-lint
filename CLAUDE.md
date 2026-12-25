@@ -10,7 +10,8 @@
    2. Stage 2 (tree-sitter spike) done.
    3. cgo CI on 3 OS is green on GitHub.
    4. Stages 3 to 9 done.
-   5. Stage 10 is written; it waits for the first release.
+   5. Stage 10 done; first release is `v0.1.0`.
+   6. Next work: Stage 11, extensibility.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
