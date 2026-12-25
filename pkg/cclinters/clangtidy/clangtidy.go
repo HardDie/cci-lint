@@ -200,6 +200,7 @@ func (l *Linter) plan(lc *linter.Context, configFile string) ([]*job, [][]compdb
 			}
 
 			check := e.ForCheck()
+			check = check.WithoutPrecompiled()
 			check.File = file // the name that clang-tidy is called with
 			dbs[db] = append(dbs[db], check)
 		}

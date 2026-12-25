@@ -323,3 +323,13 @@ func TestRun_Errors(t *testing.T) {
 		require.ErrorContains(t, err, "bear is not installed")
 	})
 }
+
+// Builds try flags with "cc -x c /dev/null".
+func TestExisting(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "a.c"), nil, 0o600))
+	require.NoError(t, os.Mkdir(filepath.Join(dir, "dir.c"), 0o750))
+
+	entries := []compdb.Entry{{Directory: dir, File: "a.c"}, {Directory: dir, File: "gone.c"}, {Directory: dir, File: "dir.c"}, {Directory: dir, File: os.DevNull}}
+	assert.Equal(t, entries[:1], existing(entries))
+}

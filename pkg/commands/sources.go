@@ -108,7 +108,7 @@ func syntaxOptions(cfg *config.Config) (ccsyntax.Options, error) {
 		macros = append(macros, m)
 	}
 
-	return ccsyntax.Options{Macros: ccsyntax.NewMacroTable(macros...), SplitConditionals: true}, nil
+	return ccsyntax.Options{Macros: ccsyntax.NewMacroTable(macros...), SplitConditionals: true, GuessMacros: true}, nil
 }
 
 // loadCompDB returns the compilation database of the project, or nil when there is none.

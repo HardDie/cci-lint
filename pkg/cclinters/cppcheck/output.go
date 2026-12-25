@@ -16,7 +16,10 @@ const severityInformation = "information"
 
 // noise are messages about the cppcheck run itself. They come with the groups "information" and
 // "missingInclude". The directories of the compiler are not passed, so all system headers are missing.
+//
+// varFuncNullUB is about NULL being an int, which it is on no platform that cci-lint supports.
 var noise = map[string]bool{
+	"varFuncNullUB":        true,
 	"checkersReport":       true,
 	"missingIncludeSystem": true,
 	"unmatchedSuppression": true,

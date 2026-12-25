@@ -15,16 +15,20 @@ import (
 // Versions of clang-tidy that don't have one of the names ignore it.
 var DefaultChecks = []string{
 	"clang-analyzer-*",
+	"-clang-analyzer-optin.core.EnumCastOutOfRange", // enums as sets of flags
 	"-clang-analyzer-optin.performance.Padding",
 	"-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling", // wants memcpy_s
 	"-clang-analyzer-security.insecureAPI.rand",
 	"-clang-analyzer-security.insecureAPI.strcpy",
 	"bugprone-*",
 	"-bugprone-assignment-in-if-condition",
+	"-bugprone-assignment-in-selection-statement",
 	"-bugprone-branch-clone",
 	"-bugprone-derived-method-shadowing-base-method",
 	"-bugprone-easily-swappable-parameters",
 	"-bugprone-implicit-widening-of-multiplication-result",
+	"-bugprone-inc-dec-in-conditions",
+	"-bugprone-invalid-enum-default-initialization",
 	"-bugprone-macro-parentheses",
 	"-bugprone-multi-level-implicit-pointer-conversion",
 	"-bugprone-narrowing-conversions",
@@ -32,6 +36,7 @@ var DefaultChecks = []string{
 	"-bugprone-signed-bitwise",
 	"-bugprone-signed-char-misuse",
 	"-bugprone-suspicious-include",
+	"-bugprone-suspicious-string-compare", // "if (strcmp(a, b))"
 	"-bugprone-switch-missing-default-case",
 	"-bugprone-throwing-static-initialization",
 	"-bugprone-unchecked-string-to-number-conversion",

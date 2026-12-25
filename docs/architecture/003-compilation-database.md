@@ -173,10 +173,14 @@ Use option 1.
     9. A recording failure is a warning; it never breaks the build.
     10. `configure` and `cmake` run before `wrap`, not inside.
         1. They save the path of the compiler, and the shim is temporary.
+    11. Probes such as `cc -x c /dev/null` are not recorded.
 17. Flags for checking: `Entry.ForCheck`.
     1. Drops flags that write files, precompiled headers and `-Werror`.
     2. `-Werror=name` becomes `-Wname`.
     3. The linter adds `-fsyntax-only` or `/Zs`.
+    4. `Entry.WithoutPrecompiled` is for clang tools of another version.
+       1. `-include a.h` with an `a.h.gch` next to it would read that file.
+       2. They get the plain header instead.
 
 ## Consequences
 

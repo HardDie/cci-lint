@@ -117,6 +117,8 @@ var Analyzer = &ccanalysis.Analyzer{
     3. `HeaderFilterRegex` is overridden; `ExcludeHeaderFilterRegex` is honored.
     4. `check-options` go into a config file that inherits from `.clang-tidy`.
     5. `--fix` never renames: files that are not linted would break.
+    6. Checks that report common C idioms are off by default.
+       1. Examples: flags in enums, `if (strcmp(a, b))`.
 16. compiler-warnings.
     1. Runs the compiler of the database entry.
        1. A project can thus choose a program that cci-lint runs.
@@ -130,6 +132,15 @@ var Analyzer = &ccanalysis.Analyzer{
     2. Predefined macros of the target compiler are added.
     3. `unusedFunction` runs once over all linted files.
        1. Linting a part of the project gives false reports.
+    4. After a syntax error, a second try runs without `__attribute__`.
+       1. `__has_feature` and the like are 0 in it.
+    5. A warning counts the files that cppcheck gave up on.
+       1. Typical causes: a missing `-D`, or an `#error` about system headers.
+    6. System headers are not read: they break cppcheck.
+    7. After an `#error`, the build's compiler prints the macros of system headers.
+       1. cppcheck gets those that project files test in `#if`.
+       2. Only for calls from a database; `cl` is not asked.
+       3. A header in the project's include directories is never a system one.
 18. include-cleaner.
     1. The tool gives no line for a missing include; line 1 is used.
     2. Internal system headers are never suggested.
@@ -157,6 +168,7 @@ var Analyzer = &ccanalysis.Analyzer{
     2. The type must be visible in the file.
 23. `misspell` uses the word list of `golangci/misspell`.
     1. Only comments and strings are checked.
+    2. Wrong entries of that list are corrected in the package.
 24. Linters for one code style are in no group.
     1. Presets or `linters.enable` turn them on.
     2. This is an exception to item 20.4.

@@ -206,6 +206,45 @@ func (t *Tree) Problems() []Problem {
 	}
 }
 
+// goodFunctions returns the number of functions without a problem inside.
+func (t *Tree) goodFunctions() int {
+	c := t.ts.RootNode().Walk()
+	defer c.Close()
+
+	good := 0
+
+	for {
+		n := c.Node()
+
+		isFunction := n.Kind() == "function_definition"
+		if isFunction && !n.HasError() {
+			good++
+		}
+
+		// Functions inside of functions do not matter here.
+		if !isFunction && mayHaveFunctions(n.Kind()) && c.GotoFirstChild() {
+			continue
+		}
+
+		for !c.GotoNextSibling() {
+			if !c.GotoParent() {
+				return good
+			}
+		}
+	}
+}
+
+func mayHaveFunctions(kind string) bool {
+	switch kind {
+	case "translation_unit", "ERROR", "linkage_specification", "declaration_list", "template_declaration",
+		"namespace_definition", "class_specifier", "struct_specifier", "union_specifier", "field_declaration_list",
+		"declaration", "field_declaration", "compound_statement", "type_definition":
+		return true
+	default:
+		return strings.HasPrefix(kind, "preproc_")
+	}
+}
+
 // CountProblems returns the number of ERROR and MISSING nodes.
 func (t *Tree) CountProblems() (errs, missing int) {
 	for _, p := range t.Problems() {

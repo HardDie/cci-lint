@@ -8,6 +8,8 @@ type Options struct {
 	SplitConditionals bool
 	// Defines choose that branch. Without them it is the first one that is not "#if 0".
 	Defines Defines
+	// GuessMacros looks for uses of unknown macros where the parser has problems.
+	GuessMacros bool
 }
 
 // ParseWith parses src with the help of opts. Node positions and texts are those of src.
@@ -52,12 +54,63 @@ func ParseWith(lang Language, src []byte, opts Options) (*Tree, error) {
 		err = try(blankSplits(text, Lex(lang, text), opts.Defines))
 	}
 
+	if err == nil && opts.GuessMacros {
+		best, err = guess(best, lang, text, count)
+	}
+
 	if err != nil {
 		best.Close()
 		return nil, err
 	}
 
 	best.src = src
+
+	return best, nil
+}
+
+// guess returns best or a better tree of its text, and closes the other one.
+//
+// It takes several rounds, because a problem may hide the next one. A round may also bring no
+// progress by itself and help the one after it.
+func guess(best *Tree, lang Language, text []byte, count int) (*Tree, error) {
+	const maxRounds = 4
+
+	var (
+		problems  = best.Problems()
+		functions = best.goodFunctions()
+	)
+
+	for range maxRounds {
+		if len(problems) == 0 {
+			break
+		}
+
+		text = guessMacros(text, lang, Lex(lang, text), problems)
+		if text == nil {
+			break
+		}
+
+		t, err := Parse(lang, text)
+		if err != nil {
+			return best, err
+		}
+
+		last := len(problems)
+		problems = t.Problems()
+
+		// Fewer problems alone may be one large ERROR instead of many small ones.
+		if good := t.goodFunctions(); good > functions || good == functions && len(problems) < count {
+			best.Close()
+
+			best, count, functions = t, len(problems), good
+		} else {
+			t.Close()
+		}
+
+		if len(problems) > last {
+			break
+		}
+	}
 
 	return best, nil
 }

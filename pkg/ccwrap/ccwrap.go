@@ -306,7 +306,7 @@ func existing(entries []compdb.Entry) []compdb.Entry {
 
 func isFile(path string) bool {
 	fi, err := os.Stat(path)
-	return err == nil && !fi.IsDir()
+	return err == nil && fi.Mode().IsRegular()
 }
 
 func exeSuffix() string {

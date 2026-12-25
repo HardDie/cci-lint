@@ -4,6 +4,7 @@ package misspell
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 	"sync"
 	"unicode"
@@ -22,12 +23,50 @@ import (
 // checks that they are whole ones, which a map does at once. The map is only read after it is built.
 var mainWords = sync.OnceValue(func() map[string]string {
 	words := make(map[string]string, len(misspell.DictMain)/2)
+	known := make(map[string]bool, len(misspell.DictMain)/2)
+
 	for i := 0; i+1 < len(misspell.DictMain); i += 2 {
 		words[misspell.DictMain[i]] = misspell.DictMain[i+1]
+		known[misspell.DictMain[i+1]] = true
 	}
+
+	// For some typos of a singular, the list has the plural.
+	for typo, correction := range words {
+		if strings.HasSuffix(typo, "s") {
+			continue
+		}
+
+		for _, ending := range [][2]string{{"ies", "y"}, {"s", ""}, {"es", ""}} {
+			stem, ok := strings.CutSuffix(correction, ending[0])
+			if one := stem + ending[1]; ok && one != typo && known[one] {
+				words[typo] = one
+				break
+			}
+		}
+	}
+
+	for _, word := range fineWords {
+		delete(words, word)
+	}
+
+	maps.Copy(words, betterCorrections)
 
 	return words
 })
+
+// fineWords are in the main list, but are words, names or terms of programming.
+//
+//nolint:misspell // the words are the data
+var fineWords = []string{"dyas", "ect", "exportfs", "hardlinked", "instituto", "rela", "sandstrom", "universite"}
+
+// betterCorrections replace wrong ones of the main list.
+//
+//nolint:misspell // the words are the data
+var betterCorrections = map[string]string{
+	"alteast": "at least", "calcualtion": "calculation", "commense": "commence", "concatination": "concatenation",
+	"contigious": "contiguous", "excluse": "exclude", "fininsh": "finish", "interace": "interface",
+	"sould": "should", "transation": "transaction", "verisions": "versions",
+}
 
 // dictionary is the main list with the changes from the settings. The keys are in lower case.
 type dictionary struct {

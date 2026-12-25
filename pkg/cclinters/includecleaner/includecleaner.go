@@ -160,6 +160,7 @@ func plan(lc *linter.Context) ([]*job, []compdb.Entry) {
 // prepare returns the entry for the tool, with errors in the form that toolrun parses.
 func prepare(e *compdb.Entry, file string) compdb.Entry {
 	res := e.ForCheck()
+	res = res.WithoutPrecompiled()
 	res.File = file // the name that the tool is called with
 
 	args, tail := res.Arguments, []string(nil)

@@ -3,6 +3,7 @@
 package cppcheck
 
 import (
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -89,6 +90,25 @@ func TestIntegration_Settings(t *testing.T) {
 func TestIntegration_Broken(t *testing.T) {
 	p := newProject(t, map[string]string{"a.c": "int f( { return 0; }\n"}, cc("a.c"))
 	assert.Equal(t, []string{"a.c:1 syntaxError"}, p.run(t, nil))
+}
+
+func TestIntegration_Attributes(t *testing.T) {
+	p := newProject(t, map[string]string{
+		"a.c": "#if __has_feature(x)\n#endif\ntypedef void (*fn)(void);\nvoid set(__attribute__((__noreturn__)) fn f);\nint f(void) " + null,
+	}, cc("a.c"))
+	assert.Equal(t, []string{"a.c:5 nullPointer"}, p.run(t, nil))
+}
+
+// The macro is in a system header, which cppcheck does not read.
+func TestIntegration_SystemMacros(t *testing.T) {
+	if _, err := exec.LookPath("cc"); err != nil {
+		t.Skip("no compiler")
+	}
+
+	p := newProject(t, map[string]string{
+		"a.c": "#include <limits.h>\n#ifndef INT_MAX\n#error no limits\n#endif\nint f(void) " + null,
+	}, cc("a.c"))
+	assert.Equal(t, []string{"a.c:5 nullPointer"}, p.run(t, nil))
 }
 
 func TestIntegration_Unused(t *testing.T) {

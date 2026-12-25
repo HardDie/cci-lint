@@ -174,7 +174,25 @@ func TestRun_CriticalOutsideOfFiles(t *testing.T) {
 	issues, err := New(nil).Run(t.Context(), p.lc)
 	require.NoError(t, err)
 	assert.Empty(t, issues)
-	assert.Contains(t, p.log.String(), "was not checked")
+	assert.Contains(t, p.log.String(), "gave up on 1 of 1 files")
+}
+
+// cppcheck can't read some attributes, so a syntax error gets a second try without them.
+func TestRun_WithoutAttributes(t *testing.T) {
+	p := newProject(t, map[string]string{"a.c": "", "inc/s.h": ""}, cc("a.c"))
+	p.answer(t, func(args []string) string {
+		if slices.Contains(args, "-D__attribute__(x)=") {
+			return "findings.xml"
+		}
+
+		return "syntax.xml"
+	})
+
+	issues, err := New(nil).Run(t.Context(), p.lc)
+	require.NoError(t, err)
+	assert.Len(t, p.calls, 2)
+	assert.Len(t, issues, 4)
+	assert.NotContains(t, p.log.String(), "gave up")
 }
 
 func TestRun_NoLocation(t *testing.T) {

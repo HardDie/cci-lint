@@ -90,6 +90,22 @@ func TestIntegration_Database(t *testing.T) {
 	assert.Contains(t, log.String(), "'-fno-ipa-sra'")
 }
 
+// Only the compiler that wrote a precompiled header can read it; the plain header is there too.
+func TestIntegration_PrecompiledHeader(t *testing.T) {
+	dir := t.TempDir()
+	file := write(t, filepath.Join(dir, "a.c"), "int g(int *p) { return SIZE + *p; }\n")
+	write(t, filepath.Join(dir, "all.h"), "#define SIZE 1\n")
+	write(t, filepath.Join(dir, "all.h.gch"), "written by some other compiler")
+
+	lc := realContext(t, dir, []string{file}, compdb.Entry{
+		Directory: dir, File: "a.c", Arguments: []string{"cc", "-include", "all.h", "-c", "a.c"},
+	})
+
+	issues, err := New(nil).Run(t.Context(), lc)
+	require.NoError(t, err)
+	assert.Empty(t, issues)
+}
+
 func TestIntegration_HeaderAsMainFile(t *testing.T) {
 	dir := t.TempDir()
 	header := write(t, filepath.Join(dir, "h.h"), "#pragma once\nstatic "+nullDeref)

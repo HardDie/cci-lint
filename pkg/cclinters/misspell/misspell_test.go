@@ -160,3 +160,16 @@ func TestMainWords(t *testing.T) {
 		require.NotRegexp(t, `[,|/*\\]|^$`, correction, typo)
 	}
 }
+
+func TestMainWords_Corrections(t *testing.T) {
+	for typo, want := range map[string]string{
+		"specificaiton": "specification", // the list has the plural
+		"alwasy":        "always",        // "alway" is no word
+		"contigious":    "contiguous",
+		"teh":           "the",
+		"hardlinked":    "",
+		"rela":          "",
+	} {
+		assert.Equal(t, want, mainWords()[typo], typo)
+	}
+}

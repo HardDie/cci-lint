@@ -150,6 +150,14 @@ Use option 1.
    10. After `=` come the parts that stay: parameters or the macro's name.
    11. `windows` is on by default; `idtech` is opt-in.
    12. Macros are blanked only if that leaves fewer problems.
+   13. Then unknown macros are guessed: `ccsyntax/guess.go`.
+       1. Only in statements where the parser has a problem.
+       2. Attributes such as `UNUSED` and `__init` are blanked.
+       3. Loops such as `list_for_each (a, b) {` are read as `while`.
+       4. Types as arguments are read as names.
+       5. This rewrites text of the same length, unlike item 8.6.
+       6. A guess stays only if no understood function is lost.
+       7. Numbers: [heavy test](../spikes/heavy-test.md).
 9. Vendored and generated files are skipped by default.
    1. Default skip list covers common third-party dirs (`zlib`, `jpeg*`, SDK dirs).
    2. Data-table headers (only `{ … },` rows) count as generated.

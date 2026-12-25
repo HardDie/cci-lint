@@ -39,6 +39,7 @@ type debugParseOptions struct {
 	known      []string
 	macroSets  []string
 	split      bool
+	guess      bool
 	define     []string
 	undefine   []string
 	top        int
@@ -66,6 +67,7 @@ func newDebugParseCommand(o *rootOptions) *cobra.Command {
 	fs.StringArrayVar(&opts.known, "known-macro", nil, "Entry of run.macros.known, e.g. ALIGN16(x)=x")
 	fs.StringArrayVar(&opts.macroSets, "macro-set", nil, "Built-in macro set: "+strings.Join(ccsyntax.MacroSets(), ", "))
 	fs.BoolVar(&opts.split, "split-conditionals", false, "Keep one branch of conditionals that cut through a statement")
+	fs.BoolVar(&opts.guess, "guess-macros", false, "Guess unknown macros where the file does not parse, as run does")
 	fs.StringArrayVarP(&opts.define, "define", "D", nil, "Defined macro, NAME or NAME=VALUE, to choose that branch")
 	fs.StringArrayVarP(&opts.undefine, "undefine", "U", nil, "Undefined macro")
 	fs.IntVar(&opts.top, "top", 0, "Also list the N worst files")
@@ -216,7 +218,7 @@ func (opts debugParseOptions) syntaxOptions() (ccsyntax.Options, error) {
 	}
 
 	return ccsyntax.Options{
-		Macros: ccsyntax.NewMacroTable(macros...), SplitConditionals: opts.split, Defines: defines,
+		Macros: ccsyntax.NewMacroTable(macros...), SplitConditionals: opts.split, Defines: defines, GuessMacros: opts.guess,
 	}, nil
 }
 

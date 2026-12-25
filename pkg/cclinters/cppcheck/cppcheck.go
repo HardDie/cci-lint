@@ -7,20 +7,24 @@
 package cppcheck
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/HardDie/cci-lint/pkg/ccflags"
 	"github.com/HardDie/cci-lint/pkg/compdb"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/fsutils"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
+	"github.com/HardDie/cci-lint/pkg/logutils"
 	"github.com/HardDie/cci-lint/pkg/result"
 	"github.com/HardDie/cci-lint/pkg/toolrun"
 )
@@ -73,12 +77,23 @@ func (*Linter) Desc() string {
 	return "Finds bugs such as null dereferences, leaks and out of bounds access with cppcheck."
 }
 
+// request is the check of one compiler call.
+type request struct {
+	call call
+	// entry is the call as it was recorded, or nil for a guess.
+	entry *compdb.Entry
+	stops *stopped
+	tests *macroTests
+}
+
 type job func(ctx context.Context) ([]result.Issue, error)
 
 func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, error) {
 	var (
 		jobs  []job
 		calls []call
+		stops stopped
+		tests macroTests
 		host  = target{os: runtime.GOOS, arch: runtime.GOARCH}
 	)
 
@@ -96,7 +111,12 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 				c.predefined = nil
 			}
 
-			jobs = append(jobs, func(ctx context.Context) ([]result.Issue, error) { return l.checkFile(ctx, lc, c) })
+			r := &request{call: c, stops: &stops, tests: &tests}
+			if flags.Origin != ccflags.FromFallback {
+				r.entry = &e
+			}
+
+			jobs = append(jobs, func(ctx context.Context) ([]result.Issue, error) { return l.checkFile(ctx, lc, r) })
 		}
 	}
 
@@ -111,11 +131,53 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 
 	issues, err := toolrun.ForEach(ctx, lc.Pool, jobs, func(ctx context.Context, j job) ([]result.Issue, error) { return j(ctx) })
 
+	stops.warn(lc.Log, len(calls))
+
 	return lc.Reportable(issues), err
 }
 
+// stopped collects the errors that ended the check of a file. An error in a header is one issue,
+// but it may end the check of every file.
+type stopped struct {
+	mu    sync.Mutex
+	files int
+	why   map[string]int
+}
+
+func (s *stopped) add(issue *result.Issue) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.why == nil {
+		s.why = map[string]int{}
+	}
+
+	s.files++
+	s.why[fmt.Sprintf("%s:%d: %s", issue.Pos.Filename, issue.Pos.Line, issue.Text)]++
+}
+
+func (s *stopped) warn(log logutils.Log, all int) {
+	const most = 3
+
+	if s.files == 0 {
+		return
+	}
+
+	log.Warnf("cppcheck gave up on %d of %d files, so they are not fully checked; most often because of:", s.files, all)
+
+	why := slices.SortedFunc(maps.Keys(s.why), func(a, b string) int {
+		return cmp.Or(s.why[b]-s.why[a], strings.Compare(a, b))
+	})
+
+	for _, text := range why[:min(most, len(why))] {
+		log.Warnf("  %s (%d files)", text, s.why[text])
+	}
+}
+
 // checkFile runs one compiler call through cppcheck.
-func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, c call) ([]result.Issue, error) {
+func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, r *request) ([]result.Issue, error) {
+	c := &r.call
+
 	args := l.commonArgs(l.enable)
 	if c.platform != "" {
 		args = append(args, "--platform="+c.platform)
@@ -133,6 +195,17 @@ func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, c call) ([]r
 	findings, err := l.run(ctx, lc, slices.Concat(args, dirs, []string{c.file}))
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", c.file, err)
+	}
+
+	if hasCritical(findings) {
+		again, err := l.retry(ctx, lc, r, findings, func(more []string) []string {
+			return slices.Concat(args, more, dirs, []string{c.file})
+		})
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", c.file, err)
+		}
+
+		findings = again
 	}
 
 	var issues []result.Issue
@@ -154,15 +227,69 @@ func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, c call) ([]r
 		}
 
 		issue := f.issue()
-		// Such an error in a system header is not reported, but it ended the check of the file.
-		if critical[f.ID] && len(lc.Reportable([]result.Issue{issue})) == 0 {
-			lc.Log.Warnf("%s was not checked: %s:%d: %s", c.file, issue.Pos.Filename, issue.Pos.Line, issue.Text)
+		if critical[f.ID] && issue.Pos.Filename != c.file { // or the issue itself says it
+			r.stops.add(&issue)
 		}
 
 		issues = append(issues, issue)
 	}
 
 	return issues, nil
+}
+
+func hasCritical(findings []finding) bool {
+	return slices.ContainsFunc(findings, func(f finding) bool { return critical[f.ID] })
+}
+
+func has(findings []finding, ids ...string) bool {
+	return slices.ContainsFunc(findings, func(f finding) bool { return slices.Contains(ids, f.ID) })
+}
+
+// plainCode takes extensions out of the code: cppcheck can't read attributes in some places, such
+// as before the type of a parameter, and can't evaluate the questions in an #if.
+var plainCode = []string{
+	"-D__attribute__(x)=", "-D__has_attribute(x)=0", "-D__has_builtin(x)=0", "-D__has_c_attribute(x)=0",
+	"-D__has_cpp_attribute(x)=0", "-D__has_extension(x)=0", "-D__has_feature(x)=0", "-D__has_warning(x)=0",
+}
+
+// retry helps cppcheck over the usual reasons why it gives up on code that compiles. It returns
+// the first findings if that does not work.
+func (l *Linter) retry(
+	ctx context.Context, lc *linter.Context, r *request, first []finding, args func(more []string) []string,
+) ([]finding, error) {
+	var (
+		more               []string
+		attributes, system bool
+	)
+
+	for last := first; ; {
+		switch {
+		case !attributes && has(last, "syntaxError", "unknownMacro"):
+			// Not at once: cppcheck uses attributes to know, for example, functions that don't return.
+			attributes = true
+			more = append(more, plainCode...)
+		case !system && r.entry != nil && has(last, "preprocessorErrorDirective"):
+			system = true
+
+			macros := r.tests.systemMacros(ctx, lc, r.entry, &r.call)
+			if len(macros) == 0 {
+				return first, nil
+			}
+
+			more = append(more, macros...)
+		default:
+			return first, nil
+		}
+
+		var err error
+		if last, err = l.run(ctx, lc, args(more)); err != nil {
+			return nil, err
+		}
+
+		if !hasCritical(last) {
+			return last, nil
+		}
+	}
 }
 
 // checkUnused looks for unused functions in all calls at once. Other findings come from checkFile.

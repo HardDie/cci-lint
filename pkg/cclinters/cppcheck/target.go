@@ -119,7 +119,7 @@ func (t target) macros(e *compdb.Entry) []string {
 		res = append(res, "_MSC_VER=1930")
 	} else {
 		// The values of clang. Without the byte order both "== big" and "== little" are true.
-		res = append(res, "__GNUC__=4", "__GNUC_MINOR__=2",
+		res = append(res, "__GNUC__=4", "__GNUC_MINOR__=2", "__GNUC_PATCHLEVEL__=1",
 			"__ORDER_LITTLE_ENDIAN__=1234", "__ORDER_BIG_ENDIAN__=4321", "__BYTE_ORDER__=1234")
 	}
 
