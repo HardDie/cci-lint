@@ -515,6 +515,27 @@
                 }
               }
             },
+            "include-order": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "order": {
+                  "description": "Groups of headers from the top of a file. One that is not named may stand anywhere.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["local", "project", "system"] }
+                },
+                "project": {
+                  "description": "Regexes on the names of project headers, without quotes or <>. These headers need <>.",
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "blank-lines": {
+                  "description": "Report two groups without a blank line in between.",
+                  "type": "boolean"
+                }
+              }
+            },
             "include-style": {
               "type": "object",
               "additionalProperties": false,
@@ -1333,6 +1354,7 @@
         "goto-cleanup",
         "header-guard",
         "include-cleaner",
+        "include-order",
         "include-style",
         "label-indent",
         "line-length",

@@ -1,6 +1,6 @@
-#include <stddef.h>
-
 #include "list.h"
+
+#include <stddef.h>
 
 enum limit {
 	LIMIT_NONE = 0,

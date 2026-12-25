@@ -350,6 +350,15 @@ var Analyzer = &ccanalysis.Analyzer{
     2. Where the two disagree, the reference config says so.
     3. First case: `label-indent`, which `clang-format` may undo.
        1. It sets one indent for all labels of `goto`, with a fix.
+48. `include-order` groups local, project and system headers.
+    1. The name decides the group; it never looks at the disk.
+       1. Project headers come from the regexes in `project`.
+       2. `"name.h"` in `name.c` is always local.
+    2. It reports project headers in quotes.
+       1. Standard headers in quotes stay with `include-style`.
+    3. Each `#if` branch has an order of its own.
+    4. A repeated include counts only if the first one is always there.
+    5. No fix: a header may need the ones above it.
 
 ## Consequences
 

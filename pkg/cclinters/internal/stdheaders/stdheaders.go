@@ -1,4 +1,5 @@
-package includestyle
+// Package stdheaders knows the headers of the C and C++ standard libraries.
+package stdheaders
 
 import (
 	"strings"
@@ -45,8 +46,8 @@ func nameSet(names string) map[string]bool {
 	return set
 }
 
-// isStandard reports whether the standard library of the language has the header.
-func isStandard(lang ccsyntax.Language, name string) bool {
+// Has reports whether the standard library of the language has the header.
+func Has(lang ccsyntax.Language, name string) bool {
 	if commonHeaders[name] {
 		return true
 	}

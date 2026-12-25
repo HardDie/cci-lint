@@ -53,6 +53,8 @@
 29. Functions instead of macros: `macro-style.functions`.
 30. `//` for one line, `/* */` for several: `comment-style.marks: by-length`.
 31. Spaces before the labels of `goto`: `label-indent.spaces`.
+32. Groups of includes, none twice: `include-order`.
+33. Project headers in `<>`: `include-order.project`.
 
 ## Postconditions
 

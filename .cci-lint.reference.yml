@@ -307,6 +307,25 @@ linters:
       # Default: []
       roots:
         - include
+    include-order:
+      # Groups of headers from the top of a file. One that is not named may stand anywhere.
+      # local are "file.h", system are <file.h> and the headers of the C and C++ standards.
+      # clang-format sorts includes by rules of its own: give its IncludeCategories the same groups,
+      # or set its SortIncludes to Never.
+      # Default: [local, project, system]
+      order:
+        - local
+        - project
+        - system
+      # Project headers: regexes on the name in the #include, without quotes or <>.
+      # They need <>, so "osix/log.h" is reported. "name.h" in name.c is always local.
+      # Default: []
+      project:
+        - ^osix
+        - ^ptp(/|\.h$)
+      # Report two groups without a blank line in between.
+      # Default: true
+      blank-lines: true
     include-style:
       # More headers that need <>, besides those of the C and C++ standards.
       # Default: []

@@ -28,6 +28,7 @@ type LintersSettings struct {
 	GotoCleanup         GotoCleanupSettings         `mapstructure:"goto-cleanup"`
 	HeaderGuard         HeaderGuardSettings         `mapstructure:"header-guard"`
 	IncludeCleaner      IncludeCleanerSettings      `mapstructure:"include-cleaner"`
+	IncludeOrder        IncludeOrderSettings        `mapstructure:"include-order"`
 	IncludeStyle        IncludeStyleSettings        `mapstructure:"include-style"`
 	LabelIndent         LabelIndentSettings         `mapstructure:"label-indent"`
 	LineLength          LineLengthSettings          `mapstructure:"line-length"`
@@ -405,6 +406,23 @@ type SwitchCasesSettings struct {
 type ConditionComplexitySettings struct {
 	// Max is the highest number of && and || in a condition.
 	Max int `mapstructure:"max"`
+}
+
+// Values of IncludeOrderSettings.Order.
+const (
+	IncludeLocal   = "local"
+	IncludeProject = "project"
+	IncludeSystem  = "system"
+)
+
+// IncludeOrderSettings configures the include-order linter.
+type IncludeOrderSettings struct {
+	// Order has the groups of headers from the top; one that is not named may stand anywhere.
+	Order []string `mapstructure:"order"`
+	// Project are regexes on the names of project headers, without delimiters. They need <>.
+	Project []string `mapstructure:"project"`
+	// BlankLines wants a blank line between two groups.
+	BlankLines bool `mapstructure:"blank-lines"`
 }
 
 // IncludeStyleSettings configures the include-style linter.

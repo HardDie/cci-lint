@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
+	"github.com/HardDie/cci-lint/pkg/cclinters/internal/ordering"
 	"github.com/HardDie/cci-lint/pkg/config"
 )
 
@@ -59,7 +60,13 @@ func run(p *ccanalysis.Pass, s config.SectionOrderSettings) {
 	}
 
 	items = slices.DeleteFunc(items, func(it item) bool { return it.rank < 0 })
-	keep := inOrder(items, len(s.Order))
+
+	ranks := make([]int, len(items))
+	for i, it := range items {
+		ranks[i] = it.rank
+	}
+
+	keep := ordering.Keep(ranks, len(s.Order))
 
 	var (
 		fixed    = make([]bool, len(items)) // can't be moved
@@ -75,11 +82,11 @@ func run(p *ccanalysis.Pass, s config.SectionOrderSettings) {
 			continue
 		}
 
-		where, other := "before", firstAbove(items[:i], keep, it.rank)
+		where, other := "before", ordering.FirstAbove(ranks[:i], keep, it.rank)
 		if other >= 0 {
 			fixed[i] = names.needs(items, fixed, other, i)
 		} else {
-			where, other = "after", lastBelow(items, keep, it.rank)
+			where, other = "after", ordering.LastBelow(ranks, keep, it.rank)
 			fixed[i] = names.neededBefore(items, i, other)
 		}
 
@@ -98,68 +105,4 @@ func run(p *ccanalysis.Pass, s config.SectionOrderSettings) {
 
 		p.Reportf(it.pos, "%s should stand %s the %s", what, where, items[other].section)
 	}
-}
-
-// inOrder marks the largest set of items that is in order. Of equal ones it takes the one that
-// ends first, so that the later items are the wrong ones.
-func inOrder(items []item, ranks int) []bool {
-	var (
-		size = make([]int, len(items)) // of the best set that ends with the item
-		prev = make([]int, len(items))
-		last = make([]int, ranks) // the end of the best set for each rank
-		keep = make([]bool, len(items))
-	)
-
-	for r := range last {
-		last[r] = -1
-	}
-
-	best := func(ranks []int) int {
-		res := -1
-
-		for _, i := range ranks {
-			if i >= 0 && (res < 0 || size[i] > size[res] || size[i] == size[res] && i < res) {
-				res = i
-			}
-		}
-
-		return res
-	}
-
-	for i, it := range items {
-		prev[i], size[i] = best(last[:it.rank+1]), 1
-		if prev[i] >= 0 {
-			size[i] += size[prev[i]]
-		}
-
-		last[it.rank] = i
-	}
-
-	for i := best(last); i >= 0; i = prev[i] {
-		keep[i] = true
-	}
-
-	return keep
-}
-
-// firstAbove returns the first item that stays and belongs below rank, or -1.
-func firstAbove(items []item, keep []bool, rank int) int {
-	for i, it := range items {
-		if keep[i] && it.rank > rank {
-			return i
-		}
-	}
-
-	return -1
-}
-
-// lastBelow returns the last item that stays and belongs above rank.
-func lastBelow(items []item, keep []bool, rank int) int {
-	for i, it := range slices.Backward(items) {
-		if keep[i] && it.rank < rank {
-			return i
-		}
-	}
-
-	return -1
 }

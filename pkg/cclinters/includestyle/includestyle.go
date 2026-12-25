@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
+	"github.com/HardDie/cci-lint/pkg/cclinters/internal/stdheaders"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
 )
@@ -61,7 +62,7 @@ func run(p *ccanalysis.Pass, headers map[string]bool) {
 		name = strings.TrimSuffix(name, `"`)
 
 		switch {
-		case isStandard(p.Lang, name):
+		case stdheaders.Has(p.Lang, name):
 			p.Reportf(d.Args[0].Pos, `standard header "%s" should be included with <>`, name)
 		case headers[slashed(name)]:
 			p.Reportf(d.Args[0].Pos, `header "%s" should be included with <>`, name)

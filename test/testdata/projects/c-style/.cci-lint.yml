@@ -16,6 +16,7 @@ linters:
     - function-length
     - goto-cleanup
     - header-guard
+    - include-order
     - include-style
     - label-indent
     - macro-style
@@ -51,6 +52,8 @@ linters:
     header-guard:
       name: "DEMO_{{PATH}}"
       roots: [include]
+    include-order:
+      project: [^osix]
     label-indent:
       spaces: 1
     macro-style:

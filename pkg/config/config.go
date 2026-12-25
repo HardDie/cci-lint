@@ -65,6 +65,9 @@ func NewDefault() *Config {
 				FileLength:          FileLengthSettings{Max: 1000},
 				ConditionalCode:     ConditionalCodeSettings{Functions: true, Enums: true},
 				DeclarationPlace:    DeclarationPlaceSettings{HeaderBodies: HeaderBodiesInline, SourceExtern: true},
+				IncludeOrder: IncludeOrderSettings{
+					Order: []string{IncludeLocal, IncludeProject, IncludeSystem}, BlankLines: true,
+				},
 				SectionOrder: SectionOrderSettings{Order: []string{
 					SectionIncludes, SectionConstants, SectionTypes, SectionGlobals, SectionMacros, SectionFunctions,
 				}},
