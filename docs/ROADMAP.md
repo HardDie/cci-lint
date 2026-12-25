@@ -168,6 +168,11 @@ Planned native and wrapped linters, by analogy.
 | — | macro-style, comment-style | tokens | 14 |
 | — | checkpatch | `checkpatch.pl` (system) | 14 |
 | — | cppcheck `misra` addon | cppcheck | 14 |
+| bidichk | bidi-chars | tokens | 16 |
+| asciicheck, gosmopolitan | ascii-names | tokens | 16 |
+| dupword | repeated-words | tokens | 16 |
+| gochecknoglobals | global-vars | syntax | 16 |
+| mnd | magic-numbers | syntax | 16 |
 
 ## Stage 14. Coding standard presets
 
@@ -229,6 +234,25 @@ Measure false reports on the Stage 2 corpus before a release.
 - [x] `pointer-checks`: pointers used without a `NULL` check, except in functions with a suffix
 - [x] `commented-code`: comments that parse as code
   - In function bodies by default; a setting for whole files, which also finds `#define` lines.
+
+## Stage 16. More linters from golangci-lint
+
+Checks of golangci-lint that fit C and C++ and have no native linter here.
+Names are working names.
+
+- [ ] `bidi-chars` (bidichk): hidden Unicode characters that change the direction of text
+  - Overlaps clang-tidy `misc-misleading-bidirectional`; ours needs no compiler flags.
+- [ ] `ascii-names` (asciicheck): identifiers with non-ASCII letters
+  - A setting for string literals, as in gosmopolitan.
+  - Comments stay with `comment-style`, setting `scripts`.
+- [ ] `repeated-words` (dupword): the same word twice in a row in comments and strings; with a fix
+- [ ] `global-vars` (gochecknoglobals): global variables that are not `const`
+  - A setting to allow `static`.
+  - In no group: C code has many of them.
+- [ ] `magic-numbers` (mnd): numbers without a name, also when used once
+  - `repeated-literals` with `numbers` sees only repeated ones.
+  - In no group: many reports in existing code.
+  - Measure false reports on the Stage 2 corpus before a release.
 
 ## Later
 
