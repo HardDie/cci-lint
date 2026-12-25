@@ -25,8 +25,7 @@ type runOptions struct {
 	timeout        time.Duration
 	concurrency    int
 	issuesExitCode int
-	textPath       string
-	jsonPath       string
+	output         outputFlags
 	linters        lintersFlags
 	issues         issuesFlags
 }
@@ -48,8 +47,7 @@ func newRunCommand(o *rootOptions) *cobra.Command {
 	fs.DurationVar(&ro.timeout, "timeout", 0, "Stop after this duration, e.g. 5m, tool downloads included (0 disables)")
 	fs.IntVarP(&ro.concurrency, "concurrency", "j", 0, "Linters and tool processes run at once (0 = number of CPUs)")
 	fs.IntVar(&ro.issuesExitCode, "issues-exit-code", exitcodes.IssuesFound, "Exit code when issues are found")
-	fs.StringVar(&ro.textPath, "output.text.path", "", "Text output: stdout, stderr or a file")
-	fs.StringVar(&ro.jsonPath, "output.json.path", "", "JSON output: stdout, stderr or a file")
+	ro.output.register(fs)
 	ro.linters.register(fs)
 	ro.issues.register(fs)
 
@@ -57,6 +55,8 @@ func newRunCommand(o *rootOptions) *cobra.Command {
 }
 
 func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string) error {
+	start := time.Now()
+
 	cfg, wd, err := o.loadConfig()
 	if err != nil {
 		return err
@@ -71,14 +71,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		cfg.Run.Concurrency = ro.concurrency
 	}
 
-	if fs.Changed("output.text.path") {
-		cfg.Output.Formats.Text.Path = ro.textPath
-	}
-
-	if fs.Changed("output.json.path") {
-		cfg.Output.Formats.JSON.Path = ro.jsonPath
-	}
-
+	ro.output.apply(fs, cfg)
 	ro.linters.apply(fs, cfg)
 
 	if err := ro.issues.apply(fs, cfg, wd); err != nil {
@@ -166,7 +159,13 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	printer := printers.NewPrinter(cfg.Output.Formats, o.stdout, o.stderr, wd)
+	report := &report{
+		printer: printers.NewPrinter(cfg.Output.Formats, toolInfo(o.info.Version, enabled), o.stdout, o.stderr, wd),
+		stderr:  o.stderr, output: cfg.Output, start: start,
+	}
+	if cfg.Output.ShowTiming {
+		report.timing = &linter.Timing{}
+	}
 
 	var mains []string
 
@@ -177,8 +176,8 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		if len(files) == 0 {
 			log.Infof("no changed files to lint")
 
-			if err := printer.Print(nil); err != nil {
-				return exitcodes.New(exitcodes.Failure, fmt.Errorf("can't print issues: %w", err))
+			if err := report.print(nil); err != nil {
+				return exitcodes.New(exitcodes.Failure, err)
 			}
 
 			return nil
@@ -202,6 +201,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	lctx := &linter.Context{
 		Files: files, Mains: mains, Languages: langs, Syntax: syntax, Flags: resolver, Tools: programs, Log: log,
 		Pool: toolrun.NewPool(cfg.Run.Concurrency), BaseDir: cfg.BaseDir(wd), Fix: cfg.Issues.Fix,
+		Timing: report.timing,
 	}
 	fixer := processors.NewFixer(log) // before the linters read the files: it notices later changes
 	issues, runErr := runner.Run(ctx, ccanalysis.Merge(enabled), lctx)
@@ -221,8 +221,8 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
-	if err := printer.Print(issues); err != nil {
-		return exitcodes.New(exitcodes.Failure, fmt.Errorf("can't print issues: %w", err))
+	if err := report.print(issues); err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
 	}
 
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {

@@ -43,7 +43,7 @@ func TestPrintJSON_NoIssues(t *testing.T) {
 
 func TestPrinter_DefaultIsTextToStdout(t *testing.T) {
 	var out, errOut bytes.Buffer
-	require.NoError(t, NewPrinter(config.Formats{}, &out, &errOut, t.TempDir()).Print(sample[:1]))
+	require.NoError(t, NewPrinter(config.Formats{}, ToolInfo{}, &out, &errOut, t.TempDir()).Print(sample[:1]))
 
 	assert.Equal(t, "a.c:3:1: too long (line-length)\n", out.String())
 	assert.Empty(t, errOut.String())
@@ -58,7 +58,7 @@ func TestPrinter_Destinations(t *testing.T) {
 		Text: config.SimpleFormat{Path: config.OutStderr},
 		JSON: config.SimpleFormat{Path: "reports/out.json"},
 	}
-	require.NoError(t, NewPrinter(formats, &out, &errOut, wd).Print(sample[:1]))
+	require.NoError(t, NewPrinter(formats, ToolInfo{}, &out, &errOut, wd).Print(sample[:1]))
 
 	assert.Empty(t, out.String())
 	assert.Equal(t, "a.c:3:1: too long (line-length)\n", errOut.String())
@@ -74,6 +74,6 @@ func TestPrinter_BadPath(t *testing.T) {
 	require.NoError(t, os.WriteFile(blocker, nil, 0o600))
 
 	formats := config.Formats{JSON: config.SimpleFormat{Path: filepath.Join(blocker, "out.json")}}
-	err := NewPrinter(formats, &bytes.Buffer{}, &bytes.Buffer{}, wd).Print(sample)
+	err := NewPrinter(formats, ToolInfo{}, &bytes.Buffer{}, &bytes.Buffer{}, wd).Print(sample)
 	require.Error(t, err)
 }

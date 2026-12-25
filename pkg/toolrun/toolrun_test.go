@@ -103,6 +103,29 @@ func TestPool_Limit(t *testing.T) {
 	assert.Equal(t, int32(2), peak.Load())
 }
 
+func TestPool_Observe(t *testing.T) {
+	var none *Pool
+
+	assert.Nil(t, none.Observe(nil))
+
+	pool := NewPool(1)
+	pool.Exec = func(context.Context, Cmd) (*Output, error) {
+		time.Sleep(time.Millisecond)
+		return &Output{ExitCode: 3}, nil
+	}
+
+	var times []time.Duration
+
+	observed := pool.Observe(func(d time.Duration) { times = append(times, d) })
+	assert.Equal(t, pool.size(), observed.size())
+
+	out, err := observed.Run(t.Context(), Cmd{})
+	require.NoError(t, err)
+	assert.Equal(t, 3, out.ExitCode)
+	require.Len(t, times, 1)
+	assert.Positive(t, times[0])
+}
+
 func TestForEach(t *testing.T) {
 	errOdd := errors.New("odd")
 

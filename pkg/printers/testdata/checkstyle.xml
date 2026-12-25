@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="5.0">
+  <file name="src/a.c">
+    <error column="2" line="9" message="quotes &#34; &#39; &lt;a &amp; b&gt; [x] | ]]&gt; end" severity="info" source="cppcheck"></error>
+    <error line="7" message="first&#xA;second&#xD;&#xA;third&#x9;tab" severity="warning" source="cppcheck"></error>
+    <error line="7" message="same place" severity="warning" source="cppcheck"></error>
+  </file>
+  <file name="src/z.c">
+    <error column="1" line="3" message="too long" severity="error" source="line-length"></error>
+    <error column="5" line="1" message="привет 😀" severity="error" source="misspell"></error>
+  </file>
+  <file name="src/файл &amp; &#39;co&#39;.h">
+    <error line="0" message="bell �, nul �, bad ��, �" severity="error" source="typecheck"></error>
+  </file>
+</checkstyle>

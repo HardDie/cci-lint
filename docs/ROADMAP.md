@@ -103,9 +103,9 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 9. Output formats
 
-- [ ] sarif, checkstyle, junit-xml, code-climate
-- [ ] tab, html, teamcity
-- [ ] `--show-stats` and timing report
+- [x] sarif, checkstyle, junit-xml, code-climate
+- [x] tab, html, teamcity
+- [x] `--show-stats` and timing report (`--show-timing`)
 
 ## Stage 10. Releases
 

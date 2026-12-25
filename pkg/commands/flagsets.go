@@ -48,6 +48,44 @@ func without(names, drop []string) []string {
 	return slices.DeleteFunc(names, func(name string) bool { return slices.Contains(drop, name) })
 }
 
+// outputFlags are the flags for "output" in the config.
+type outputFlags struct {
+	config.Output
+}
+
+func (f *outputFlags) register(fs *pflag.FlagSet) {
+	for _, format := range f.Formats.Paths() {
+		fs.StringVar(format.Path, "output."+format.Name+".path", "", "Write "+format.Name+" to stdout, stderr or a file")
+	}
+
+	fs.BoolVar(&f.Formats.JUnitXML.Extended, "output.junit-xml.extended", false, "Add the file and the line of each issue as attributes")
+	fs.BoolVar(&f.ShowStats, "show-stats", false, "Print the number of issues per linter to stderr")
+	fs.BoolVar(&f.ShowTiming, "show-timing", false, "Print the time that each linter took to stderr")
+}
+
+// apply overrides the config with flags the user actually set.
+func (f *outputFlags) apply(fs *pflag.FlagSet, cfg *config.Config) {
+	target := cfg.Output.Formats.Paths()
+
+	for i, format := range f.Formats.Paths() {
+		if fs.Changed("output." + format.Name + ".path") {
+			*target[i].Path = *format.Path
+		}
+	}
+
+	if fs.Changed("output.junit-xml.extended") {
+		cfg.Output.Formats.JUnitXML.Extended = f.Formats.JUnitXML.Extended
+	}
+
+	if fs.Changed("show-stats") {
+		cfg.Output.ShowStats = f.ShowStats
+	}
+
+	if fs.Changed("show-timing") {
+		cfg.Output.ShowTiming = f.ShowTiming
+	}
+}
+
 // issuesFlags are the flags for "issues" in the config.
 type issuesFlags struct {
 	config.Issues

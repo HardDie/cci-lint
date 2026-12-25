@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="src/a.c" tests="3" errors="0" failures="3">
+    <testcase name="cppcheck" classname="src/a.c:9:2">
+      <failure message="src/a.c:9:2: quotes &#34; &#39; &lt;a &amp; b&gt; [x] | ]]&gt; end" type="style"><![CDATA[style: quotes " ' <a & b> [x] | ]]]]><![CDATA[> end
+Category: cppcheck
+File: src/a.c
+Line: 9]]></failure>
+    </testcase>
+    <testcase name="cppcheck" classname="src/a.c:7">
+      <failure message="src/a.c:7: first&#xA;second&#xD;&#xA;third&#x9;tab" type="warning"><![CDATA[warning: first
+second
+third	tab
+Category: cppcheck
+File: src/a.c
+Line: 7]]></failure>
+    </testcase>
+    <testcase name="cppcheck (2)" classname="src/a.c:7">
+      <failure message="src/a.c:7: same place" type="warning"><![CDATA[warning: same place
+Category: cppcheck
+File: src/a.c
+Line: 7]]></failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="src/z.c" tests="2" errors="0" failures="2">
+    <testcase name="line-length" classname="src/z.c:3:1">
+      <failure message="src/z.c:3:1: too long" type="error"><![CDATA[error: too long
+Category: line-length
+File: src/z.c
+Line: 3]]></failure>
+    </testcase>
+    <testcase name="misspell" classname="src/z.c:1:5">
+      <failure message="src/z.c:1:5: привет 😀" type="strange"><![CDATA[strange: привет 😀
+Category: misspell
+File: src/z.c
+Line: 1]]></failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="src/файл &amp; &#39;co&#39;.h" tests="1" errors="0" failures="1">
+    <testcase name="typecheck" classname="src/файл &amp; &#39;co&#39;.h">
+      <failure message="src/файл &amp; &#39;co&#39;.h: bell �, nul �, bad ��, �" type="error"><![CDATA[error: bell �, nul �, bad ��, �
+Category: typecheck
+File: src/файл & 'co'.h
+Line: 0]]></failure>
+    </testcase>
+  </testsuite>
+</testsuites>

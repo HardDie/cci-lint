@@ -1,0 +1,4 @@
+src/main.c:120:81  line-length  too long
+b.h:7              x            no column
+b.h:8:2            cppcheck     a tab, a break, a break, a page
+дом/ ä.c:0         typecheck    <script>"тест"

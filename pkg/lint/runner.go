@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"runtime/debug"
 	"sync"
+	"time"
 
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/logutils"
@@ -77,6 +78,10 @@ func (r *Runner) runLinter(ctx context.Context, lc *linter.Config, lctx *linter.
 
 	child := *lctx
 	child.Log = r.log.Child(lc.Name())
+
+	if lctx.Timing != nil {
+		child.Pool = lctx.Pool.Observe(func(d time.Duration) { lctx.Timing.Add(lc.Name(), d) })
+	}
 
 	return lc.Linter.Run(ctx, &child)
 }

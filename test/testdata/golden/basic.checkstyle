@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="5.0">
+  <file name="include/util.h">
+    <error column="1" line="3" message="line is 81 characters long, max is 80" severity="error" source="line-length"></error>
+    <error column="1" line="5" message="line is 90 characters long, max is 80" severity="error" source="line-length"></error>
+  </file>
+  <file name="src/main.c">
+    <error column="1" line="7" message="line is 86 characters long, max is 80" severity="error" source="line-length"></error>
+  </file>
+</checkstyle>

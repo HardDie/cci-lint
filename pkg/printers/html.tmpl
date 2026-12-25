@@ -1,0 +1,123 @@
+{{- define "linter"}}{{if .URL}}<a href="{{.URL}}" rel="noreferrer">{{.Name}}</a>{{else}}{{.Name}}{{end}}{{end -}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>cci-lint report</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --panel: #f3f5f7; --line: #d0d7de; --text: #1f2328; --muted: #57606a; --link: #0550ae;
+  --error-bg: #b3261e; --error: #ffffff; --warning-bg: #ffe9a8; --warning: #4d3800; --other-bg: #dfe5eb; --other: #1f2328;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1318; --panel: #1a2027; --line: #38414b; --text: #e6eaef; --muted: #a3adb8; --link: #8abfff;
+    --error-bg: #ffb4ab; --error: #4a0905; --warning-bg: #f0cc62; --warning: #332500; --other-bg: #38414b; --other: #e6eaef;
+  }
+}
+* { box-sizing: border-box; }
+body { max-width: 75rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+h2 { margin: 2rem 0 .5rem; font-size: 1.25rem; }
+h3 { margin: 0; font: 600 .9375rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+p { margin: .25rem 0; }
+a { color: var(--link); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .5rem .75rem; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-size: .8125rem; font-weight: 600; }
+tbody th { color: inherit; font-size: inherit; }
+.muted { color: var(--muted); }
+.desc { display: block; color: var(--muted); font-size: .875rem; font-weight: 400; }
+.totals { display: flex; flex-wrap: wrap; gap: 0 3rem; }
+.totals section { flex: 1 1 15rem; }
+.totals section:first-child { flex-grow: 3; }
+.count { width: 5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; padding: 0 .5rem; border-radius: .25rem; background: var(--other-bg); color: var(--other); font-size: .8125rem; font-weight: 600; }
+.error { background: var(--error-bg); color: var(--error); }
+.warning { background: var(--warning-bg); color: var(--warning); }
+details { margin: .75rem 0; border: 1px solid var(--line); border-radius: .375rem; }
+summary { padding: .5rem .75rem; background: var(--panel); border-radius: .375rem; cursor: pointer; }
+summary h3 { display: inline; }
+summary .muted { margin-left: .5rem; font-size: .875rem; white-space: nowrap; }
+.issues { table-layout: fixed; }
+.issues .pos { width: 7rem; font-variant-numeric: tabular-nums; }
+.issues .linter { width: 12rem; }
+.issues .sev { width: 7.5rem; }
+.text { white-space: pre-wrap; }
+pre { margin: .375rem 0 0; padding: .375rem .5rem; background: var(--panel); border-radius: .25rem; font: .8125rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; tab-size: 4; }
+@media (max-width: 40rem) {
+  .issues, .issues tbody { display: block; }
+  .issues thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .issues tr { display: flex; flex-wrap: wrap; gap: .125rem .75rem; padding: .625rem .75rem; border-top: 1px solid var(--line); }
+  .issues td { width: auto; padding: 0; border: 0; }
+  .issues td.pos, .issues td.linter, .issues td.sev { width: auto; }
+  .issues td.msg { flex: 1 0 100%; }
+  .issues td:empty { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>cci-lint report</h1>
+{{- if .Version}}
+<p class="muted">Version {{.Version}}</p>
+{{- end}}
+</header>
+<main>
+{{- if not .Total}}
+<h2>No issues found</h2>
+<p>{{if .Ran}}{{.Ran}} {{if eq .Ran 1}}linter{{else}}linters{{end}} ran and found nothing to report.{{else}}There is nothing to report.{{end}} Nice work!</p>
+{{- else}}
+<h2>Summary</h2>
+<p>{{.Total}} {{if eq .Total 1}}issue{{else}}issues{{end}} in {{len .Files}} {{if eq (len .Files) 1}}file{{else}}files{{end}}{{if .Ran}}, {{.Ran}} {{if eq .Ran 1}}linter{{else}}linters{{end}} ran{{end}}.</p>
+<div class="totals">
+<section>
+<h2>Issues per linter</h2>
+<table>
+<thead><tr><th scope="col">Linter</th><th scope="col" class="count">Issues</th></tr></thead>
+<tbody>
+{{- range .Linters}}
+<tr><th scope="row">{{template "linter" .}}{{if .Desc}} <span class="desc">{{.Desc}}</span>{{end}}</th><td class="count">{{.Count}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</section>
+{{- if .Severities}}
+<section>
+<h2>Issues per severity</h2>
+<table>
+<thead><tr><th scope="col">Severity</th><th scope="col" class="count">Issues</th></tr></thead>
+<tbody>
+{{- range .Severities}}
+<tr><th scope="row">{{if .Name}}<span class="badge {{.Class}}">{{.Name}}</span>{{else}}<span class="muted">not set</span>{{end}}</th><td class="count">{{.Count}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</section>
+{{- end}}
+</div>
+<h2>Issues per file</h2>
+{{- $open := .Open}}{{$severities := .Severities}}
+{{- range .Files}}
+<details{{if $open}} open{{end}}>
+<summary><h3>{{if .Name}}{{.Name}}{{else}}No file{{end}}</h3> <span class="muted">{{len .Issues}} {{if eq (len .Issues) 1}}issue{{else}}issues{{end}}</span></summary>
+{{- /* The roles keep it a table for screen readers when the narrow layout changes "display". */}}
+<table class="issues" role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="pos">Line</th><th scope="col" role="columnheader" class="linter">Linter</th>{{if $severities}}<th scope="col" role="columnheader" class="sev">Severity</th>{{end}}<th scope="col" role="columnheader">Issue</th></tr></thead>
+<tbody role="rowgroup">
+{{- range .Issues}}
+<tr role="row"><td role="cell" class="pos">{{.Pos}}</td><td role="cell" class="linter">{{template "linter" .Linter}}</td>{{if $severities}}<td role="cell" class="sev">{{if .Severity}}<span class="badge {{.Class}}">{{.Severity}}</span>{{end}}</td>{{end}}<td role="cell" class="msg"><div class="text">{{.Text}}</div>{{if .Source}}<pre><code>{{.Source}}</code></pre>{{end}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</details>
+{{- end}}
+{{- end}}
+</main>
+</body>
+</html>

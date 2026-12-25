@@ -7,6 +7,7 @@ import (
 	"os"
 	"runtime/debug"
 	"slices"
+	"time"
 
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
@@ -14,6 +15,9 @@ import (
 	"github.com/HardDie/cci-lint/pkg/result"
 	"github.com/HardDie/cci-lint/pkg/toolrun"
 )
+
+// parsing is the name in the timing for what the analyzers share: reading, lexing and parsing.
+const parsing = "(parsing)"
 
 // Linter runs analyzers. Each file is read, lexed and parsed once for all of them.
 type Linter struct {
@@ -73,6 +77,8 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 }
 
 func (l *Linter) checkFile(lc *linter.Context, path string) ([]result.Issue, error) {
+	start := time.Now()
+
 	src, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -95,6 +101,16 @@ func (l *Linter) checkFile(lc *linter.Context, path string) ([]result.Issue, err
 		defer tree.Close()
 	}
 
+	if lc.Timing != nil {
+		f.lex() // or it would count for the first analyzer that needs the tokens
+
+		if tree != nil {
+			tree.Root()
+		}
+
+		lc.Timing.Since(parsing, start)
+	}
+
 	var (
 		issues []result.Issue
 		errs   []error
@@ -106,9 +122,13 @@ func (l *Linter) checkFile(lc *linter.Context, path string) ([]result.Issue, err
 			p.Tree = tree
 		}
 
+		start := time.Now()
+
 		if err := runAnalyzer(p, lc.Log); err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", a.Name, err))
 		}
+
+		lc.Timing.Since(a.Name, start)
 
 		issues = append(issues, p.issues...)
 	}

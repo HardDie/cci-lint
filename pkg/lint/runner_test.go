@@ -14,6 +14,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/logutils"
 	"github.com/HardDie/cci-lint/pkg/result"
+	"github.com/HardDie/cci-lint/pkg/toolrun"
 )
 
 type funcLinter struct {
@@ -108,4 +109,18 @@ func TestRunner_ChildLogger(t *testing.T) {
 		[]*linter.Config{l}, &linter.Context{Log: logutils.NewStderrLog(&buf, false)})
 	require.NoError(t, err)
 	assert.Equal(t, "WARN [named] hello\n", buf.String())
+}
+
+func TestRunner_Timing(t *testing.T) {
+	calling := linter.NewConfig(funcLinter{name: "calling", run: func(ctx context.Context, lc *linter.Context) ([]result.Issue, error) {
+		_, err := lc.Pool.Run(ctx, toolrun.Cmd{})
+		return nil, err
+	}})
+	lctx := &linter.Context{Files: []string{"x.c"}, Pool: toolrun.NewPool(1), Timing: &linter.Timing{}}
+	lctx.Pool.Exec = func(context.Context, toolrun.Cmd) (*toolrun.Output, error) { return &toolrun.Output{}, nil }
+
+	_, err := newTestRunner(0).Run(context.Background(), []*linter.Config{calling, reporting("a")}, lctx)
+	require.NoError(t, err)
+	assert.Contains(t, lctx.Timing.All(), "calling")
+	assert.NotContains(t, lctx.Timing.All(), "a", "native linters measure themselves")
 }

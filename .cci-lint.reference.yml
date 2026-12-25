@@ -417,5 +417,34 @@ output:
   formats:
     text:
       path: stdout
+    # As text, in columns.
+    tab:
+      path: stderr
     json:
       path: cci-lint-report.json
+    # One page with everything in it.
+    html:
+      path: cci-lint-report.html
+    # GitHub code scanning.
+    sarif:
+      path: cci-lint.sarif
+    # Jenkins and others.
+    checkstyle:
+      path: checkstyle.xml
+    # GitLab Code Quality.
+    code-climate:
+      path: gl-code-quality-report.json
+    junit-xml:
+      path: junit.xml
+      # Add the file and the line of each issue as attributes, for GitLab.
+      # Default: false
+      extended: true
+    # Service messages; TeamCity reads them from stdout.
+    teamcity:
+      path: stdout
+  # Print the number of issues per linter to stderr.
+  # Default: false
+  show-stats: true
+  # Print the time that each linter took to stderr.
+  # Default: false
+  show-timing: true

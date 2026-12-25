@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="include/util.h" tests="2" errors="0" failures="2">
+    <testcase name="line-length" classname="include/util.h:3:1">
+      <failure message="include/util.h:3:1: line is 81 characters long, max is 80" type="error"><![CDATA[error: line is 81 characters long, max is 80
+Category: line-length
+File: include/util.h
+Line: 3]]></failure>
+    </testcase>
+    <testcase name="line-length" classname="include/util.h:5:1">
+      <failure message="include/util.h:5:1: line is 90 characters long, max is 80" type="error"><![CDATA[error: line is 90 characters long, max is 80
+Category: line-length
+File: include/util.h
+Line: 5]]></failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="src/main.c" tests="1" errors="0" failures="1">
+    <testcase name="line-length" classname="src/main.c:7:1">
+      <failure message="src/main.c:7:1: line is 86 characters long, max is 80" type="error"><![CDATA[error: line is 86 characters long, max is 80
+Category: line-length
+File: src/main.c
+Line: 7]]></failure>
+    </testcase>
+  </testsuite>
+</testsuites>

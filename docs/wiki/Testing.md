@@ -15,3 +15,5 @@ After an intended output change, run `mise run test:e2e:update` and review the g
 Output is normalized on Windows (backslashes, CRLF) before comparison, and `.gitattributes` forces LF in the repo.
 
 `pkg/ccsyntax` links tree-sitter through cgo, so tests need a C compiler on `PATH`. `mise.toml` sets `CGO_ENABLED=1`; CI installs gcc from MSYS2 UCRT64 on Windows.
+
+The printers have golden files of their own in `pkg/printers/testdata`; `UPDATE_GOLDEN=1 mise exec -- go test ./pkg/printers` rewrites them.

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -111,6 +112,26 @@ func TestRun_Flags(t *testing.T) {
 	code, _, errOut = run("run", "-E", "nope")
 	assert.Equal(t, exitcodes.Failure, code)
 	assert.Contains(t, errOut, `unknown linter "nope"`)
+}
+
+func TestRun_OutputFlags(t *testing.T) {
+	project(t, map[string]string{
+		".cci-lint.yml": "version: \"1\"\noutput:\n  formats:\n    junit-xml: {path: stdout, extended: true}\n  show-stats: true\n",
+		"a.c":           "/*" + strings.Repeat("a", 200) + "*/\n",
+	})
+
+	code, out, errOut := run("run")
+	assert.Equal(t, exitcodes.IssuesFound, code, errOut)
+	assert.Contains(t, out, `line="1"`)
+	assert.Contains(t, errOut, "1 issues:\n* line-length: 1\n")
+	assert.NotContains(t, errOut, "Run time")
+
+	_, out, errOut = run("run", "--output.junit-xml.path=", "--output.sarif.path=stdout", "--show-stats=false", "--show-timing")
+	assert.True(t, strings.HasPrefix(out, `{"version":"2.1.0"`), out)
+	assert.Contains(t, out, `"id":"line-length"`)
+	assert.NotContains(t, errOut, "issues:")
+	assert.Regexp(t, `Run time: .*\n.*\n(\* .*\n)*\* line-length +\S+ +\S+%\n`, errOut)
+	assert.Contains(t, errOut, "* (parsing)")
 }
 
 func TestRun_FlagsWinOverConfig(t *testing.T) {

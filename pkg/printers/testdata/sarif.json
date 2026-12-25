@@ -1,0 +1,171 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cci-lint",
+          "version": "v0.1.0",
+          "informationUri": "https://github.com/HardDie/cci-lint",
+          "rules": [
+            {
+              "id": "line-length",
+              "shortDescription": {
+                "text": "Checks the length of lines"
+              },
+              "fullDescription": {
+                "text": "Checks the length of lines"
+              },
+              "helpUri": "https://example.com/line-length",
+              "help": {
+                "text": "Checks the length of lines\n\nhttps://example.com/line-length"
+              }
+            },
+            {
+              "id": "naming",
+              "shortDescription": {
+                "text": "naming"
+              },
+              "fullDescription": {
+                "text": "naming"
+              },
+              "help": {
+                "text": "naming"
+              }
+            },
+            {
+              "id": "typecheck",
+              "shortDescription": {
+                "text": "typecheck"
+              },
+              "fullDescription": {
+                "text": "typecheck"
+              },
+              "help": {
+                "text": "typecheck"
+              }
+            },
+            {
+              "id": "whitespace",
+              "shortDescription": {
+                "text": "Finds trailing whitespace"
+              },
+              "fullDescription": {
+                "text": "Finds trailing whitespace"
+              },
+              "help": {
+                "text": "Finds trailing whitespace"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "line-length",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "too long"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/a.c"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 81
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "naming",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "name \"größe\" isn't <ok> & 'fine'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/dir%20with%20space/gr%C3%B6%C3%9Fe%231.c"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "naming",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "first\nsecond\tline\r\n"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "100%25/c++.h"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "typecheck",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "bad byte � here"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "a.c"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "line-length",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "too long"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/a.c"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 81
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

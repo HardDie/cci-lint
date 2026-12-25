@@ -48,6 +48,17 @@ presets: [idtech]    # id Software style, as in Doom 3
 
 A preset sets linters, their settings and the format. Your own config wins over it.
 
+## Reports
+
+```sh
+cci-lint run --output.sarif.path=cci-lint.sarif          # GitHub code scanning
+cci-lint run --output.code-climate.path=gl-code-quality-report.json    # GitLab
+cci-lint run --output.html.path=report.html --output.text.path=stdout
+cci-lint run --show-stats --show-timing                  # issues and time per linter
+```
+
+Also `tab`, `json`, `checkstyle`, `junit-xml` and `teamcity`.
+
 ## Only new code
 
 ```sh

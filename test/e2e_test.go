@@ -5,6 +5,7 @@ package test
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -277,6 +279,46 @@ func TestRun_Native(t *testing.T) {
 
 	assert.Equal(t, 1, r.code, r.stderr)
 	golden(t, "native.text", r.stdout)
+}
+
+func TestRun_Formats(t *testing.T) {
+	dir := copyProject(t, "basic")
+
+	args := []string{"run", "--show-stats"}
+	files := []string{"tab", "html", "checkstyle", "code-climate", "junit-xml", "teamcity"}
+
+	for _, name := range append(files, "sarif") {
+		args = append(args, "--output."+name+".path=out/"+name)
+	}
+
+	r := cciLint(t, dir, args...)
+	assert.Equal(t, 1, r.code, r.stderr)
+	assert.Empty(t, r.stdout)
+	assert.Contains(t, r.stderr, " issues:\n* line-length: ")
+
+	version := regexp.MustCompile(`Version [^<]+`)
+
+	for _, name := range files {
+		data, err := os.ReadFile(filepath.Join(dir, "out", name))
+		require.NoError(t, err)
+
+		// The version of the page is that of the build.
+		if name == "html" {
+			data = version.ReplaceAll(data, []byte("Version X"))
+		}
+
+		golden(t, "basic."+name, normalize(string(data)))
+	}
+
+	data, err := os.ReadFile(filepath.Join(dir, "out", "sarif"))
+	require.NoError(t, err)
+
+	var sarif struct {
+		Runs []struct{ Results []struct{ RuleID string } }
+	}
+	require.NoError(t, json.Unmarshal(data, &sarif))
+	require.Len(t, sarif.Runs, 1)
+	assert.NotEmpty(t, sarif.Runs[0].Results)
 }
 
 func TestRun_Preset(t *testing.T) {

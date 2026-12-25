@@ -1,0 +1,62 @@
+[
+  {
+    "description": "line-length: too long",
+    "check_name": "line-length",
+    "severity": "critical",
+    "fingerprint": "c14142155ea62749071fae2cb521e6484e8899f3efe0c9631e22ace9db6a4b11",
+    "location": {
+      "path": "src/a.c",
+      "lines": {
+        "begin": 3
+      }
+    }
+  },
+  {
+    "description": "naming: name \"größe\" isn't <ok> & 'fine'",
+    "check_name": "naming",
+    "severity": "major",
+    "fingerprint": "b85cf10cc58f0cea15aa4fe89ff3730bfda778d75fff9969537695cf2d19caca",
+    "location": {
+      "path": "src/dir with space/größe#1.c",
+      "lines": {
+        "begin": 7
+      }
+    }
+  },
+  {
+    "description": "naming: first\nsecond\tline\r\n",
+    "check_name": "naming",
+    "severity": "minor",
+    "fingerprint": "6109be1e0c73b97283930c3daafc6c01429dde686f30de04c952b93bce10cc68",
+    "location": {
+      "path": "100%/c++.h",
+      "lines": {
+        "begin": 2
+      }
+    }
+  },
+  {
+    "description": "typecheck: bad byte � here",
+    "check_name": "typecheck",
+    "severity": "major",
+    "fingerprint": "22f5270e4606f1d10fe68dbcba25ed15c950cdaad178b098e989121f6dcb4f21",
+    "location": {
+      "path": "a.c",
+      "lines": {
+        "begin": 1
+      }
+    }
+  },
+  {
+    "description": "line-length: too long",
+    "check_name": "line-length",
+    "severity": "major",
+    "fingerprint": "968a8cf17d88611fdc8b3ff8869909a34f150f9d8c5c2995119eca7bad230e35",
+    "location": {
+      "path": "src/a.c",
+      "lines": {
+        "begin": 9
+      }
+    }
+  }
+]

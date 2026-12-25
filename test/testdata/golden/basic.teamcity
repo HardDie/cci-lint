@@ -1,0 +1,4 @@
+##teamcity[inspectionType id='line-length' name='line-length' description='Reports lines longer than the limit.' category='cci-lint reports']
+##teamcity[inspection typeId='line-length' message='line is 81 characters long, max is 80' file='include/util.h' line='3' SEVERITY='ERROR']
+##teamcity[inspection typeId='line-length' message='line is 90 characters long, max is 80' file='include/util.h' line='5' SEVERITY='ERROR']
+##teamcity[inspection typeId='line-length' message='line is 86 characters long, max is 80' file='src/main.c' line='7' SEVERITY='ERROR']

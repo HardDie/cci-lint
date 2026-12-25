@@ -39,5 +39,7 @@ type Context struct {
 	Fix bool
 	// BaseDir is the absolute directory that paths in the config are relative to.
 	BaseDir string
-	Log     logutils.Log
+	// Timing is nil unless the user asked for it. The runner measures the tool processes of a linter.
+	Timing *Timing
+	Log    logutils.Log
 }

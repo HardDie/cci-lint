@@ -56,6 +56,21 @@ func NewPool(size int) *Pool {
 	return &Pool{Exec: execute, sem: make(chan struct{}, size)}
 }
 
+// Observe returns a pool with the same slots that calls fn with the time of each process,
+// without the wait for a slot.
+func (p *Pool) Observe(fn func(time.Duration)) *Pool {
+	if p == nil {
+		return nil
+	}
+
+	return &Pool{sem: p.sem, Exec: func(ctx context.Context, cmd Cmd) (*Output, error) {
+		start := time.Now()
+		defer func() { fn(time.Since(start)) }()
+
+		return p.Exec(ctx, cmd)
+	}}
+}
+
 func (p *Pool) size() int {
 	if p == nil {
 		return runtime.NumCPU()

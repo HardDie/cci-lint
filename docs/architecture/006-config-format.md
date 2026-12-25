@@ -165,6 +165,17 @@ tools:
 17. `fallback-style` of clang-format also takes `{key: value, ...}`.
     1. A `.clang-format` still wins over it.
 18. `clang-tidy.check-options` adds options of checks; they win over `.clang-tidy`.
+19. `output`.
+    1. Formats: `text`, `tab`, `json`, `html`, `sarif`, `checkstyle`.
+    2. Also `code-climate`, `junit-xml`, `teamcity`.
+    3. Names and shapes follow golangci-lint v2.
+    4. `show-stats` and `show-timing` print to stderr; both are off by default.
+       1. golangci-lint prints statistics to stdout by default.
+    5. An issue without a severity gets the default of each format.
+       1. `sarif`: warning. An error can fail GitHub's check.
+       2. `code-climate`: major.
+       3. `checkstyle`, `junit-xml`, `teamcity`: error, as in golangci-lint.
+    6. `sort-order` and `relative-path-mode` do not exist yet.
 
 ## Consequences
 

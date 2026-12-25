@@ -723,8 +723,33 @@
           "additionalProperties": false,
           "properties": {
             "text": { "$ref": "#/$defs/simpleFormat" },
-            "json": { "$ref": "#/$defs/simpleFormat" }
+            "tab": { "$ref": "#/$defs/simpleFormat" },
+            "json": { "$ref": "#/$defs/simpleFormat" },
+            "html": { "$ref": "#/$defs/simpleFormat" },
+            "sarif": { "$ref": "#/$defs/simpleFormat" },
+            "checkstyle": { "$ref": "#/$defs/simpleFormat" },
+            "code-climate": { "$ref": "#/$defs/simpleFormat" },
+            "junit-xml": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": { "$ref": "#/$defs/simpleFormat/properties/path" },
+                "extended": {
+                  "description": "Add the file and the line of each issue as attributes.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "teamcity": { "$ref": "#/$defs/simpleFormat" }
           }
+        },
+        "show-stats": {
+          "description": "Print the number of issues per linter to stderr.",
+          "type": "boolean"
+        },
+        "show-timing": {
+          "description": "Print the time that each linter took to stderr.",
+          "type": "boolean"
         }
       }
     }
