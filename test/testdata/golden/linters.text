@@ -31,7 +31,7 @@ global-vars: Reports global variables that are not const.
 goto-cleanup: Checks that goto only jumps forward to a cleanup at the end of a function.
 header-guard: Reports headers without a working include guard. [fast]
 include-cleaner: Finds unused and missing includes with clang-include-cleaner.
-include-order: Checks the groups of local, project and system headers, and reports repeated includes.
+include-order: Checks the groups and the quotes of local, project and system headers, and reports repeated includes.
 include-style: Reports standard headers that are included with quotes.
 label-indent: Checks how many spaces stand before the labels of goto.
 local-vars: Reports functions with too many local variables.

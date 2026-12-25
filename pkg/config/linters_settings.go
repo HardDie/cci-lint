@@ -421,8 +421,29 @@ type IncludeOrderSettings struct {
 	Order []string `mapstructure:"order"`
 	// Project are regexes on the names of project headers, without delimiters. They need <>.
 	Project []string `mapstructure:"project"`
+	// Local are regexes on the names of local headers. They need quotes and win over Project.
+	Local []string `mapstructure:"local"`
+	// Detect looks for the header next to the file and in its module to tell local headers from project ones.
+	Detect bool `mapstructure:"detect"`
+	// ModuleDirs are names of directories that make one module if they are in the same directory.
+	// Detect takes the headers of the whole module for local ones.
+	ModuleDirs []string `mapstructure:"module-dirs"`
 	// BlankLines wants a blank line between two groups.
 	BlankLines bool `mapstructure:"blank-lines"`
+	// Overrides change the settings per path. All matches apply in order.
+	Overrides []IncludeOrderOverride `mapstructure:"overrides"`
+}
+
+// IncludeOrderOverride replaces settings of the files whose path matches the regex Path.
+// Nil means that the setting stays; an empty list replaces it.
+type IncludeOrderOverride struct {
+	Path       string   `mapstructure:"path"`
+	Order      []string `mapstructure:"order"`
+	Project    []string `mapstructure:"project"`
+	Local      []string `mapstructure:"local"`
+	Detect     *bool    `mapstructure:"detect"`
+	ModuleDirs []string `mapstructure:"module-dirs"`
+	BlankLines *bool    `mapstructure:"blank-lines"`
 }
 
 // IncludeStyleSettings configures the include-style linter.

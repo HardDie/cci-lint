@@ -54,6 +54,10 @@ linters:
       roots: [include]
     include-order:
       project: [^osix]
+      detect: true
+      overrides:
+        - path: ^src/log\.c$
+          order: [system, project, local]
     label-indent:
       spaces: 1
     macro-style:

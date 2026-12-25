@@ -351,7 +351,7 @@ var Analyzer = &ccanalysis.Analyzer{
     3. First case: `label-indent`, which `clang-format` may undo.
        1. It sets one indent for all labels of `goto`, with a fix.
 48. `include-order` groups local, project and system headers.
-    1. The name decides the group; it never looks at the disk.
+    1. The name decides the group.
        1. Project headers come from the regexes in `project`.
        2. `"name.h"` in `name.c` is always local.
     2. It reports project headers in quotes.
@@ -359,6 +359,20 @@ var Analyzer = &ccanalysis.Analyzer{
     3. Each `#if` branch has an order of its own.
     4. A repeated include counts only if the first one is always there.
     5. No fix: a header may need the ones above it.
+    6. `detect` looks for the header next to the file.
+       1. Compilers look there first for a name in quotes.
+       2. Not there: it comes from `-I`, so it is a project header.
+       3. Linux kernel: 81% of the names in quotes are next to the file.
+       4. git keeps shared headers at the root; hence off by default.
+    7. `<name.h>` next to a source needs quotes, with `detect`.
+       1. `<dir/name.h>` and `<>` in headers may mean another file.
+    8. `local` has regexes for local headers and wins over `project`.
+    9. `overrides` change the settings per path.
+       1. A header can be local in one program and shared for others.
+    10. `detect` also takes the headers of the same module for local ones.
+       1. `module-dirs` side by side are one module, such as `src/` and `inc/`.
+       2. The nearest one above the file counts.
+       3. Directories above the config do not count.
 
 ## Consequences
 

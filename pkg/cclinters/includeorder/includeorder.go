@@ -1,14 +1,17 @@
 // Package includeorder is the include-order linter: local, project and system headers stand in
-// groups with blank lines in between, no header is included twice, and project headers have <>.
+// groups with blank lines in between, no header is included twice, local headers have quotes and
+// project headers have <>.
 //
-// The group of a header comes from its name alone:
+// The first of these that fits tells the group of a header:
 //   - "name.h" in name.c is local;
-//   - a name that matches one of the patterns in the settings is a project header, "" or <>;
+//   - a name that matches a pattern of the setting "local" is local, "" or <>;
+//   - a name that matches one of "project" is a project header, "" or <>;
+//   - with "detect", a header next to the file or in its module is local, see detect;
 //   - a header of the standard library is a system header, "" or <>;
+//   - with "detect", the other "" are project headers: the compiler finds them with -I only;
 //   - of the others, "" are local and <> are system headers.
 //
-// The linter does not look for the files, because cached results must depend on nothing but the
-// file and the settings. Quotes around standard headers are the business of include-style.
+// Quotes around standard headers are the business of include-style.
 //
 // Each branch of #if has an order of its own, and code between two includes starts a new one.
 // A second include is a duplicate only if the first one is always there when the second one is.
@@ -42,11 +45,25 @@ import (
 const Name = "include-order"
 
 type checker struct {
-	order      []string
-	project    []*regexp.Regexp
-	blankLines bool
-	err        error
-	errOnce    sync.Once
+	rules     rules
+	overrides []override
+	err       error
+	errOnce   sync.Once
+}
+
+// rules are the settings for one file.
+type rules struct {
+	order          []string
+	local, project []*regexp.Regexp
+	detectLocal    bool
+	moduleDirs     []string
+	blankLines     bool
+}
+
+// override changes the rules of the files that match path.
+type override struct {
+	path  *regexp.Regexp
+	apply func(r *rules)
 }
 
 // New creates the linter; nil settings mean the defaults.
@@ -55,32 +72,105 @@ func New(settings *config.IncludeOrderSettings) *ccanalysis.Analyzer {
 		settings = &config.NewDefault().Linters.Settings.IncludeOrder
 	}
 
-	c := &checker{order: settings.Order, blankLines: settings.BlankLines}
-
-	var errs []error
-
-	for _, pattern := range settings.Project {
-		re, err := regexp.Compile(pattern)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("project: %w", err))
-			continue
-		}
-
-		c.project = append(c.project, re)
-	}
-
-	c.err = errors.Join(errs...)
+	c := newChecker(settings)
 
 	return &ccanalysis.Analyzer{
 		Name: Name,
-		Doc:  "Checks the groups of local, project and system headers, and reports repeated includes.",
+		Doc:  "Checks the groups and the quotes of local, project and system headers, and reports repeated includes.",
 		Load: ccanalysis.LoadTokens,
 		Run:  c.run,
 	}
 }
 
+func newChecker(settings *config.IncludeOrderSettings) *checker {
+	var errs []error
+
+	compile := func(name string, patterns ...string) []*regexp.Regexp {
+		res := make([]*regexp.Regexp, 0, len(patterns))
+
+		for _, pattern := range patterns {
+			re, err := regexp.Compile(pattern)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("%s: %w", name, err))
+				continue
+			}
+
+			res = append(res, re)
+		}
+
+		return res
+	}
+
+	c := &checker{rules: rules{
+		order: settings.Order, detectLocal: settings.Detect, moduleDirs: settings.ModuleDirs, blankLines: settings.BlankLines,
+		local: compile("local", settings.Local...), project: compile("project", settings.Project...),
+	}}
+
+	for i, o := range settings.Overrides {
+		name := fmt.Sprintf("overrides[%d].", i)
+		local, project := compile(name+"local", o.Local...), compile(name+"project", o.Project...)
+
+		path := compile(name+"path", o.Path)
+		if len(path) == 0 {
+			continue
+		}
+
+		c.overrides = append(c.overrides, override{path: path[0], apply: func(r *rules) {
+			// An empty list is a value too: it replaces the one above.
+			if o.Order != nil {
+				r.order = o.Order
+			}
+
+			if o.Local != nil {
+				r.local = local
+			}
+
+			if o.Project != nil {
+				r.project = project
+			}
+
+			if o.Detect != nil {
+				r.detectLocal = *o.Detect
+			}
+
+			if o.ModuleDirs != nil {
+				r.moduleDirs = o.ModuleDirs
+			}
+
+			if o.BlankLines != nil {
+				r.blankLines = *o.BlankLines
+			}
+		}})
+	}
+
+	c.err = errors.Join(errs...)
+
+	return c
+}
+
+// rulesFor returns the rules of a file. All matching overrides apply in order.
+func (c *checker) rulesFor(p *ccanalysis.Pass) rules {
+	r := c.rules
+
+	name := p.File
+	if rel, err := filepath.Rel(p.BaseDir, p.File); err == nil {
+		name = rel
+	}
+
+	name = filepath.ToSlash(name)
+
+	for _, o := range c.overrides {
+		if o.path.MatchString(name) {
+			o.apply(&r)
+		}
+	}
+
+	return r
+}
+
 func (c *checker) run(p *ccanalysis.Pass) error {
-	includes := c.collect(p)
+	r := c.rulesFor(p)
+	includes := r.collect(p)
 
 	// The sequences of includes that have an order, by their place, and the places from the top.
 	sequences, places := map[place][]*include{}, []place{}
@@ -88,8 +178,8 @@ func (c *checker) run(p *ccanalysis.Pass) error {
 	for i := range includes {
 		inc := &includes[i]
 
-		if inc.group == config.IncludeProject && inc.quoted {
-			p.Reportf(inc.pos, `project header "%s" should be included with <>`, inc.name)
+		if inc.brackets != "" {
+			p.Reportf(inc.pos, "%s", inc.brackets)
 		}
 
 		if inc.special {
@@ -111,7 +201,7 @@ func (c *checker) run(p *ccanalysis.Pass) error {
 	}
 
 	for _, at := range places {
-		c.checkOrder(p, sequences[at])
+		r.checkOrder(p, sequences[at])
 	}
 
 	var err error
@@ -138,13 +228,13 @@ func firstOf(earlier []include, inc *include) *include {
 	return nil
 }
 
-func (c *checker) checkOrder(p *ccanalysis.Pass, seq []*include) {
+func (r *rules) checkOrder(p *ccanalysis.Pass, seq []*include) {
 	ranks := make([]int, len(seq))
 	for i, inc := range seq {
 		ranks[i] = inc.rank
 	}
 
-	keep := ordering.Keep(ranks, len(c.order))
+	keep := ordering.Keep(ranks, len(r.order))
 	reported := -1 // the group of the run that has a report
 
 	for i, inc := range seq {
@@ -153,7 +243,7 @@ func (c *checker) checkOrder(p *ccanalysis.Pass, seq []*include) {
 		}
 
 		if keep[i] {
-			if i > 0 && keep[i-1] && ranks[i-1] != inc.rank && c.blankLines && joined(p.Src, seq[i-1], inc) {
+			if i > 0 && keep[i-1] && ranks[i-1] != inc.rank && r.blankLines && joined(p.Src, seq[i-1], inc) {
 				p.Reportf(inc.pos, "%s headers should have a blank line before them", inc.group)
 			}
 
@@ -206,7 +296,9 @@ type include struct {
 	text, name string
 	quoted     bool
 	group      string
-	rank       int // the index of the group in the settings, or -1
+	// brackets is the text of the issue if "" should be <> or the other way round.
+	brackets string
+	rank     int // the index of the group in the settings, or -1
 	// special includes have no order and may be repeated.
 	special bool
 	place   place
@@ -218,7 +310,7 @@ type include struct {
 	start, end int
 }
 
-func (c *checker) collect(p *ccanalysis.Pass) []include {
+func (r *rules) collect(p *ccanalysis.Pass) []include {
 	var (
 		res        []include
 		directives = ccsyntax.Directives(p.Tokens(), p.Src)
@@ -260,8 +352,8 @@ func (c *checker) collect(p *ccanalysis.Pass) []include {
 				place: place{branch: branches[len(branches)-1], code: code}, branches: branches,
 				index: i, start: d.Hash.Pos.Offset, end: d.Args[0].End,
 			}
-			inc.group = c.group(p, inc)
-			inc.rank = slices.Index(c.order, inc.group)
+			inc.group, inc.brackets = r.group(p, inc)
+			inc.rank = slices.Index(r.order, inc.group)
 			inc.special = !isHeader(inc.name) || isSetting(p.Src, directives[:i])
 
 			res = append(res, inc)
@@ -271,19 +363,87 @@ func (c *checker) collect(p *ccanalysis.Pass) []include {
 	return res
 }
 
-func (c *checker) group(p *ccanalysis.Pass, inc include) string {
-	file := filepath.Base(p.File)
+// group returns the group of a header and the text of the issue if its delimiters are wrong.
+func (r *rules) group(p *ccanalysis.Pass, inc include) (group, brackets string) {
+	matches := func(re *regexp.Regexp) bool { return re.MatchString(inc.name) }
 
 	switch {
-	case inc.quoted && stem(path.Base(inc.name)) == stem(file):
-		return config.IncludeLocal
-	case slices.ContainsFunc(c.project, func(re *regexp.Regexp) bool { return re.MatchString(inc.name) }):
-		return config.IncludeProject
-	case inc.quoted && !stdheaders.Has(p.Lang, inc.name):
-		return config.IncludeLocal
-	default:
-		return config.IncludeSystem
+	case inc.quoted && stem(path.Base(inc.name)) == stem(filepath.Base(p.File)):
+		return config.IncludeLocal, ""
+	case slices.ContainsFunc(r.local, matches):
+		if !inc.quoted {
+			brackets = fmt.Sprintf("local header %s should be included with quotes", inc.text)
+		}
+
+		return config.IncludeLocal, brackets
+	case slices.ContainsFunc(r.project, matches):
+		if inc.quoted {
+			brackets = fmt.Sprintf("project header %s should be included with <>", inc.text)
+		}
+
+		return config.IncludeProject, brackets
 	}
+
+	if r.detectLocal {
+		if group, brackets = r.detect(p, inc); group != "" {
+			return group, brackets
+		}
+	}
+
+	if inc.quoted && !stdheaders.Has(p.Lang, inc.name) {
+		return config.IncludeLocal, ""
+	}
+
+	return config.IncludeSystem, ""
+}
+
+// detect tells the group of a header from its place, or returns "" if that says nothing.
+//
+// Compilers look for "name" next to the file first, and then where they look for <name>. So a header
+// in quotes that is neither next to the file nor in its module comes from elsewhere with -I.
+//
+// <name> in the module of a source is a local header too, but not in all cases. <dir/name> may mean
+// a file in another directory that has the same dir, such as <asm/page.h>. And headers in a directory
+// of -I include each other with <>, so nothing is said about <> in headers.
+func (r *rules) detect(p *ccanalysis.Pass, inc include) (group, brackets string) {
+	switch standard := stdheaders.Has(p.Lang, inc.name); {
+	case inc.quoted && p.FileExists(inc.name):
+		return config.IncludeLocal, ""
+	case standard:
+		return "", ""
+	case inc.quoted && r.inModule(p, inc.name):
+		return config.IncludeLocal, ""
+	case inc.quoted:
+		return config.IncludeProject, fmt.Sprintf("header %s is not in this module, it should be included with <>", inc.text)
+	case !isHeader(p.File) && !strings.Contains(inc.name, "/") && (p.FileExists(inc.name) || r.inModule(p, inc.name)):
+		return config.IncludeLocal, fmt.Sprintf("header %s is in this module, it should be included with quotes", inc.text)
+	default:
+		return "", ""
+	}
+}
+
+// inModule looks for a header in the directories of the module of a file, such as "inc" and "src".
+// The nearest one of them around the file tells where the module is: that of apps/dhcp/src/net/a.c
+// is apps/dhcp. For a file in none of them it is the directory of the file.
+func (r *rules) inModule(p *ccanalysis.Pass, name string) bool {
+	module := filepath.Dir(p.File)
+
+	// Directories above the config are not a part of the project.
+	for dir := module; ; dir = filepath.Dir(dir) {
+		rel, err := filepath.Rel(p.BaseDir, dir)
+		if err != nil || rel == "." || !filepath.IsLocal(rel) {
+			break
+		}
+
+		if slices.Contains(r.moduleDirs, filepath.Base(dir)) {
+			module = filepath.Dir(dir)
+			break
+		}
+	}
+
+	return slices.ContainsFunc(r.moduleDirs, func(dir string) bool {
+		return p.FileExists(filepath.Join(module, dir, name))
+	})
 }
 
 func stem(name string) string { return strings.TrimSuffix(name, path.Ext(name)) }

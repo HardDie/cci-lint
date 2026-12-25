@@ -38,7 +38,7 @@ func newLinter(raw map[string]any) (*linter.Config, error) {
 2. `plugin.DecodeSettings` fills a struct from `linters.custom.<name>.settings`; a key without a field is an error.
 3. The analyzer works like a built-in one: [Adding a Linter](Adding-a-Linter) explains the load modes and fixes. It is merged with the native linters, so a file is still parsed once. `Run` is called for several files at once.
 4. Test it with `pkg/ccanalysis/analysistest`.
-5. Results of analyzers are cached: they may depend only on the `Pass`, the settings and the files in `Analyzer.Inputs`.
+5. Results of analyzers are cached: they may depend only on the `Pass`, the settings, the files in `Analyzer.Inputs` and the answers of `Pass.FileExists`.
 6. A linter that is not an analyzer implements `linter.Linter`. If it needs compiler flags, call `WithCompilerFlags` on its `linter.Config`.
 
 The Go API may change between minor versions of cci-lint until v1.0.0: pin the version.

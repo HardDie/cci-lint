@@ -82,3 +82,54 @@ func TestLinter_Cache(t *testing.T) {
 	run("y")
 	assert.Equal(t, 4, calls, "another content")
 }
+
+func TestLinter_CacheFileExists(t *testing.T) {
+	t.Setenv(cache.EnvDir, t.TempDir())
+
+	dir := t.TempDir()
+	path, header := filepath.Join(dir, "a.c"), filepath.Join(dir, "sub", "a.h")
+	require.NoError(t, os.WriteFile(path, []byte("int a;\n"), 0o600))
+
+	calls := 0
+	a := analyzer("a", LoadTokens, func(p *Pass) error {
+		calls++
+
+		assert.False(t, p.FileExists("."), "a directory is no file")
+		assert.True(t, p.FileExists(path))
+
+		if p.FileExists("sub/a.h") {
+			p.Reportf(ccsyntax.Position{Line: 1, Column: 1}, "found")
+		}
+
+		return nil
+	})
+
+	// run returns the number of issues.
+	run := func() int {
+		logger := logutils.NewStderrLog(&bytes.Buffer{}, false)
+		store, err := cache.Open(logger)
+		require.NoError(t, err)
+
+		issues, err := NewLinter(a).Run(t.Context(), &linter.Context{
+			Files: []string{path}, BaseDir: dir, Log: logger, Cache: toolrun.NewCache(store, "v1", logger),
+		})
+		require.NoError(t, err)
+
+		return len(issues)
+	}
+
+	assert.Zero(t, run())
+	assert.Zero(t, run())
+	assert.Equal(t, 1, calls)
+
+	// Neither the source nor the settings change, but the answer does.
+	require.NoError(t, os.Mkdir(filepath.Dir(header), 0o700))
+	require.NoError(t, os.WriteFile(header, nil, 0o600))
+	assert.Equal(t, 1, run())
+	assert.Equal(t, 1, run())
+	assert.Equal(t, 2, calls)
+
+	require.NoError(t, os.Remove(header))
+	assert.Zero(t, run())
+	assert.Equal(t, 3, calls)
+}

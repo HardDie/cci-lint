@@ -170,7 +170,7 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithTools("clang-include-cleaner").
 			WithURL("https://clangd.llvm.org/design/include-cleaner"),
 		native(includeorder.New(&settings.IncludeOrder), "includeorder").
-			WithSince("v0.3.0"),
+			WithSince("v0.2.1"),
 		native(includestyle.New(&settings.IncludeStyle), "includestyle").
 			WithSince("v0.2.0"),
 		native(labelindent.New(&settings.LabelIndent), "labelindent").

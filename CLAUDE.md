@@ -59,6 +59,7 @@
    8. A native linter that reads other files names them in `Analyzer.Inputs`.
    9. A new check for a coding standard: add it to `pkg/standards/<name>/rules.yaml`.
    10. Titles there are our own words, never those of the standard.
+   11. To ask if a file exists, use `Pass.FileExists`: the cache tracks it.
 
 7. Commands
    1. `mise run ci`: everything CI runs.

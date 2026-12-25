@@ -169,12 +169,13 @@ func (l *Linter) checkFile(lc *linter.Context, path string, salt *cache.Key, ski
 	if salt != nil {
 		key = cache.NewKey(string(salt[:]), path, lang.String()).AddBytes(src).Key()
 
-		if lc.Cache.Store.Get(key, &found) {
+		if lc.Cache.Store.Get(key, &found) && found.current() {
 			skipped.add(path, found.Functions, found.Unread)
 			return found.Issues, nil
 		}
 	}
 
+	found = cached{}
 	f := &file{path: path, lang: lang, src: src}
 
 	var tree *ccsyntax.Tree
@@ -223,7 +224,7 @@ func (l *Linter) checkFile(lc *linter.Context, path string, salt *cache.Key, ski
 	}
 
 	if salt != nil && len(errs) == 0 {
-		found.Issues = issues
+		found.Issues, found.Probes = issues, f.probes
 		lc.Cache.Store.Put(key, &found)
 	}
 
@@ -236,6 +237,19 @@ type cached struct {
 	// Functions and Unread are for the warning about code that the parser did not understand.
 	Functions int
 	Unread    []ccsyntax.Position
+	// Probes has the answers of Pass.FileExists that the issues depend on.
+	Probes map[string]bool
+}
+
+// current reports whether the files that the analyzers looked for are still there or still missing.
+func (c *cached) current() bool {
+	for path, found := range c.Probes {
+		if isFile(path) != found {
+			return false
+		}
+	}
+
+	return true
 }
 
 // cacheSalt returns the part of the keys that all files share, or nil if nothing can be cached.

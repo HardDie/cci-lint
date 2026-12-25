@@ -55,6 +55,10 @@
 31. Spaces before the labels of `goto`: `label-indent.spaces`.
 32. Groups of includes, none twice: `include-order`.
 33. Project headers in `<>`: `include-order.project`.
+34. Local headers in quotes: `include-order.local`.
+35. Both found by their place on the disk: `include-order.detect`.
+36. Other rules for a part of the repository: `include-order.overrides`.
+37. `src/` and `inc/` side by side as one module: `include-order.module-dirs`.
 
 ## Postconditions
 

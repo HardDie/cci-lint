@@ -56,6 +56,8 @@ Use option 1 for tools and option 2 for native linters.
 8. Native linters: one result per file for all of them.
    1. Key: content, path, language, linter settings, macros.
    2. `Analyzer.Inputs` names other files that a linter reads.
+   3. `Pass.FileExists` tells if a file is there.
+      1. The answers are kept with the result and checked again.
 9. Not cached.
    1. `dupl`: it needs all files, and is fast.
    2. Process plugins: nobody knows what they read.

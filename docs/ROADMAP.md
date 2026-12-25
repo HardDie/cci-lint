@@ -244,6 +244,7 @@ Measure false reports on the Stage 2 corpus before a release.
 - [x] `label-indent`: spaces before the labels of `goto`; with a fix
 - [x] `include-order`: local, project and system headers in groups, none twice
   - Project headers need `<>`.
+  - `detect` tells local headers from project ones; `overrides` per path.
 
 ## Stage 16. More linters from golangci-lint
 

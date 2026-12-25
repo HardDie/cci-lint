@@ -5,6 +5,8 @@ package ccanalysis
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
@@ -33,7 +35,7 @@ type Analyzer struct {
 	Run func(p *Pass) error
 	// Inputs are files that Run reads besides the one of the Pass, relative to Pass.BaseDir.
 	// Results are cached between runs: they must depend on nothing but the Pass, the settings
-	// and these files.
+	// these files and the answers of Pass.FileExists.
 	Inputs []string
 }
 
@@ -57,6 +59,17 @@ type Pass struct {
 
 // Tokens returns all tokens of the file, comments included. They are shared and must not be changed.
 func (p *Pass) Tokens() []ccsyntax.Token { return p.file.lex() }
+
+// FileExists reports whether there is a file, not a directory, at the path. A relative path starts
+// at the directory of File. A cached result is used only while all answers are the same.
+func (p *Pass) FileExists(path string) bool {
+	path = filepath.FromSlash(path)
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(filepath.Dir(p.File), path)
+	}
+
+	return p.file.exists(path)
+}
 
 // Reportf adds an issue at pos.
 func (p *Pass) Reportf(pos ccsyntax.Position, format string, args ...any) {
@@ -83,6 +96,27 @@ type file struct {
 	src    []byte
 	lexed  bool
 	tokens []ccsyntax.Token
+	// probes has the answers of Pass.FileExists by absolute path.
+	probes map[string]bool
+}
+
+func (f *file) exists(path string) bool {
+	found, ok := f.probes[path]
+	if !ok {
+		if f.probes == nil {
+			f.probes = map[string]bool{}
+		}
+
+		found = isFile(path)
+		f.probes[path] = found
+	}
+
+	return found
+}
+
+func isFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && !info.IsDir()
 }
 
 func (f *file) lex() []ccsyntax.Token {

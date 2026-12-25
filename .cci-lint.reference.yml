@@ -323,9 +323,37 @@ linters:
       project:
         - ^osix
         - ^ptp(/|\.h$)
+      # Local headers: regexes as above. They need quotes, and win over project.
+      # Default: []
+      local:
+        - \.skel\.h$
+      # Look for headers next to the file with the #include, as compilers do for quotes:
+      # "log.h" that is there, or "../log.h", is local, and so are the headers of the same module,
+      # see module-dirs. Any other "log.h" needs <>.
+      # <log.h> in a source needs quotes if log.h is local.
+      # The patterns above win. <osix/log.h> still needs one to be a project header.
+      # Default: false
+      detect: true
+      # Directories that make one module if they are in the same directory: "dhcp.h" in
+      # dhcp/src/net/main.c may be dhcp/inc/dhcp.h or dhcp/src/dhcp.h. Names only, without paths.
+      # A file in none of them has the ones next to it: dhcp/main.c finds dhcp/inc/dhcp.h.
+      # Default: [src, source, inc, include]
+      module-dirs:
+        - src
+        - inc
       # Report two groups without a blank line in between.
       # Default: true
       blank-lines: true
+      # Settings per path of the file with the #include, a regex as in skip-dirs, with the same
+      # keys as above. All matches apply in order; each key replaces the value above it.
+      # Default: []
+      overrides:
+        - path: ^apps/dhcp/
+          local:
+            - ^dhcp/
+        - path: ^linux/
+          order: [system, local]
+          detect: false
     include-style:
       # More headers that need <>, besides those of the C and C++ standards.
       # Default: []

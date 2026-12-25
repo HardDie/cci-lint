@@ -67,6 +67,7 @@ func NewDefault() *Config {
 				DeclarationPlace:    DeclarationPlaceSettings{HeaderBodies: HeaderBodiesInline, SourceExtern: true},
 				IncludeOrder: IncludeOrderSettings{
 					Order: []string{IncludeLocal, IncludeProject, IncludeSystem}, BlankLines: true,
+					ModuleDirs: []string{"src", "source", "inc", "include"},
 				},
 				SectionOrder: SectionOrderSettings{Order: []string{
 					SectionIncludes, SectionConstants, SectionTypes, SectionGlobals, SectionMacros, SectionFunctions,

@@ -519,20 +519,29 @@
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "order": {
-                  "description": "Groups of headers from the top of a file. One that is not named may stand anywhere.",
+                "order": { "$ref": "#/$defs/includeOrder" },
+                "project": { "$ref": "#/$defs/includeProject" },
+                "local": { "$ref": "#/$defs/includeLocal" },
+                "detect": { "$ref": "#/$defs/includeDetect" },
+                "module-dirs": { "$ref": "#/$defs/includeModuleDirs" },
+                "blank-lines": { "$ref": "#/$defs/includeBlankLines" },
+                "overrides": {
+                  "description": "Settings per path of the file with the #include. All matches apply in order; each key replaces the value above it.",
                   "type": "array",
-                  "uniqueItems": true,
-                  "items": { "enum": ["local", "project", "system"] }
-                },
-                "project": {
-                  "description": "Regexes on the names of project headers, without quotes or <>. These headers need <>.",
-                  "type": "array",
-                  "items": { "type": "string", "minLength": 1 }
-                },
-                "blank-lines": {
-                  "description": "Report two groups without a blank line in between.",
-                  "type": "boolean"
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["path"],
+                    "properties": {
+                      "path": { "$ref": "#/$defs/pathRegex" },
+                      "order": { "$ref": "#/$defs/includeOrder" },
+                      "project": { "$ref": "#/$defs/includeProject" },
+                      "local": { "$ref": "#/$defs/includeLocal" },
+                      "detect": { "$ref": "#/$defs/includeDetect" },
+                      "module-dirs": { "$ref": "#/$defs/includeModuleDirs" },
+                      "blank-lines": { "$ref": "#/$defs/includeBlankLines" }
+                    }
+                  }
                 }
               }
             },
@@ -1322,6 +1331,36 @@
     }
   },
   "$defs": {
+    "includeOrder": {
+      "description": "Groups of headers from the top of a file. One that is not named may stand anywhere.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["local", "project", "system"] }
+    },
+    "includeProject": {
+      "description": "Regexes on the names of project headers, without quotes or <>. These headers need <>.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "includeLocal": {
+      "description": "Regexes on the names of local headers, without quotes or <>. These headers need quotes. They win over project.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "includeDetect": {
+      "description": "Look for headers next to the file and in its module: those that are there are local, others in quotes are project headers.",
+      "type": "boolean"
+    },
+    "includeModuleDirs": {
+      "description": "Names of directories that make one module if they are in the same directory, such as src and inc. For detect.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "pattern": "^[^/\\\\]+$" }
+    },
+    "includeBlankLines": {
+      "description": "Report two groups without a blank line in between.",
+      "type": "boolean"
+    },
     "linterName": {
       "description": "Name of a built-in linter.",
       "enum": [
