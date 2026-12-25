@@ -5,13 +5,14 @@ The Linux program is static: it runs on any distribution.
 
 ## Script
 
-For Linux, macOS and Git Bash on Windows. In CI, name a version:
+For Linux, macOS and Git Bash on Windows. This installs the latest release:
 
 ```sh
-curl -sSfL https://raw.githubusercontent.com/HardDie/cci-lint/main/install.sh | sh -s -- -b ~/.local/bin v0.1.0
+curl -sSfL https://raw.githubusercontent.com/HardDie/cci-lint/main/install.sh | sh -s -- -b ~/.local/bin
 ```
 
-Without a version it installs the latest release, and without `-b` it installs into `./bin`.
+Without `-b` it installs into `./bin`.
+To stay on one version, put its tag from the [releases page](https://github.com/HardDie/cci-lint/releases) at the end of the command.
 The script checks the SHA-256 of the archive.
 
 ## Homebrew
@@ -38,7 +39,7 @@ The image has the pinned tools, gcc and git, so it downloads nothing.
 Libraries that your code includes are not in it: build your own image on top.
 
 ```dockerfile
-FROM ghcr.io/harddie/cci-lint:v0.1.0
+FROM ghcr.io/harddie/cci-lint:latest
 RUN apt-get update && apt-get install -y --no-install-recommends libsdl2-dev
 ```
 
@@ -56,5 +57,5 @@ Archives and `SHA256SUMS` are on the [releases page](https://github.com/HardDie/
 The [GitHub CLI](https://cli.github.com) can prove that an archive was built from this repository:
 
 ```sh
-gh attestation verify cci-lint-0.1.0-linux-amd64.tar.gz --repo HardDie/cci-lint
+gh attestation verify cci-lint-<version>-linux-amd64.tar.gz --repo HardDie/cci-lint
 ```

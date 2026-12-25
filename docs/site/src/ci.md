@@ -1,5 +1,7 @@
 # CI and hooks
 
+The examples use the latest release. A new release can report new issues: to choose when that happens, name a version from the [releases page](https://github.com/HardDie/cci-lint/releases).
+
 ## GitHub Actions
 
 Lints the changed lines of a pull request.
@@ -12,7 +14,7 @@ Lints the changed lines of a pull request.
 
 ```yaml
 cci-lint:
-  image: ghcr.io/harddie/cci-lint:v0.1.0
+  image: ghcr.io/harddie/cci-lint:latest
   script:
     - cci-lint run --output.code-climate.path=gl-code-quality-report.json --output.text.path=stdout
   artifacts:

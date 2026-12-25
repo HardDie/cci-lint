@@ -25,7 +25,7 @@ sh <skill-dir>/scripts/install.sh
 
 It does nothing if cci-lint is there already. Otherwise it puts the latest release into `~/.local/bin` and checks its SHA-256. The last line of its output is the path of the program: use that path if `cci-lint` is not on `PATH`, and tell the user how to add the directory.
 
-- If the CI of the project pins a version, install the same one: `install.sh v0.2.0`.
+- If the CI of the project pins a version, install the same one: `install.sh <version>`.
 - `CCI_LINT_BIN_DIR` sets another directory.
 - Tell the user what was installed and where. If it fails, show the error; do not switch to another linter silently.
 - The user may prefer a package manager: Homebrew, Scoop and Docker are in the [install guide](https://harddie.github.io/cci-lint/install.html).

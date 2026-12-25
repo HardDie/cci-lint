@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs a released cci-lint binary. Needs curl or wget, and tar (unzip on Windows).
 #
-#   curl -sSfL https://raw.githubusercontent.com/HardDie/cci-lint/main/install.sh | sh -s -- -b ~/.local/bin v0.1.0
+#   curl -sSfL https://raw.githubusercontent.com/HardDie/cci-lint/main/install.sh | sh -s -- -b ~/.local/bin
 #
 # CCI_LINT_RELEASES_URL replaces https://github.com/HardDie/cci-lint/releases, for a mirror.
 set -eu
@@ -10,7 +10,7 @@ usage() {
   cat <<USAGE
 Usage: install.sh [-b <dir>] [<version>]
   -b <dir>    where to put the program (default: ./bin)
-  <version>   a release such as v0.1.0 (default: the latest one)
+  <version>   a release such as v1.2.3 (default: the latest one)
 USAGE
 }
 

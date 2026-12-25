@@ -1,6 +1,6 @@
 # Hooks and CI
 
-Pin a version of cci-lint in CI, the one that `cci-lint version` shows locally. The examples use `v0.2.0`.
+The examples use the latest release. A new release can report new issues and fail the job. If the user prefers to update by hand, name the version that `cci-lint version` shows: after the directory in the install command, or as the tag of the image.
 
 In a project with old issues keep `--new-from-merge-base`: only changed lines count. In a clean project use plain `cci-lint run`.
 
@@ -31,7 +31,7 @@ jobs:
           key: cci-lint-tools-${{ runner.os }}-${{ runner.arch }}
 
       - run: |
-          curl -sSfL https://raw.githubusercontent.com/HardDie/cci-lint/main/install.sh | sh -s -- -b "$RUNNER_TEMP/bin" v0.2.0
+          curl -sSfL https://raw.githubusercontent.com/HardDie/cci-lint/main/install.sh | sh -s -- -b "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
 
       # The step that writes compile_commands.json; it depends on the build system.
@@ -51,7 +51,7 @@ The image has the pinned tools, g++, git and make, but not CMake and not the lib
 
 ```yaml
 cci-lint:
-  image: ghcr.io/harddie/cci-lint:v0.2.0
+  image: ghcr.io/harddie/cci-lint:latest
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   variables:

@@ -68,7 +68,7 @@ You build your own binary with it, which needs [Go](https://go.dev/dl) and a C c
 List the modules in `.custom-cci.yml`:
 
 ```yaml
-version: v0.2.0            # of cci-lint
+version: v0.2.0            # of cci-lint, this one or later
 name: custom-cci
 destination: bin
 plugins:

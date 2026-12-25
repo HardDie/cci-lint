@@ -2,7 +2,7 @@
 # Makes sure that cci-lint is installed. The last line of the output is the path of the program.
 #
 #   sh install.sh            # any installed version will do; otherwise installs the latest release
-#   sh install.sh v0.2.0     # exactly this version
+#   sh install.sh v1.2.3     # exactly this version
 #
 # CCI_LINT_BIN_DIR       where to install (default: ~/.local/bin)
 # CCI_LINT_INSTALLER     installer to run: a URL or a file (default: the one of the project)

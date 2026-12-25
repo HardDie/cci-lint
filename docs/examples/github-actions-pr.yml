@@ -22,7 +22,7 @@ jobs:
           path: ~/.cache/cci-lint
           key: cci-lint-tools-${{ runner.os }}-${{ runner.arch }}
 
-      # Better a version, such as v0.1.0, after the directory.
+      # The latest release. To stay on one version, put its tag after the directory.
       - run: |
           curl -sSfL https://raw.githubusercontent.com/HardDie/cci-lint/main/install.sh | sh -s -- -b "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
