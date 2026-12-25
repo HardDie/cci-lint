@@ -35,6 +35,25 @@ presets: [idtech]
 
 Presets for CERT C, MISRA C and the Linux kernel are on the page about [coding standards](standards.md).
 
+## Your own C style
+
+Many linters check rules of one code style. They are off until `linters.enable` names them:
+
+```yaml
+version: "1"
+linters:
+  enable: [banned-api, header-guard, switch-cases, yoda]
+  settings:
+    banned-api:
+      identifiers:
+        - pattern: ^BOOL$
+          message: use bool
+    header-guard:
+      name: "{{PATH}}_"
+```
+
+See the [list of linters](linters.md) and their settings in the [reference](reference.md).
+
 ## Editor support
 
 Editors with a YAML language server complete the keys with this first line:

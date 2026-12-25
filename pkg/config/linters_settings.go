@@ -2,10 +2,12 @@ package config
 
 // LintersSettings holds "linters.settings": one field per linter that has settings.
 type LintersSettings struct {
+	AllocStyle          AllocStyleSettings          `mapstructure:"alloc-style"`
 	BannedAPI           BannedAPISettings           `mapstructure:"banned-api"`
 	Checkpatch          CheckpatchSettings          `mapstructure:"checkpatch"`
 	ClangTidy           ClangTidySettings           `mapstructure:"clang-tidy"`
 	Cognitive           ComplexitySettings          `mapstructure:"cognitive"`
+	CommentedCode       CommentedCodeSettings       `mapstructure:"commented-code"`
 	CommentStyle        CommentStyleSettings        `mapstructure:"comment-style"`
 	CompilerWarnings    CompilerWarningsSettings    `mapstructure:"compiler-warnings"`
 	ConditionalCode     ConditionalCodeSettings     `mapstructure:"conditional-code"`
@@ -21,6 +23,7 @@ type LintersSettings struct {
 	FloatLiteral        FloatLiteralSettings        `mapstructure:"float-literal"`
 	FunctionHeader      FunctionHeaderSettings      `mapstructure:"function-header"`
 	FunctionLength      FunctionLengthSettings      `mapstructure:"function-length"`
+	GotoCleanup         GotoCleanupSettings         `mapstructure:"goto-cleanup"`
 	HeaderGuard         HeaderGuardSettings         `mapstructure:"header-guard"`
 	IncludeCleaner      IncludeCleanerSettings      `mapstructure:"include-cleaner"`
 	IncludeStyle        IncludeStyleSettings        `mapstructure:"include-style"`
@@ -31,14 +34,17 @@ type LintersSettings struct {
 	Misspell            MisspellSettings            `mapstructure:"misspell"`
 	NestingDepth        NestingDepthSettings        `mapstructure:"nesting-depth"`
 	Nolintlint          NolintlintSettings          `mapstructure:"nolintlint"`
+	PointerChecks       PointerChecksSettings       `mapstructure:"pointer-checks"`
 	RecursiveSuffix     RecursiveSuffixSettings     `mapstructure:"recursive-suffix"`
 	RepeatedLiterals    RepeatedLiteralsSettings    `mapstructure:"repeated-literals"`
 	SectionOrder        SectionOrderSettings        `mapstructure:"section-order"`
+	SingleExit          SingleExitSettings          `mapstructure:"single-exit"`
 	SwitchCases         SwitchCasesSettings         `mapstructure:"switch-cases"`
 	TodoComments        TodoCommentsSettings        `mapstructure:"todo-comments"`
 	TypedefStyle        TypedefStyleSettings        `mapstructure:"typedef-style"`
 	Whitespace          WhitespaceSettings          `mapstructure:"whitespace"`
 	Yoda                YodaSettings                `mapstructure:"yoda"`
+	ZeroInit            ZeroInitSettings            `mapstructure:"zero-init"`
 }
 
 // BannedAPISettings configures the banned-api linter.
@@ -474,4 +480,57 @@ type DoxygenSettings struct {
 	Place string `mapstructure:"place"`
 	// Bodies reports Doxygen comments in function bodies.
 	Bodies bool `mapstructure:"bodies"`
+}
+
+// GotoCleanupSettings configures the goto-cleanup linter.
+type GotoCleanupSettings struct {
+	// Labels are regexes for the allowed labels; empty allows all.
+	Labels []string `mapstructure:"labels"`
+	// ForwardOnly reports jumps back.
+	ForwardOnly bool `mapstructure:"forward-only"`
+	// EarlyExit reports a return in the cleanup before its end.
+	EarlyExit bool `mapstructure:"early-exit"`
+}
+
+// AllocStyleSettings configures the alloc-style linter.
+type AllocStyleSettings struct {
+	// NullAfterFree wants the pointer to be set right after it is freed.
+	NullAfterFree bool `mapstructure:"null-after-free"`
+	// NoCast reports casts of allocated memory in C.
+	NoCast bool `mapstructure:"no-cast"`
+	// Alloc and Free have the names of the functions.
+	Alloc []string `mapstructure:"alloc"`
+	Free  []string `mapstructure:"free"`
+}
+
+// ZeroInitSettings configures the zero-init linter.
+type ZeroInitSettings struct {
+	// Memset reports memset(&x, 0, sizeof(x)) right after the declaration of x.
+	Memset bool `mapstructure:"memset"`
+	// Uninitialized reports local arrays and structs without an initializer.
+	Uninitialized bool `mapstructure:"uninitialized"`
+}
+
+// SingleExitSettings configures the single-exit linter.
+type SingleExitSettings struct {
+	// Functions have the names of functions whose result must be released.
+	Functions []string `mapstructure:"functions"`
+}
+
+// PointerChecksSettings configures the pointer-checks linter.
+type PointerChecksSettings struct {
+	// Parameters checks the parameters of functions.
+	Parameters bool `mapstructure:"parameters"`
+	// Results checks variables that are set from the functions in Alloc.
+	Results bool `mapstructure:"results"`
+	// Alloc has the names of functions that may return NULL.
+	Alloc []string `mapstructure:"alloc"`
+	// IgnoreFunctions are regexes for the names of functions that are not checked.
+	IgnoreFunctions []string `mapstructure:"ignore-functions"`
+}
+
+// CommentedCodeSettings configures the commented-code linter.
+type CommentedCodeSettings struct {
+	// WholeFile also looks outside of function bodies, and for directives such as #define.
+	WholeFile bool `mapstructure:"whole-file"`
 }

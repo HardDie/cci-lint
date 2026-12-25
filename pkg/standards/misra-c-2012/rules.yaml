@@ -49,6 +49,7 @@ rules:
     title: "No disabled code left in comments"
     category: advisory
     coverage: none
+    note: To find such comments, enable commented-code.
   - id: "Dir 4.5"
     title: "Avoid names that look alike"
     category: advisory

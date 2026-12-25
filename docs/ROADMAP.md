@@ -222,12 +222,12 @@ Waves go from exact rules to heuristics; each one can be released alone.
 
 Measure false reports on the Stage 2 corpus before a release.
 
-- [ ] `goto-cleanup`: allowed labels, forward jumps only, no early exit from the cleanup
-- [ ] `alloc-style`: `NULL` after `free`, no cast of `malloc`
-- [ ] `zero-init`: `= {0}` instead of `memset`, arrays and structs without an initializer
-- [ ] `single-exit`: several `return` in functions that allocate or open
-- [ ] `pointer-checks`: pointers used without a `NULL` check, except in functions with a suffix
-- [ ] `commented-code`: comments that parse as code
+- [x] `goto-cleanup`: allowed labels, forward jumps only, no early exit from the cleanup
+- [x] `alloc-style`: `NULL` after `free`, no cast of `malloc`
+- [x] `zero-init`: `= {0}` instead of `memset`, arrays and structs without an initializer
+- [x] `single-exit`: several `return` in functions that allocate or open
+- [x] `pointer-checks`: pointers used without a `NULL` check, except in functions with a suffix
+- [x] `commented-code`: comments that parse as code
   - In function bodies by default; a setting for whole files, which also finds `#define` lines.
 
 ## Later

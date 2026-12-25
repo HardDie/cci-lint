@@ -2,8 +2,10 @@ version: "1"
 linters:
   default: none
   enable:
+    - alloc-style
     - banned-api
     - comment-style
+    - commented-code
     - condition-complexity
     - conditional-code
     - declaration-place
@@ -12,13 +14,17 @@ linters:
     - file-length
     - file-name
     - function-length
+    - goto-cleanup
     - header-guard
     - include-style
     - macro-style
+    - pointer-checks
     - section-order
+    - single-exit
     - switch-cases
     - typedef-style
     - yoda
+    - zero-init
   settings:
     banned-api:
       identifiers:
@@ -38,6 +44,8 @@ linters:
       pattern: ^[a-z_]+\.[ch]$
     function-length:
       loops: 2
+    goto-cleanup:
+      labels: [^out$]
     header-guard:
       name: "DEMO_{{PATH}}"
       roots: [include]
@@ -46,10 +54,15 @@ linters:
       arguments: true
       unknown-names: true
       constants: true
+    pointer-checks:
+      parameters: true
+      ignore-functions: [_unchecked$]
     typedef-style:
       forbid: []
       require: [struct]
       same-name: true
       no-keyword: true
+    zero-init:
+      uninitialized: true
 issues:
   uniq-by-line: false

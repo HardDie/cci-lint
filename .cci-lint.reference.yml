@@ -108,6 +108,23 @@ linters:
   disable: []
 
   settings:
+    alloc-style:
+      # Report a pointer that is not set, for example to NULL, right after it is freed.
+      # Default: true
+      null-after-free: true
+      # Report casts of allocated memory, in C only.
+      # Default: true
+      no-cast: true
+      # Functions that allocate memory.
+      # Default: [malloc, calloc, realloc]
+      alloc:
+        - malloc
+        - calloc
+        - realloc
+      # Functions that free their first argument.
+      # Default: [free]
+      free:
+        - free
     banned-api:
       # Add the built-in list of unsafe C functions, such as gets and strcpy.
       # Default: true
@@ -148,6 +165,10 @@ linters:
       # Default: [], all
       scripts:
         - Latin
+    commented-code:
+      # Also look outside of function bodies, and for directives such as #define.
+      # Default: false
+      whole-file: false
     condition-complexity:
       # Highest number of && and || in a condition.
       # Default: 3
@@ -240,6 +261,18 @@ linters:
       # Highest number of loops, nested ones included. 0 turns it off.
       # Default: 0
       loops: 3
+    goto-cleanup:
+      # Regexes for the labels that goto may use.
+      # Default: [], all
+      labels:
+        - ^(cleanup|out|err(or)?)(_[a-z0-9_]+)?$
+      # Report jumps back.
+      # Default: true
+      forward-only: true
+      # Report a return in the cleanup before its end: what comes after it is not cleaned up.
+      # Without "labels", only skipped calls that release something count, such as free and close.
+      # Default: true
+      early-exit: true
     header-guard:
       # any: either form. ifndef: #ifndef, #define and #endif. pragma-once: #pragma once.
       # Default: any
@@ -316,6 +349,22 @@ linters:
       # Report directives without linter names.
       # Default: false
       require-specific: false
+    pointer-checks:
+      # Check the parameters of functions. For projects where every function checks its pointers.
+      # Default: false
+      parameters: true
+      # Check variables that are set from the functions in "alloc".
+      # Default: true
+      results: true
+      # Functions that may return NULL.
+      # Default: [malloc, calloc, realloc, strdup, strndup, fopen]
+      alloc:
+        - malloc
+        - fopen
+      # Regexes for the names of functions that are not checked, because their callers do it.
+      # Default: []
+      ignore-functions:
+        - _unchecked$
     recursive-suffix:
       # End of the names of recursive functions.
       # Default: _r
@@ -346,6 +395,15 @@ linters:
         - globals
         - macros
         - functions
+    single-exit:
+      # Functions whose result must be released.
+      # A function that calls one of them may have only one return after the call. The return after
+      # a failed call does not count.
+      # Default: [malloc, calloc, realloc, strdup, strndup, fopen, fdopen, freopen, tmpfile, popen, open, socket, opendir, mmap]
+      functions:
+        - malloc
+        - fopen
+        - my_pool_get
     switch-cases:
       # Report declarations and other code before the first case: initializers there never run.
       # Default: true
@@ -400,6 +458,13 @@ linters:
       # never: x == 0, the constant is on the right of == and !=. always: 0 == x.
       # Default: never
       style: never
+    zero-init:
+      # Report memset with 0 of a local variable that could have the initializer {0}.
+      # Default: true
+      memset: true
+      # Report local arrays and structs without an initializer, also if a call fills them later.
+      # Default: false
+      uninitialized: true
     checkpatch:
       # scripts/checkpatch.pl of the Linux kernel, relative to this file. It needs perl.
       # Default: scripts/checkpatch.pl here or above, up to the git root; else checkpatch.pl on PATH.

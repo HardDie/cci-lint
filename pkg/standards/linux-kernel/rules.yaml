@@ -131,6 +131,7 @@ rules:
     title: One exit with goto where there is something to clean up, a direct return elsewhere
     category: style
     coverage: none
+    note: To find several exits after an allocation, enable single-exit.
   - id: 7b
     title: Labels say what the code after them does
     category: style
@@ -180,6 +181,7 @@ rules:
     title: Enums for related constants
     category: style
     coverage: none
+    note: To find constants in macros, set constants of macro-style.
   - id: 12c
     title: Inline functions rather than macros like functions
     category: style
@@ -199,6 +201,7 @@ rules:
     title: Macros use no outer local variables, are not assigned to, and avoid clashes of names
     category: style
     coverage: none
+    note: To find outer names, set unknown-names of macro-style.
   - id: 12g
     title: Parentheses around expressions in macros and their parameters
     category: style
@@ -222,7 +225,7 @@ rules:
     title: No cast of the result of an allocation, no message of its own when it fails
     category: style
     coverage: none
-    note: The checkpatch linter finds some (UNNECESSARY_CASTS, OOM_MESSAGE).
+    note: The checkpatch linter finds some (UNNECESSARY_CASTS, OOM_MESSAGE). To find casts of malloc, enable alloc-style.
   - id: "15"
     title: Inline only for functions of about three lines
     category: style
@@ -252,6 +255,7 @@ rules:
     title: Conditional compilation in headers rather than in sources, and around whole functions
     category: style
     coverage: none
+    note: To find it in functions, enable conditional-code.
   - id: 21b
     title: A comment with the condition after the end of a long conditional block
     category: style

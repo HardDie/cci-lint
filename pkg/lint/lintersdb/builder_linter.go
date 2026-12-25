@@ -2,11 +2,13 @@ package lintersdb
 
 import (
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
+	"github.com/HardDie/cci-lint/pkg/cclinters/allocstyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/bannedapi"
 	"github.com/HardDie/cci-lint/pkg/cclinters/checkpatch"
 	"github.com/HardDie/cci-lint/pkg/cclinters/clangtidy"
 	"github.com/HardDie/cci-lint/pkg/cclinters/classheader"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cognitive"
+	"github.com/HardDie/cci-lint/pkg/cclinters/commentedcode"
 	"github.com/HardDie/cci-lint/pkg/cclinters/commentstyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/compilerwarnings"
 	"github.com/HardDie/cci-lint/pkg/cclinters/conditionalcode"
@@ -23,6 +25,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/floatliteral"
 	"github.com/HardDie/cci-lint/pkg/cclinters/functionheader"
 	"github.com/HardDie/cci-lint/pkg/cclinters/functionlength"
+	"github.com/HardDie/cci-lint/pkg/cclinters/gotocleanup"
 	"github.com/HardDie/cci-lint/pkg/cclinters/headerguard"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includecleaner"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includestyle"
@@ -34,15 +37,18 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/nestingdepth"
 	"github.com/HardDie/cci-lint/pkg/cclinters/nolintlint"
 	"github.com/HardDie/cci-lint/pkg/cclinters/overloads"
+	"github.com/HardDie/cci-lint/pkg/cclinters/pointerchecks"
 	"github.com/HardDie/cci-lint/pkg/cclinters/recursivesuffix"
 	"github.com/HardDie/cci-lint/pkg/cclinters/repeatedliterals"
 	"github.com/HardDie/cci-lint/pkg/cclinters/sectionorder"
+	"github.com/HardDie/cci-lint/pkg/cclinters/singleexit"
 	"github.com/HardDie/cci-lint/pkg/cclinters/switchcases"
 	"github.com/HardDie/cci-lint/pkg/cclinters/todocomments"
 	"github.com/HardDie/cci-lint/pkg/cclinters/typedefstyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/voidparams"
 	"github.com/HardDie/cci-lint/pkg/cclinters/whitespace"
 	"github.com/HardDie/cci-lint/pkg/cclinters/yoda"
+	"github.com/HardDie/cci-lint/pkg/cclinters/zeroinit"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 )
@@ -69,6 +75,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 	settings := &cfg.Linters.Settings
 
 	return []*linter.Config{
+		native(allocstyle.New(&settings.AllocStyle), "allocstyle").
+			WithSince("v0.2.0"),
 		native(bannedapi.New(&settings.BannedAPI), "bannedapi").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
@@ -88,6 +96,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
 		native(commentstyle.New(&settings.CommentStyle), "commentstyle").
+			WithSince("v0.2.0"),
+		native(commentedcode.New(&settings.CommentedCode), "commentedcode").
 			WithSince("v0.2.0"),
 		// It runs the compiler of the user, which is not a managed tool.
 		linter.NewConfig(compilerwarnings.New(&settings.CompilerWarnings)).
@@ -133,6 +143,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(functionlength.New(&settings.FunctionLength), "functionlength").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(gotocleanup.New(&settings.GotoCleanup), "gotocleanup").
+			WithSince("v0.2.0"),
 		native(headerguard.New(&settings.HeaderGuard), "headerguard").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
@@ -161,12 +173,16 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithGroups(config.GroupFast),
 		native(overloads.New(), "overloads").
 			WithSince("v0.1.0"),
+		native(pointerchecks.New(&settings.PointerChecks), "pointerchecks").
+			WithSince("v0.2.0"),
 		native(recursivesuffix.New(&settings.RecursiveSuffix), "recursivesuffix").
 			WithSince("v0.1.0"),
 		native(repeatedliterals.New(&settings.RepeatedLiterals), "repeatedliterals").
 			WithSince("v0.2.0").
 			WithGroups(config.GroupFast),
 		native(sectionorder.New(&settings.SectionOrder), "sectionorder").
+			WithSince("v0.2.0"),
+		native(singleexit.New(&settings.SingleExit), "singleexit").
 			WithSince("v0.2.0"),
 		native(switchcases.New(&settings.SwitchCases), "switchcases").
 			WithSince("v0.2.0"),
@@ -181,6 +197,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
 		native(yoda.New(&settings.Yoda), "yoda").
+			WithSince("v0.2.0"),
+		native(zeroinit.New(&settings.ZeroInit), "zeroinit").
 			WithSince("v0.2.0"),
 		// Last, also in the config schema: it judges the directives for the others.
 		native(nolintlint.New(&settings.Nolintlint), "nolintlint").

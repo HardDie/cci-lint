@@ -279,6 +279,34 @@ var Analyzer = &ccanalysis.Analyzer{
     6. `macro-style` does not expand macros, and knows only those of the file.
        1. `arguments` is quiet if the macro uses the argument exactly once.
        2. `unknown-names` also reports globals of other headers.
+40. More linters of item 24: heuristics.
+    1. `alloc-style`, `commented-code`, `goto-cleanup`.
+    2. `pointer-checks`, `single-exit`, `zero-init`.
+41. What they check, and how sure they are.
+    1. They follow the source order or the statements, not the values.
+    2. False reports were measured on the Stage 2 corpus: `docs/spikes/stage-15-heuristics.md`.
+    3. Two settings are off by default, as few of their reports are bugs.
+       1. `zero-init` `uninitialized` and `pointer-checks` `parameters`.
+    4. `single-exit` counts returns after the call, not all of them.
+       1. The return after a failed call does not count.
+    5. `goto-cleanup` `early-exit` needs `labels` to see all cleanups.
+       1. Else only skipped calls such as `free` and `close` count.
+    6. `zero-init` has no fix: `{0}` need not clear the padding.
+42. Checks of the scripts next to ours.
+
+| Ours | `checkpatch.pl` | MISRA addon | Difference |
+|---|---|---|---|
+| `yoda` | `CONSTANT_COMPARISON` | | The script knows `never` only |
+| `comment-style` `marks` | `C99_COMMENTS` | | The script knows `block` only |
+| `macro-style` `parentheses` | `MACRO_ARG_PRECEDENCE` | 20.7 | They do not check the whole replacement |
+| `macro-style` `arguments` | `MACRO_ARG_REUSE` | | The script looks at the definition, not at the uses |
+| `declaration-place` | `AVOID_EXTERNS` | | The script does not look at bodies in headers |
+| `alloc-style` `no-cast` | `UNNECESSARY_CASTS` | | The script knows the kernel functions too |
+| `switch-cases` | | 16.3 | The addon does not look at code before the first case |
+| `goto-cleanup` | | 15.1, 15.2 | The addon has no rule for labels and early exits |
+| `single-exit` | | 15.5 | The addon reports every function with two returns |
+    1. No script check covers one of ours in full.
+    2. The presets do not enable ours; notes in the coverage maps name them.
 
 ## Consequences
 

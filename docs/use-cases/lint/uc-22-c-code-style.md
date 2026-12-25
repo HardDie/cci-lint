@@ -39,6 +39,12 @@
 15. Doxygen comments and their place: `doxygen`.
 16. `//` or `/* */`, and letters in comments: `comment-style`.
 17. Parentheses, arguments, names and constants of macros: `macro-style`.
+18. Labels and direction of `goto`: `goto-cleanup`.
+19. Pointers after `free`, casts of `malloc`: `alloc-style`.
+20. Initializers instead of `memset`: `zero-init`.
+21. One exit in functions that allocate or open: `single-exit`.
+22. Checks for `NULL`: `pointer-checks`.
+23. Code in comments: `commented-code`.
 
 ## Postconditions
 

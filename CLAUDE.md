@@ -14,7 +14,8 @@
    6. Stage 11 done: plugins, `google` preset.
    7. Stage 12 done: result cache, scheduling, tool timeouts.
    8. Stage 14 done: MISRA C, CERT C and Linux kernel presets.
-   9. Next work: Stage 15; Stage 13 is optional.
+   9. Stage 15 done: C style linters.
+   10. Next work: Stage 13, which is optional.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.

@@ -142,6 +142,30 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "alloc-style": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "null-after-free": {
+                  "description": "Report a pointer that is not set right after it is freed.",
+                  "type": "boolean"
+                },
+                "no-cast": {
+                  "description": "Report casts of allocated memory, in C only.",
+                  "type": "boolean"
+                },
+                "alloc": {
+                  "description": "Functions that allocate memory.",
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "free": {
+                  "description": "Functions that free their first argument.",
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
             "banned-api": {
               "type": "object",
               "additionalProperties": false,
@@ -221,6 +245,16 @@
                   "description": "Highest allowed cognitive complexity of a function.",
                   "type": "integer",
                   "minimum": 1
+                }
+              }
+            },
+            "commented-code": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "whole-file": {
+                  "description": "Also look outside of function bodies, and for directives such as #define.",
+                  "type": "boolean"
                 }
               }
             },
@@ -402,6 +436,25 @@
                 }
               }
             },
+            "goto-cleanup": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "labels": {
+                  "description": "Regexes for the labels that goto may use. Empty allows all.",
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/textRegex" }
+                },
+                "forward-only": {
+                  "description": "Report jumps back.",
+                  "type": "boolean"
+                },
+                "early-exit": {
+                  "description": "Report a return in the cleanup before its end. Without labels, only skipped calls that release something count.",
+                  "type": "boolean"
+                }
+              }
+            },
             "header-guard": {
               "type": "object",
               "additionalProperties": false,
@@ -560,6 +613,30 @@
                 }
               }
             },
+            "pointer-checks": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "parameters": {
+                  "description": "Check the parameters of functions.",
+                  "type": "boolean"
+                },
+                "results": {
+                  "description": "Check variables that are set from the functions in alloc.",
+                  "type": "boolean"
+                },
+                "alloc": {
+                  "description": "Functions that may return NULL.",
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "ignore-functions": {
+                  "description": "Regexes for the names of functions that are not checked.",
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/textRegex" }
+                }
+              }
+            },
             "recursive-suffix": {
               "type": "object",
               "additionalProperties": false,
@@ -608,6 +685,17 @@
                   "type": "array",
                   "uniqueItems": true,
                   "items": { "enum": ["includes", "constants", "types", "globals", "macros", "prototypes", "functions"] }
+                }
+              }
+            },
+            "single-exit": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "functions": {
+                  "description": "Functions whose result must be released. A function that calls one of them may have only one return after the call; the one after a failed call does not count.",
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
                 }
               }
             },
@@ -700,6 +788,20 @@
                 "style": {
                   "description": "never: the constant is on the right of == and !=. always: it is on the left.",
                   "enum": ["never", "always"]
+                }
+              }
+            },
+            "zero-init": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "memset": {
+                  "description": "Report memset with 0 of a variable that could have an initializer.",
+                  "type": "boolean"
+                },
+                "uninitialized": {
+                  "description": "Report local arrays and structs without an initializer, also if a call fills them later.",
+                  "type": "boolean"
                 }
               }
             },
@@ -1099,12 +1201,14 @@
     "linterName": {
       "description": "Name of a built-in linter.",
       "enum": [
+        "alloc-style",
         "banned-api",
         "checkpatch",
         "class-header",
         "clang-tidy",
         "cognitive",
         "comment-style",
+        "commented-code",
         "compiler-warnings",
         "condition-complexity",
         "conditional-code",
@@ -1120,6 +1224,7 @@
         "float-literal",
         "function-header",
         "function-length",
+        "goto-cleanup",
         "header-guard",
         "include-cleaner",
         "include-style",
@@ -1130,15 +1235,18 @@
         "misspell",
         "nesting-depth",
         "overloads",
+        "pointer-checks",
         "recursive-suffix",
         "repeated-literals",
         "section-order",
+        "single-exit",
         "switch-cases",
         "todo-comments",
         "typedef-style",
         "void-params",
         "whitespace",
         "yoda",
+        "zero-init",
         "nolintlint"
       ]
     },

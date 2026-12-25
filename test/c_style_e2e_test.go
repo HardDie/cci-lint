@@ -11,7 +11,7 @@ import (
 func TestRun_CStyle(t *testing.T) {
 	dir := copyProject(t, "c-style")
 
-	r := cciLint(t, dir, "run", "include/list.h", "src/list.c")
+	r := cciLint(t, dir, "run", "include/list.h", "src/list.c", "src/copy.c")
 	assert.Equal(t, 0, r.code, r.stdout+r.stderr)
 
 	r = cciLint(t, dir, "run")
