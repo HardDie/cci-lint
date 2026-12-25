@@ -22,6 +22,8 @@ var (
 	// harmless matches the driver errors after which clang-tidy still checks the file.
 	harmless = regexp.MustCompile(
 		`^(` + unknownArgument + `|unsupported (argument|option)|invalid (argument|value)|unable to load plugin)`)
+	// configWarning is about an option of a check. It has no position, and the default is used.
+	configWarning = regexp.MustCompile(`(?m)^warning: (.*?) \[clang-tidy-config\]\r?$`)
 	// tooManyErrors ends a list of errors in the code.
 	tooManyErrors = regexp.MustCompile(`^too many errors`)
 	// badConfig is on stderr; the exit code is 0 if there are checks on the command line.
@@ -35,6 +37,8 @@ type report struct {
 	issues []result.Issue
 	// ignoredFlags are messages about flags that clang-tidy could not use.
 	ignoredFlags []string
+	// configWarnings are messages about bad values of options.
+	configWarnings []string
 }
 
 // parse reads the output of a run whose paths are relative to dir.
@@ -63,6 +67,10 @@ func parse(out *toolrun.Output, dir string) (report, error) {
 		if issue, ok := toIssue(&d); ok {
 			r.issues = append(r.issues, issue)
 		}
+	}
+
+	for _, m := range configWarning.FindAllSubmatch(out.Stdout, -1) {
+		r.configWarnings = append(r.configWarnings, string(m[1]))
 	}
 
 	var fatal []string

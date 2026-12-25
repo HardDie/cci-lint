@@ -139,7 +139,7 @@ tools:
     6. To undo a base define, add `-UNAME` to `extra-args`.
     7. Nothing is set by default, standards included.
 11. `linters.settings` of external linters.
-    1. `clang-tidy`: `checks`, `config-file`.
+    1. `clang-tidy`: `checks`, `config-file`, `check-options`.
     2. `compiler-warnings`: `compiler`, `flags`.
     3. `cppcheck`: `enable`, `inconclusive`, `suppress`.
     4. `include-cleaner`: `unused`, `missing`, `ignore-headers`.
@@ -151,6 +151,20 @@ tools:
     1. `sets`: built-in lists, `windows` by default.
     2. `known`: the project's own macros.
     3. `config verify` checks both.
+14. `presets` ([010](010-first-style-preset.md)).
+    1. Each is a config file inside the binary: `pkg/config/presets/`.
+    2. Order: defaults, presets as listed, config file, CLI flags.
+    3. Tables merge key by key; other values are replaced.
+    4. These lists are added to, not replaced.
+       1. `enable` and `disable` of linters and formatters.
+       2. `linters.exclusions.paths` and `rules`.
+       3. `checks` of clang-tidy.
+    5. `disable` in the config beats `enable` in a preset, and the reverse.
+15. `-E` and `-D` beat `enable` and `disable` of the config.
+16. `formatters.disable` exists for formatters that a preset enables.
+17. `fallback-style` of clang-format also takes `{key: value, ...}`.
+    1. A `.clang-format` still wins over it.
+18. `clang-tidy.check-options` adds options of checks; they win over `.clang-tidy`.
 
 ## Consequences
 

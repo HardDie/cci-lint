@@ -1,0 +1,75 @@
+# id Software "Doom 3 Code Style Conventions", see docs/architecture/010-first-style-preset.md.
+version: "1"
+
+run:
+  macros:
+    sets: [windows, idtech]
+
+linters:
+  enable:
+    - clang-tidy
+    - class-header
+    - file-name
+    - float-literal
+    - function-header
+    - member-order
+    - overloads
+    - recursive-suffix
+  settings:
+    clang-tidy:
+      checks:
+        - readability-identifier-naming
+        - readability-make-member-function-const
+        - cppcoreguidelines-pro-type-const-cast
+      check-options:
+        readability-identifier-naming.FunctionCase: CamelCase
+        # A subsystem may stand in front, as in R_RenderView, and _r marks recursion.
+        readability-identifier-naming.FunctionIgnoredRegexp: ^([A-Z][A-Za-z0-9]*_)?[A-Z][A-Za-z0-9]*(_r)?$
+        readability-identifier-naming.MethodCase: CamelCase
+        readability-identifier-naming.MethodIgnoredRegexp: ^[A-Z][A-Za-z0-9]*_r$
+        readability-identifier-naming.VariableCase: camelBack
+        readability-identifier-naming.ParameterCase: camelBack
+        readability-identifier-naming.MemberCase: camelBack
+        # The document has no rule for constants; id writes most of them in upper case.
+        readability-identifier-naming.ConstantCase: aNy_CasE
+        readability-identifier-naming.ConstantParameterCase: camelBack
+        readability-identifier-naming.ClassCase: CamelCase
+        readability-identifier-naming.ClassPrefix: id
+        readability-identifier-naming.StructCase: camelBack
+        readability-identifier-naming.StructSuffix: _t
+        # The tag of "typedef struct foo_s { ... } foo_t".
+        readability-identifier-naming.StructIgnoredRegexp: ^[a-z][A-Za-z0-9]*_s$
+        readability-identifier-naming.EnumCase: camelBack
+        readability-identifier-naming.EnumSuffix: _t
+        readability-identifier-naming.EnumIgnoredRegexp: ^[a-z][A-Za-z0-9]*_e$
+        readability-identifier-naming.TypedefCase: camelBack
+        readability-identifier-naming.TypedefSuffix: _t
+        readability-identifier-naming.EnumConstantCase: UPPER_CASE
+        readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+        # Include guards: __WINDING_H__.
+        readability-identifier-naming.MacroDefinitionIgnoredRegexp: ^_+[A-Z0-9_]*$
+    file-name:
+      class-prefix: id
+    line-length:
+      tab-width: 4
+
+formatters:
+  enable: [clang-format]
+  settings:
+    clang-format:
+      # A .clang-format of the project wins.
+      fallback-style: >-
+        {
+        BasedOnStyle: LLVM,
+        UseTab: Always, TabWidth: 4, IndentWidth: 4, ContinuationIndentWidth: 4,
+        AccessModifierOffset: -4, IndentCaseLabels: true, ColumnLimit: 0,
+        BreakBeforeBraces: Attach,
+        SpacesInParens: Custom,
+        SpacesInParensOptions: {InConditionalStatements: true, InCStyleCasts: false, InEmptyParentheses: false, Other: true},
+        SpaceBeforeParens: ControlStatements,
+        QualifierAlignment: Left, PointerAlignment: Right,
+        AlignConsecutiveDeclarations: {Enabled: true, AlignFunctionDeclarations: false},
+        AllowShortFunctionsOnASingleLine: Inline, AllowShortIfStatementsOnASingleLine: Never,
+        AllowShortLoopsOnASingleLine: false, AllowShortBlocksOnASingleLine: Never,
+        MaxEmptyLinesToKeep: 2, SortIncludes: Never, ReflowComments: Never
+        }

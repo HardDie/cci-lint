@@ -93,6 +93,10 @@ func TestRun_Fix(t *testing.T) {
 		},
 		{name: "no file"},
 		{name: "not yaml", stdout: first, yaml: "\t{"},
+		{
+			name: "rename", stdout: line("a.c", 1, 9, "readability-identifier-naming"),
+			yaml: export(diag{"a.c", 8, "readability-identifier-naming", [][4]any{{"a.c", 8, 4, "nullptr"}}}),
+		},
 		{name: "other check", stdout: line("a.c", 1, 9, "y-null"), yaml: export(null)},
 		{name: "other place", stdout: line("a.c", 2, 9, "x-null"), yaml: export(null)},
 		{name: "not agreeing", stdout: first, yaml: export(null, diag{"a.c", 8, "x-null", [][4]any{{"a.c", 8, 4, "0"}}})},

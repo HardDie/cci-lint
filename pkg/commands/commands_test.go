@@ -113,6 +113,28 @@ func TestRun_Flags(t *testing.T) {
 	assert.Contains(t, errOut, `unknown linter "nope"`)
 }
 
+func TestRun_FlagsWinOverConfig(t *testing.T) {
+	dir := project(t, map[string]string{
+		".cci-lint.yml": "version: \"1\"\nlinters: {default: none, enable: [line-length]}\n",
+		"a.c":           longLine,
+	})
+
+	code, _, errOut := run("run", "-D", "line-length")
+	assert.Equal(t, exitcodes.Failure, code)
+	assert.Contains(t, errOut, "no linters enabled")
+
+	writeFiles(t, dir, map[string]string{
+		".cci-lint.yml": "version: \"1\"\nlinters: {default: none, disable: [line-length]}\n",
+	})
+
+	code, _, errOut = run("run", "-E", "line-length")
+	assert.Equal(t, exitcodes.Success, code, errOut)
+
+	code, _, errOut = run("run", "-E", "line-length", "-D", "line-length")
+	assert.Equal(t, exitcodes.Failure, code)
+	assert.Contains(t, errOut, "both enabled and disabled")
+}
+
 func TestRun_IssuesExitCode(t *testing.T) {
 	project(t, map[string]string{
 		".cci-lint.yml": "version: \"1\"\nlinters:\n  settings:\n    line-length:\n      max: 10\n",

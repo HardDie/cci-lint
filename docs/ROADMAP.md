@@ -95,11 +95,11 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 8. `idtech` preset
 
-- [ ] Preset mechanism (`presets:` key)
-- [ ] `idtech` preset ([ADR 010](architecture/010-first-style-preset.md))
-- [ ] E2E fixture in id style
-- [ ] Native rules: `recursive-suffix`, `float-literal`, `void-params`
-- [ ] Native rules: `function-header`, `class-header`, `member-order`, `overloads`, `file-name`
+- [x] Preset mechanism (`presets:` key)
+- [x] `idtech` preset ([ADR 010](architecture/010-first-style-preset.md))
+- [x] E2E fixture in id style
+- [x] Native rules: `recursive-suffix`, `float-literal`, `void-params`
+- [x] Native rules: `function-header`, `class-header`, `member-order`, `overloads`, `file-name`
 
 ## Stage 9. Output formats
 

@@ -6,14 +6,22 @@ line-length: Reports lines longer than the limit. [standard, fast]
 
 Disabled by your configuration linters:
 banned-api: Reports calls of unsafe or unwanted functions and includes of unwanted headers. [fast]
+class-header: Checks that classes start with the standard header comment.
 cognitive: Reports functions with a high cognitive complexity. [fast]
 cyclomatic: Reports functions with a high cyclomatic complexity. [fast]
 file-header: Checks that files start with a comment that matches a template. [fast]
+file-name: Checks that files are named after the class in them.
+float-literal: Reports floating-point literals without a suffix or a digit next to the point.
+function-header: Checks that functions start with the standard header comment.
 function-length: Reports functions that are too long. [fast]
 header-guard: Reports headers without a working include guard. [fast]
 include-cleaner: Finds unused and missing includes with clang-include-cleaner.
+member-order: Checks the order of class members.
 misspell: Reports commonly misspelled English words in comments and strings. [fast]
 nesting-depth: Reports functions with deeply nested control statements. [fast]
+overloads: Reports overloaded functions, except for const twins.
+recursive-suffix: Checks that the names of recursive functions have a suffix.
 todo-comments: Reports comments that start with TODO, FIXME and similar keywords. [fast]
+void-params: Reports empty parameter lists that are not written (void).
 whitespace: Reports trailing white space, blank lines at the edges of blocks and wrong ends of files. [fast]
 nolintlint: Reports nolint directives that are malformed, unknown, unused or without a reason. [fast]

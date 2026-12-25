@@ -15,3 +15,4 @@
 | UC-11 | Format the code | `pkg/ccformatters` | Implemented | [uc-11-format-code.md](format/uc-11-format-code.md) |
 | UC-12 | Fix issues automatically | `pkg/result/processors` | Implemented | [uc-12-fix-issues.md](lint/uc-12-fix-issues.md) |
 | UC-13 | Filter issues by config | `pkg/result/processors` | Implemented | [uc-13-filter-issues.md](lint/uc-13-filter-issues.md) |
+| UC-14 | Use a style preset | `pkg/config` | Implemented | [uc-14-use-preset.md](config/uc-14-use-preset.md) |

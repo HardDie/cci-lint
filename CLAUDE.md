@@ -9,8 +9,8 @@
    1. Stage 1 (skeleton) done; see `docs/ROADMAP.md`.
    2. Stage 2 (tree-sitter spike) done.
    3. cgo CI on 3 OS is green on GitHub.
-   4. Stages 3 to 7 done.
-   5. Next work: Stage 8, `idtech` preset.
+   4. Stages 3 to 8 done.
+   5. Next work: Stage 9, output formats.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -58,6 +58,7 @@
    1. The JSON Schema is strict: unknown keys fail.
    2. A new config key needs the struct field, schema entry and reference entry together.
    3. `TestReferenceConfigIsValid` and `TestBuiltinLintersMatchSchema` catch drift.
+   4. Presets are config files in `pkg/config/presets/`: ADR 006 item 14.
 
 9. cgo
    1. `pkg/ccsyntax` links tree-sitter through cgo.

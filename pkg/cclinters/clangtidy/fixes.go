@@ -260,6 +260,10 @@ func (s sources) byPosition(diagnostics []exportedDiagnostic) map[result.Positio
 	return res
 }
 
+// renameCheck gives things new names. Files that are not linted, or that declare them again, would
+// keep the old ones, and nothing here knows about those files.
+const renameCheck = "readability-identifier-naming"
+
 // fixFor returns the fix of issue from the diagnostics at its position, or nil if there is none,
 // or none that is surely right.
 func (s sources) fixFor(issue *result.Issue, at []*exportedDiagnostic) *result.Fix {
@@ -268,6 +272,10 @@ func (s sources) fixFor(issue *result.Issue, at []*exportedDiagnostic) *result.F
 	for _, d := range at {
 		if !matches(issue.Text, d) {
 			continue
+		}
+
+		if d.Name == renameCheck {
+			return nil
 		}
 
 		next := s.convert(issue.Pos.Filename, d.Message.Replacements)

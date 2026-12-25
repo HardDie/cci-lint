@@ -3,6 +3,7 @@ package commands
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/spf13/pflag"
@@ -30,12 +31,21 @@ func (f *lintersFlags) apply(fs *pflag.FlagSet, cfg *config.Config) {
 	}
 
 	if fs.Changed("enable") {
+		cfg.Linters.Disable = without(cfg.Linters.Disable, f.enable)
 		cfg.Linters.Enable = append(cfg.Linters.Enable, f.enable...)
 	}
 
 	if fs.Changed("disable") {
+		// A linter named by both flags stays an error.
+		cfg.Linters.Enable = slices.DeleteFunc(cfg.Linters.Enable, func(name string) bool {
+			return slices.Contains(f.disable, name) && !slices.Contains(f.enable, name)
+		})
 		cfg.Linters.Disable = append(cfg.Linters.Disable, f.disable...)
 	}
+}
+
+func without(names, drop []string) []string {
+	return slices.DeleteFunc(names, func(name string) bool { return slices.Contains(drop, name) })
 }
 
 // issuesFlags are the flags for "issues" in the config.

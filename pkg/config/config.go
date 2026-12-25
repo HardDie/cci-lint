@@ -8,7 +8,9 @@ const Version = "1"
 
 // Config is the whole configuration file (see ADR 006).
 type Config struct {
-	Version    string     `mapstructure:"version"`
+	Version string `mapstructure:"version"`
+	// Presets are bundles of settings under the ones of the file; the loader has already applied them.
+	Presets    []string   `mapstructure:"presets"`
 	Run        Run        `mapstructure:"run"`
 	Linters    Linters    `mapstructure:"linters"`
 	Tools      Tools      `mapstructure:"tools"`
@@ -34,13 +36,18 @@ func NewDefault() *Config {
 		Linters: Linters{
 			Default: GroupStandard,
 			Settings: LintersSettings{
-				BannedAPI:        BannedAPISettings{UseDefault: true},
-				Cognitive:        ComplexitySettings{Max: 30},
-				Cyclomatic:       ComplexitySettings{Max: 30},
-				FunctionLength:   FunctionLengthSettings{Lines: 80, Statements: 50, IgnoreComments: true},
-				HeaderGuard:      HeaderGuardSettings{Style: HeaderGuardAny},
+				BannedAPI:      BannedAPISettings{UseDefault: true},
+				Cognitive:      ComplexitySettings{Max: 30},
+				Cyclomatic:     ComplexitySettings{Max: 30},
+				FloatLiteral:   FloatLiteralSettings{Suffix: true, Digits: true},
+				FunctionLength: FunctionLengthSettings{Lines: 80, Statements: 50, IgnoreComments: true},
+				HeaderGuard:    HeaderGuardSettings{Style: HeaderGuardAny},
+				MemberOrder: MemberOrderSettings{
+					Access: []string{"public", "protected", "private"}, FriendsFirst: true, Variables: VariablesFirst,
+				},
 				NestingDepth:     NestingDepthSettings{Max: 5},
 				Nolintlint:       NolintlintSettings{Unused: true},
+				RecursiveSuffix:  RecursiveSuffixSettings{Suffix: "_r"},
 				TodoComments:     TodoCommentsSettings{Keywords: []string{"TODO", "FIXME", "XXX"}},
 				Whitespace:       WhitespaceSettings{Trailing: true, FinalNewline: true, BlockEdges: true},
 				CompilerWarnings: CompilerWarningsSettings{Flags: []string{"-Wall", "-Wextra"}},

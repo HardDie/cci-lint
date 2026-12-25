@@ -4,19 +4,27 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/cclinters/bannedapi"
 	"github.com/HardDie/cci-lint/pkg/cclinters/clangtidy"
+	"github.com/HardDie/cci-lint/pkg/cclinters/classheader"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cognitive"
 	"github.com/HardDie/cci-lint/pkg/cclinters/compilerwarnings"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cppcheck"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cyclomatic"
 	"github.com/HardDie/cci-lint/pkg/cclinters/fileheader"
+	"github.com/HardDie/cci-lint/pkg/cclinters/filename"
+	"github.com/HardDie/cci-lint/pkg/cclinters/floatliteral"
+	"github.com/HardDie/cci-lint/pkg/cclinters/functionheader"
 	"github.com/HardDie/cci-lint/pkg/cclinters/functionlength"
 	"github.com/HardDie/cci-lint/pkg/cclinters/headerguard"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includecleaner"
 	"github.com/HardDie/cci-lint/pkg/cclinters/linelength"
+	"github.com/HardDie/cci-lint/pkg/cclinters/memberorder"
 	"github.com/HardDie/cci-lint/pkg/cclinters/misspell"
 	"github.com/HardDie/cci-lint/pkg/cclinters/nestingdepth"
 	"github.com/HardDie/cci-lint/pkg/cclinters/nolintlint"
+	"github.com/HardDie/cci-lint/pkg/cclinters/overloads"
+	"github.com/HardDie/cci-lint/pkg/cclinters/recursivesuffix"
 	"github.com/HardDie/cci-lint/pkg/cclinters/todocomments"
+	"github.com/HardDie/cci-lint/pkg/cclinters/voidparams"
 	"github.com/HardDie/cci-lint/pkg/cclinters/whitespace"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
@@ -31,6 +39,8 @@ func NewLinterBuilder() *LinterBuilder {
 }
 
 // Build returns every built-in linter configured from cfg.
+//
+// Linters for one code style are in no group: they are for presets and "enable".
 //
 // Keep entries in alphabetical order; nolintlint, once added, goes last.
 // When a linter is added, WithSince must be the next minor version of cci-lint.
@@ -51,6 +61,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithCompilerFlags().
 			WithTools("clang-tidy").
 			WithURL("https://clang.llvm.org/extra/clang-tidy/"),
+		native(classheader.New(), "classheader").
+			WithSince("v0.1.0"),
 		native(cognitive.New(&settings.Cognitive), "cognitive").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
@@ -72,6 +84,12 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(fileheader.New(&settings.FileHeader), "fileheader").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(filename.New(&settings.FileName), "filename").
+			WithSince("v0.1.0"),
+		native(floatliteral.New(&settings.FloatLiteral), "floatliteral").
+			WithSince("v0.1.0"),
+		native(functionheader.New(&settings.FunctionHeader), "functionheader").
+			WithSince("v0.1.0"),
 		native(functionlength.New(&settings.FunctionLength), "functionlength").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
@@ -87,15 +105,23 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(linelength.New(&settings.LineLength), "linelength").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupStandard, config.GroupFast),
+		native(memberorder.New(&settings.MemberOrder), "memberorder").
+			WithSince("v0.1.0"),
 		native(misspell.New(&settings.Misspell), "misspell").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
 		native(nestingdepth.New(&settings.NestingDepth), "nestingdepth").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(overloads.New(), "overloads").
+			WithSince("v0.1.0"),
+		native(recursivesuffix.New(&settings.RecursiveSuffix), "recursivesuffix").
+			WithSince("v0.1.0"),
 		native(todocomments.New(&settings.TodoComments), "todocomments").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(voidparams.New(), "voidparams").
+			WithSince("v0.1.0"),
 		native(whitespace.New(&settings.Whitespace), "whitespace").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),

@@ -12,6 +12,12 @@
       "type": "string",
       "enum": ["1"]
     },
+    "presets": {
+      "description": "Bundles of settings. A later one wins over an earlier one, and this file over all of them.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["idtech"] }
+    },
     "run": {
       "type": "object",
       "additionalProperties": false,
@@ -224,6 +230,45 @@
                 }
               }
             },
+            "file-name": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "class-prefix": {
+                  "description": "Start of class names that file names leave out.",
+                  "type": "string"
+                },
+                "ignore-case": {
+                  "description": "Accept file names that differ from the class only in case.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "float-literal": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "suffix": {
+                  "description": "Report floating-point literals without a suffix.",
+                  "type": "boolean"
+                },
+                "digits": {
+                  "description": "Report a point without a digit on each side.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "function-header": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "min-lines": {
+                  "description": "Lowest number of lines between the braces for which a header is needed.",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
             "function-length": {
               "type": "object",
               "additionalProperties": false,
@@ -255,6 +300,26 @@
                     "ifndef",
                     "pragma-once"
                   ]
+                }
+              }
+            },
+            "member-order": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "access": {
+                  "description": "Order of the access levels. One that is not named may stand anywhere.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["public", "protected", "private"] }
+                },
+                "friends-first": {
+                  "description": "Friends stand before all other members.",
+                  "type": "boolean"
+                },
+                "variables": {
+                  "description": "Where variables stand in an access level, compared to the methods.",
+                  "enum": ["first", "last", "any"]
                 }
               }
             },
@@ -323,6 +388,17 @@
                 }
               }
             },
+            "recursive-suffix": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "suffix": {
+                  "description": "End of the names of recursive functions.",
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
             "todo-comments": {
               "type": "object",
               "additionalProperties": false,
@@ -374,6 +450,12 @@
                   "description": "File to use instead of the nearest .clang-tidy, relative to the config file.",
                   "type": "string",
                   "minLength": 1
+                },
+                "check-options": {
+                  "description": "Options of checks, as check.Option: value. They win over the ones of .clang-tidy.",
+                  "type": "object",
+                  "propertyNames": { "pattern": "^[^\\s.]+(\\.[^\\s.]+)+$" },
+                  "additionalProperties": { "type": ["string", "number", "boolean"] }
                 }
               }
             },
@@ -502,6 +584,12 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/formatterName" }
         },
+        "disable": {
+          "description": "Formatters to turn off that a preset enables.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/formatterName" }
+        },
         "settings": {
           "type": "object",
           "additionalProperties": false,
@@ -516,7 +604,7 @@
                   "minLength": 1
                 },
                 "fallback-style": {
-                  "description": "Style for files without a .clang-format when style is file. none leaves them as they are.",
+                  "description": "Style for files without a .clang-format when style is file: a predefined style, {key: value, ...}, or none, which leaves them as they are.",
                   "type": "string",
                   "minLength": 1
                 }
@@ -646,19 +734,27 @@
       "description": "Name of a built-in linter.",
       "enum": [
         "banned-api",
+        "class-header",
         "clang-tidy",
         "cognitive",
         "compiler-warnings",
         "cppcheck",
         "cyclomatic",
         "file-header",
+        "file-name",
+        "float-literal",
+        "function-header",
         "function-length",
         "header-guard",
         "include-cleaner",
         "line-length",
+        "member-order",
         "misspell",
         "nesting-depth",
+        "overloads",
+        "recursive-suffix",
         "todo-comments",
+        "void-params",
         "whitespace",
         "nolintlint"
       ]

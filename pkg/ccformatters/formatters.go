@@ -40,9 +40,17 @@ func Build(cfg *config.Config) []Formatter {
 
 // Enabled returns the formatters of all that "formatters.enable" names, in the order of all.
 func Enabled(cfg *config.Config, all []Formatter) ([]Formatter, error) {
-	for _, name := range cfg.Formatters.Enable {
-		if !Has(all, name) {
-			return nil, fmt.Errorf("formatters.enable: unknown formatter %q", name)
+	for key, names := range map[string][]string{"enable": cfg.Formatters.Enable, "disable": cfg.Formatters.Disable} {
+		for _, name := range names {
+			if !Has(all, name) {
+				return nil, fmt.Errorf("formatters.%s: unknown formatter %q", key, name)
+			}
+		}
+	}
+
+	for _, name := range cfg.Formatters.Disable {
+		if slices.Contains(cfg.Formatters.Enable, name) {
+			return nil, fmt.Errorf("formatter %q is both enabled and disabled", name)
 		}
 	}
 

@@ -1,0 +1,7 @@
+version: "1"
+presets: [idtech]
+run:
+  headers: {language: c++}
+  fallback: {cxx-std: c++17}
+linters:
+  default: none

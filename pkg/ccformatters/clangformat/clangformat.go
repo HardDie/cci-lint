@@ -3,6 +3,9 @@ package clangformat
 
 import (
 	"context"
+	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
@@ -41,9 +44,20 @@ func (f *Formatter) Format(ctx context.Context, lc *linter.Context, file string,
 		return src, nil
 	}
 
+	style, fallback := f.style, f.fallback
+
+	// The flag for the fallback takes only names of styles.
+	if style == "file" && strings.HasPrefix(strings.TrimSpace(fallback), "{") {
+		if !hasStyleFile(filepath.Dir(file)) {
+			style = fallback
+		}
+
+		fallback = "none"
+	}
+
 	out, err := lc.Pool.Run(ctx, toolrun.Cmd{
 		Path:  lc.Tools[formatterName].Path,
-		Args:  []string{"--assume-filename=" + file, "--style=" + f.style, "--fallback-style=" + f.fallback},
+		Args:  []string{"--assume-filename=" + file, "--style=" + style, "--fallback-style=" + fallback},
 		Dir:   lc.BaseDir, // for "file:<path>" styles
 		Stdin: src,
 	})
@@ -61,4 +75,22 @@ func (f *Formatter) Format(ctx context.Context, lc *linter.Context, file string,
 	}
 
 	return out.Stdout, nil
+}
+
+// hasStyleFile reports whether clang-format finds a style file for sources in dir.
+func hasStyleFile(dir string) bool {
+	for {
+		for _, name := range []string{".clang-format", "_clang-format"} {
+			if info, err := os.Stat(filepath.Join(dir, name)); err == nil && info.Mode().IsRegular() {
+				return true
+			}
+		}
+
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return false
+		}
+
+		dir = parent
+	}
 }

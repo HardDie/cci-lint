@@ -5,6 +5,13 @@
 # Configuration format version. Required. The only value is "1".
 version: "1"
 
+# Bundles of settings under the ones of this file. A later one wins over an earlier one.
+# These lists are added to the ones of the preset, all others replace them:
+# enable and disable, exclusions, checks of clang-tidy.
+# idtech: id Software style, as in Doom 3.
+# Default: []
+presets: []
+
 run:
   # Stop the run after this duration. 0 disables the timeout.
   # Default: 0
@@ -125,6 +132,24 @@ linters:
         SPDX-License-Identifier: MIT
       # Or a file with the template, relative to this file. Only one of the two may be set.
       # template-path: header.txt
+    file-name:
+      # Start of class names that file names leave out: with "id", idWinding is in Winding.h.
+      # Default: ""
+      class-prefix: id
+      # Accept file names that differ from the class only in case.
+      # Default: false
+      ignore-case: false
+    float-literal:
+      # Report floating-point literals without a suffix, such as 1.0: they are double.
+      # Default: true
+      suffix: true
+      # Report a point without a digit on each side, such as 1.f and .5f.
+      # Default: true
+      digits: true
+    function-header:
+      # Lowest number of lines between the braces for which a header is needed.
+      # Default: 0
+      min-lines: 3
     function-length:
       # Highest number of lines between the braces. 0 turns it off.
       # Default: 80
@@ -139,6 +164,19 @@ linters:
       # any: either form. ifndef: #ifndef, #define and #endif. pragma-once: #pragma once.
       # Default: any
       style: any
+    member-order:
+      # Order of the access levels. One that is not named may stand anywhere.
+      # Default: [public, protected, private]
+      access:
+        - public
+        - protected
+        - private
+      # Friends stand before all other members.
+      # Default: true
+      friends-first: true
+      # Where variables stand in an access level, compared to the methods: first, last or any.
+      # Default: first
+      variables: first
     misspell:
       # Misspellings that are fine here; case does not matter.
       # Default: []
@@ -163,6 +201,10 @@ linters:
       # Report directives without linter names.
       # Default: false
       require-specific: false
+    recursive-suffix:
+      # End of the names of recursive functions.
+      # Default: _r
+      suffix: _r
     todo-comments:
       # Words at the start of a comment line, spelled as here.
       # In another case they count before ":" or "(", after "\" or "@", or alone on the line.
@@ -194,6 +236,11 @@ linters:
       # File to use instead of the nearest .clang-tidy, relative to this file.
       # Default: none
       config-file: .clang-tidy
+      # Options of checks. They win over the ones of .clang-tidy.
+      # Regexes in them are POSIX: \w and \d do not work.
+      # Default: {}
+      check-options:
+        readability-identifier-naming.FunctionCase: CamelCase
     compiler-warnings:
       # Compiler to run instead of the one of each file:
       # a name on PATH, or a path relative to this file.
@@ -323,12 +370,16 @@ formatters:
   # Default: []
   enable:
     - clang-format
+  # Formatters to turn off that a preset enables.
+  # Default: []
+  disable: []
   settings:
     clang-format:
       # file: the nearest .clang-format. Or a predefined style such as LLVM, or "{key: value, ...}".
       # Default: file
       style: file
-      # Style for files without a .clang-format. none leaves them as they are.
+      # Style for files without a .clang-format: a predefined style or "{key: value, ...}".
+      # none leaves them as they are.
       # Default: none
       fallback-style: none
 

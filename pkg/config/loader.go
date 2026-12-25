@@ -101,6 +101,11 @@ func LoadFile(path string, cfg *Config) error {
 		return fmt.Errorf("invalid config %s: %w", path, err)
 	}
 
+	raw, err = expandPresets(raw)
+	if err != nil {
+		return fmt.Errorf("invalid config %s: %w", path, err)
+	}
+
 	if err := decode(raw, cfg); err != nil {
 		return fmt.Errorf("can't decode config %s: %w", path, err)
 	}

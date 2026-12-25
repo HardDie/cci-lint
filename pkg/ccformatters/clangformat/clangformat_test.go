@@ -3,6 +3,8 @@ package clangformat
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -79,4 +81,34 @@ func TestDefaults(t *testing.T) {
 	res, err := f.Format(context.Background(), nil, "/a.c", nil)
 	require.NoError(t, err)
 	assert.Empty(t, res)
+}
+
+// clang-format takes only names of styles as the fallback.
+func TestFormat_InlineFallback(t *testing.T) {
+	const style = "{BasedOnStyle: LLVM}"
+
+	dir := t.TempDir()
+	file := filepath.Join(dir, "src", "a.c")
+
+	var args []string
+
+	lc := &linter.Context{Pool: toolrun.NewPool(1), Tools: map[string]tools.Program{"clang-format": {Path: "/bin/cf"}}}
+	lc.Pool.Exec = func(_ context.Context, cmd toolrun.Cmd) (*toolrun.Output, error) {
+		args = cmd.Args
+		return &toolrun.Output{}, nil
+	}
+
+	format := func(settings config.ClangFormatSettings) []string {
+		_, err := New(&settings).Format(context.Background(), lc, file, []byte("a"))
+		require.NoError(t, err)
+
+		return args[1:]
+	}
+
+	inline := config.ClangFormatSettings{Style: "file", FallbackStyle: style}
+	assert.Equal(t, []string{"--style=" + style, "--fallback-style=none"}, format(inline))
+
+	require.NoError(t, os.WriteFile(filepath.Join(dir, ".clang-format"), []byte("IndentWidth: 3\n"), 0o600))
+	assert.Equal(t, []string{"--style=file", "--fallback-style=none"}, format(inline))
+	assert.Equal(t, []string{"--style=GNU", "--fallback-style=" + style}, format(config.ClangFormatSettings{Style: "GNU", FallbackStyle: style}))
 }

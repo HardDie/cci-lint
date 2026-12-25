@@ -70,6 +70,14 @@ func TestEnabled(t *testing.T) {
 	_, err = Enabled(cfg, all)
 	require.EqualError(t, err, `formatters.enable: unknown formatter "nope"`)
 
+	cfg.Formatters.Enable, cfg.Formatters.Disable = nil, []string{"nope"}
+	_, err = Enabled(cfg, all)
+	require.EqualError(t, err, `formatters.disable: unknown formatter "nope"`)
+
+	cfg.Formatters.Enable, cfg.Formatters.Disable = []string{"a"}, []string{"a"}
+	_, err = Enabled(cfg, all)
+	require.EqualError(t, err, `formatter "a" is both enabled and disabled`)
+
 	assert.True(t, Has(Build(cfg), "clang-format"))
 }
 

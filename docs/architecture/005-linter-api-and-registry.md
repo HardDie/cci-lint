@@ -115,6 +115,8 @@ var Analyzer = &ccanalysis.Analyzer{
     1. Without `Checks` in a `.clang-tidy`, `clangtidy.DefaultChecks` apply.
     2. Compiler warnings are left to `compiler-warnings`.
     3. `HeaderFilterRegex` is overridden; `ExcludeHeaderFilterRegex` is honored.
+    4. `check-options` go into a config file that inherits from `.clang-tidy`.
+    5. `--fix` never renames: files that are not linted would break.
 16. compiler-warnings.
     1. Runs the compiler of the database entry.
        1. A project can thus choose a program that cci-lint runs.
@@ -149,11 +151,27 @@ var Analyzer = &ccanalysis.Analyzer{
     2. All `#if` branches in a function count.
     3. A lambda belongs to the function around it.
     4. A function with a parse problem inside is skipped.
+    5. `recursive-suffix` does not count calls in a lambda: it may run later.
 22. `banned-api` in C++ guesses overloads.
     1. A call with a class object as first argument is not reported.
     2. The type must be visible in the file.
 23. `misspell` uses the word list of `golangci/misspell`.
     1. Only comments and strings are checked.
+24. Linters for one code style are in no group.
+    1. Presets or `linters.enable` turn them on.
+    2. This is an exception to item 20.4.
+    3. `class-header`, `file-name`, `float-literal`, `function-header`.
+    4. `member-order`, `overloads`, `recursive-suffix`, `void-params`.
+25. What the style linters check.
+    1. `float-literal --fix` adds digits, never the suffix: that changes the value.
+    2. `void-params --fix` works in C++ only.
+       1. In C, `(void)` can break callers that pass arguments.
+    3. `function-header` checks source files, not headers.
+    4. `class-header` does not check the text; one header may cover a group.
+    5. `member-order` counts variables, methods and friends.
+       1. Types and macros may stand anywhere.
+    6. `file-name` reports a file that is mostly one class.
+       1. `FooLocal` and `FooImpl` may live in `Foo.*`.
 
 ## Consequences
 

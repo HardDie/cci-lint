@@ -40,6 +40,14 @@ All config keys are listed in [.cci-lint.reference.yml](.cci-lint.reference.yml)
 
 Exit codes: 0 clean, 1 issues found, 3 failure, 4 timeout, 5 no sources, 6 no config file.
 
+## Presets
+
+```yaml
+presets: [idtech]    # id Software style, as in Doom 3
+```
+
+A preset sets linters, their settings and the format. Your own config wins over it.
+
 ## Only new code
 
 ```sh

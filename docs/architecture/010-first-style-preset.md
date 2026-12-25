@@ -66,6 +66,14 @@ Use option 1.
    4. Other clang-tidy checks.
       1. `cppcoreguidelines-pro-type-const-cast`: avoid `const_cast`.
       2. `readability-make-member-function-const`: const methods.
+   5. Additions of cci-lint, not in the document.
+      1. `R_RenderView`: a subsystem prefix is fine.
+      2. Constants may have any case.
+      3. Tags of typedefs may end in `_s` and `_e`.
+      4. Line length counts a tab as 4 columns.
+      5. The project's `.clang-format` replaces the format settings.
+      6. clang-format aligns local variables too; it can't do members only.
+      7. Include guards may start with underscores.
 3. Source: id Software, "Doom 3 Code Style Conventions".
    1. Copy read: <https://fabiensanglard.net/fd_proxy/doom3/CodeStyleConventions.pdf>.
    2. Every rule above maps to a line of that document.

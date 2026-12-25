@@ -75,3 +75,28 @@ func TestExternal_Fix(t *testing.T) {
 	assert.Equal(t, "/* receive */\nint f(int a);\nint f(int a) {\n  if (a) {\n    return 1;\n  }\n  return 0;\n}\n",
 		strings.TrimLeft(normalize(string(got)), "\n"))
 }
+
+// All of the idtech preset: code in id style has no issues.
+func TestExternal_Preset(t *testing.T) {
+	dir := copyProject(t, "idtech")
+
+	r := runBinary(t, dir, userEnv, "run", "src/Winding.h", "src/Winding.cpp")
+	assert.Equal(t, 0, r.code, r.stdout+r.stderr)
+
+	r = runBinary(t, dir, userEnv, "fmt", "--diff")
+	assert.Equal(t, 0, r.code, r.stdout+r.stderr)
+
+	writeFile(t, filepath.Join(dir, "src", "Bad.cpp"), "struct Point {\n\tint X;\n};\nenum side_t { front };\nclass Foo {};\n"+
+		"/*\n====================\ngetX\n====================\n*/\nint getX(const Point *P) { return P->X; }\n")
+
+	r = runBinary(t, dir, userEnv, "run", "--max-same-issues=0", "--uniq-by-line=false", "src/Bad.cpp")
+	assert.Equal(t, 1, r.code, r.stderr)
+
+	for _, want := range []string{
+		"invalid case style for struct 'Point'", "invalid case style for member 'X'",
+		"invalid case style for enum constant 'front'", "invalid case style for class 'Foo'",
+		"invalid case style for function 'getX'", "invalid case style for parameter 'P'", "(clang-format)",
+	} {
+		assert.Contains(t, r.stdout, want)
+	}
+}

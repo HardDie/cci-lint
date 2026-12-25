@@ -22,8 +22,9 @@ const (
 
 // Linter is the clang-tidy linter.
 type Linter struct {
-	checks     []string
-	configFile string
+	checks       []string
+	configFile   string
+	checkOptions map[string]any
 }
 
 // New returns the linter for the given settings.
@@ -32,7 +33,7 @@ func New(settings *config.ClangTidySettings) *Linter {
 		return &Linter{}
 	}
 
-	return &Linter{checks: settings.Checks, configFile: settings.ConfigFile}
+	return &Linter{checks: settings.Checks, configFile: settings.ConfigFile, checkOptions: settings.CheckOptions}
 }
 
 func (*Linter) Name() string { return linterName }
@@ -66,6 +67,18 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		return nil, err
 	}
 
+	usedConfig := configFile
+
+	if len(l.checkOptions) > 0 {
+		path, remove, err := l.writeOptions(configFile)
+		if err != nil {
+			return nil, err
+		}
+		defer remove()
+
+		usedConfig = path
+	}
+
 	dirs := make([]string, len(dbs))
 
 	for i, entries := range dbs {
@@ -91,13 +104,15 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 	issues, err := toolrun.ForEach(ctx, lc.Pool, jobs, func(ctx context.Context, j *job) ([]result.Issue, error) {
 		out, err := lc.Pool.Run(ctx, toolrun.Cmd{
 			Path: lc.Tools[toolName].Path,
-			Args: arguments(j, dirs[j.db], configFile),
+			Args: arguments(j, dirs[j.db], usedConfig),
 			Env:  env,
 		})
 		if err != nil {
 			j.err = err
 			return nil, nil // joined below
 		}
+
+		out.Stderr = nameConfig(out.Stderr, usedConfig, configFile)
 
 		// All entries of a database have the same directory per file, and paths are relative to it.
 		dir := directoryOf(dbs[j.db], j.file)
@@ -116,6 +131,11 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 
 	if err == nil {
 		logIgnoredFlags(lc.Log, jobs)
+
+		if len(l.checkOptions) > 0 {
+			logConfigWarnings(lc.Log, jobs)
+		}
+
 		err = joinErrors(jobs)
 	}
 
@@ -257,5 +277,21 @@ func logIgnoredFlags(log interface {
 		} else {
 			log.Warnf("clang-tidy ignores a compiler flag: %s", msg)
 		}
+	}
+}
+
+// logConfigWarnings reports values of options that clang-tidy does not know, once per run.
+func logConfigWarnings(log interface {
+	Warnf(format string, args ...any)
+}, jobs []*job) {
+	var warnings []string
+	for _, j := range jobs {
+		warnings = append(warnings, j.report.configWarnings...)
+	}
+
+	slices.Sort(warnings)
+
+	for _, msg := range slices.Compact(warnings) {
+		log.Warnf("clang-tidy: %s", msg)
 	}
 }

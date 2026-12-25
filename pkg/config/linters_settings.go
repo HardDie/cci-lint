@@ -9,13 +9,18 @@ type LintersSettings struct {
 	Cppcheck         CppcheckSettings         `mapstructure:"cppcheck"`
 	Cyclomatic       ComplexitySettings       `mapstructure:"cyclomatic"`
 	FileHeader       FileHeaderSettings       `mapstructure:"file-header"`
+	FileName         FileNameSettings         `mapstructure:"file-name"`
+	FloatLiteral     FloatLiteralSettings     `mapstructure:"float-literal"`
+	FunctionHeader   FunctionHeaderSettings   `mapstructure:"function-header"`
 	FunctionLength   FunctionLengthSettings   `mapstructure:"function-length"`
 	HeaderGuard      HeaderGuardSettings      `mapstructure:"header-guard"`
 	IncludeCleaner   IncludeCleanerSettings   `mapstructure:"include-cleaner"`
 	LineLength       LineLengthSettings       `mapstructure:"line-length"`
+	MemberOrder      MemberOrderSettings      `mapstructure:"member-order"`
 	Misspell         MisspellSettings         `mapstructure:"misspell"`
 	NestingDepth     NestingDepthSettings     `mapstructure:"nesting-depth"`
 	Nolintlint       NolintlintSettings       `mapstructure:"nolintlint"`
+	RecursiveSuffix  RecursiveSuffixSettings  `mapstructure:"recursive-suffix"`
 	TodoComments     TodoCommentsSettings     `mapstructure:"todo-comments"`
 	Whitespace       WhitespaceSettings       `mapstructure:"whitespace"`
 }
@@ -58,6 +63,28 @@ type FileHeaderSettings struct {
 	TemplatePath string `mapstructure:"template-path"`
 }
 
+// FileNameSettings configures the file-name linter.
+type FileNameSettings struct {
+	// ClassPrefix is the start of class names that file names leave out, such as "id".
+	ClassPrefix string `mapstructure:"class-prefix"`
+	// IgnoreCase accepts "winding.h" for Winding.
+	IgnoreCase bool `mapstructure:"ignore-case"`
+}
+
+// FloatLiteralSettings configures the float-literal linter.
+type FloatLiteralSettings struct {
+	// Suffix reports floating-point literals without a suffix: they are double.
+	Suffix bool `mapstructure:"suffix"`
+	// Digits reports a point without a digit on each side, such as "1.f" and ".5f".
+	Digits bool `mapstructure:"digits"`
+}
+
+// FunctionHeaderSettings configures the function-header linter.
+type FunctionHeaderSettings struct {
+	// MinLines is the lowest number of lines between the braces for which a header is needed.
+	MinLines int `mapstructure:"min-lines"`
+}
+
 // FunctionLengthSettings configures the function-length linter; 0 turns a limit off.
 type FunctionLengthSettings struct {
 	// Lines is the highest number of lines between the braces.
@@ -79,6 +106,24 @@ const (
 type HeaderGuardSettings struct {
 	// Style is HeaderGuardAny, HeaderGuardIfndef or HeaderGuardPragmaOnce.
 	Style string `mapstructure:"style"`
+}
+
+// Values of MemberOrderSettings.Variables.
+const (
+	VariablesFirst = "first"
+	VariablesLast  = "last"
+	VariablesAny   = "any"
+)
+
+// MemberOrderSettings configures the member-order linter.
+type MemberOrderSettings struct {
+	// Access is the order of the access levels; one that is not named may stand anywhere.
+	Access []string `mapstructure:"access"`
+	// FriendsFirst wants friends before all other members.
+	FriendsFirst bool `mapstructure:"friends-first"`
+	// Variables is where variables stand in an access level, compared to the methods:
+	// VariablesFirst, VariablesLast or VariablesAny.
+	Variables string `mapstructure:"variables"`
 }
 
 // MisspellSettings configures the misspell linter.
@@ -111,6 +156,12 @@ type NolintlintSettings struct {
 	RequireSpecific bool `mapstructure:"require-specific"`
 }
 
+// RecursiveSuffixSettings configures the recursive-suffix linter.
+type RecursiveSuffixSettings struct {
+	// Suffix is the end of the names of recursive functions.
+	Suffix string `mapstructure:"suffix"`
+}
+
 // TodoCommentsSettings configures the todo-comments linter.
 type TodoCommentsSettings struct {
 	// Keywords are looked for at the start of comment lines. In another case than here they count
@@ -137,6 +188,8 @@ type ClangTidySettings struct {
 	Checks []string `mapstructure:"checks"`
 	// ConfigFile replaces the search for .clang-tidy files. It is relative to the config's directory.
 	ConfigFile string `mapstructure:"config-file"`
+	// CheckOptions are "check.Option: value", a string, number or boolean. They win over the ones of the .clang-tidy file.
+	CheckOptions map[string]any `mapstructure:"check-options"`
 }
 
 // CompilerWarningsSettings configures the compiler-warnings linter.
