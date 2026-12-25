@@ -3,6 +3,7 @@
 * [Adding a Linter](Adding-a-Linter)
 * [Module Plugins](Module-Plugins)
 * [Process Plugins](Process-Plugins)
+* [Script Checks](Script-Checks)
 * [Testing](Testing)
 * [Parse Spike](Parse-Spike)
 * [Releasing](Releasing)

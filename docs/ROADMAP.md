@@ -237,6 +237,7 @@ Not planned for a stage yet.
 - [ ] Go linters instead of `misra.py` (Python) and `checkpatch.pl` (Perl)
   - Trigger: we want to add or change checks of these scripts.
   - Until then both stay as they are, see [ADR 011](architecture/011-coding-standard-presets.md).
+  - What is done already: [Script checks](wiki/Script-Checks.md).
 
 ## References
 
