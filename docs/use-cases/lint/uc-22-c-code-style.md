@@ -47,6 +47,7 @@
 23. Code in comments: `commented-code`.
 24. Global variables that can change: `global-vars`.
 25. Numbers without a name: `magic-numbers`.
+26. Functions that end the program, for the rules above: `run.no-return`.
 
 ## Postconditions
 

@@ -23,6 +23,8 @@ type Run struct {
 	Headers Headers `mapstructure:"headers"`
 	// Macros are macros that native linters must not take for code.
 	Macros Macros `mapstructure:"macros"`
+	// NoReturn are functions of the project that do not return, such as die; names without scope.
+	NoReturn []string `mapstructure:"no-return"`
 	// CompileCommands is the compilation database; "" means auto-discovery.
 	// Use Config.CompileCommandsPath to resolve it.
 	CompileCommands string `mapstructure:"compile-commands"`

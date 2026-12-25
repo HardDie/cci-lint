@@ -19,6 +19,8 @@ int b; // the end of the
 
 // (the the) "the the" want "word 'the'"
 
+// (list nil nil) is a value
+
 // smoke smoke
 int d; /* "blend blend" is a name */
 const char *s = "file is is open"; // want "word 'is'"

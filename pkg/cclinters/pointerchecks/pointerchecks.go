@@ -28,6 +28,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/cclinters/internal/cdecl"
 	"github.com/HardDie/cci-lint/pkg/cclinters/internal/cfunc"
+	"github.com/HardDie/cci-lint/pkg/cclinters/internal/noreturn"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
 )
@@ -38,13 +39,14 @@ const Name = "pointer-checks"
 // Node is a node of the syntax tree.
 type Node = ccsyntax.Node
 
-// New creates the linter; nil settings mean the defaults.
-func New(settings *config.PointerChecksSettings) *ccanalysis.Analyzer {
+// New creates the linter; nil settings mean the defaults. noReturn are functions of the project
+// that do not return.
+func New(settings *config.PointerChecksSettings, noReturn ...string) *ccanalysis.Analyzer {
 	if settings == nil {
 		settings = &config.NewDefault().Linters.Settings.PointerChecks
 	}
 
-	c := &checker{parameters: settings.Parameters, alloc: map[string]bool{}}
+	c := &checker{parameters: settings.Parameters, alloc: map[string]bool{}, noReturn: noReturn}
 
 	if settings.Results {
 		for _, name := range settings.Alloc {
@@ -77,19 +79,21 @@ func New(settings *config.PointerChecksSettings) *ccanalysis.Analyzer {
 type checker struct {
 	parameters bool
 	// alloc is empty if results are not checked.
-	alloc   map[string]bool
-	ignore  []*regexp.Regexp
-	err     error
-	errOnce sync.Once
+	alloc  map[string]bool
+	ignore []*regexp.Regexp
+	// noReturn are functions of the project that do not return.
+	noReturn []string
+	err      error
+	errOnce  sync.Once
 }
 
 func (c *checker) run(p *ccanalysis.Pass) error {
 	if c.parameters || len(c.alloc) > 0 {
-		asserted := assertions(p)
+		asserted, ends := assertions(p), noreturn.New(p, c.noReturn)
 
 		for _, f := range cfunc.All(p.Tree) {
 			if !c.ignored(f) {
-				w := &walker{checker: c, pass: p, fn: f, asserted: asserted, state: map[string]*pointer{}}
+				w := &walker{checker: c, pass: p, fn: f, asserted: asserted, noreturn: ends, state: map[string]*pointer{}}
 				w.function()
 			}
 		}
@@ -163,6 +167,7 @@ type pointer struct {
 
 // walker goes through one function.
 type walker struct {
+	noreturn *noreturn.Functions
 	*checker
 
 	pass     *ccanalysis.Pass
@@ -581,11 +586,11 @@ func (w *walker) branches(first, second Node) {
 
 	w.walk(second)
 
-	if lastJump(second) != "" {
+	if w.lastJump(second) != "" {
 		w.state = clone(before)
 	}
 
-	if lastJump(first) == "" {
+	if w.lastJump(first) == "" {
 		w.join(after)
 	}
 }
@@ -624,7 +629,7 @@ func (w *walker) switchStatement(n Node) {
 func (w *walker) caseStatement(n Node) {
 	w.children(n)
 
-	jump := lastJump(n)
+	jump := w.lastJump(n)
 	if jump == "" || w.outer == nil {
 		return // falls through
 	}
@@ -642,7 +647,7 @@ func (w *walker) caseStatement(n Node) {
 
 // lastJump returns the kind of the statement at the end of n if the code after n does not run
 // next, or "".
-func lastJump(n Node) string {
+func (w *walker) lastJump(n Node) string {
 	switch n.Kind() {
 	case "return_statement", "break_statement", "continue_statement", "goto_statement", "throw_statement":
 		return n.Kind()
@@ -655,11 +660,10 @@ func lastJump(n Node) string {
 			}
 		}
 
-		return lastJump(last)
+		return w.lastJump(last)
 	case "expression_statement":
 		for c := range n.Children() {
-			switch functionName(c.Field("function")) {
-			case "exit", "_exit", "abort", "longjmp":
+			if w.noreturn.Has(functionName(c.Field("function"))) {
 				return n.Kind()
 			}
 		}

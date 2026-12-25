@@ -55,3 +55,8 @@ int function(int p)
 
 	return calls += p;
 }
+
+struct packed { int a; } PACKED;
+struct { int a; } plain; // want "global variable 'plain' is not const"
+struct { int a; } VALUE = { 1 }; // want "global variable 'VALUE' is not const"
+struct packed OTHER; // want "global variable 'OTHER' is not const"

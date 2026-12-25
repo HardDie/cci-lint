@@ -34,3 +34,8 @@
 4. No identifier of the corpus has a character that is not ASCII.
    1. So the default of `ascii-names` is only tested in unit tests.
    2. The same is true for all of `bidi-chars`.
+5. Git 2.98 and Emacs (`aeb1ed0`) were linted later, with all native linters.
+   1. `switch-cases` had 49 reports in Git, 45 of them after calls such as `die()`.
+   2. With `run.no-return`, 4 are left, and all are right.
+   3. `global-vars` took the macro in `} GCALIGNED_STRUCT;` for a variable, 18 times.
+   4. `repeated-words` took `nil nil` for a mistake, 6 times.

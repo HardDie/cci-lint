@@ -7,6 +7,7 @@ import (
 
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/cclinters/internal/cdecl"
+	"github.com/HardDie/cci-lint/pkg/cclinters/internal/noreturn"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 )
 
@@ -52,8 +53,9 @@ type holder struct {
 
 // flow follows the paths through a function from a call of free.
 type flow struct {
-	lang ccsyntax.Language
-	free []string
+	noreturn *noreturn.Functions
+	lang     ccsyntax.Language
+	free     []string
 	// call is the call that is checked.
 	call ccsyntax.Node
 	// text is the freed expression, base the variable at its start, and names all variables in it.
@@ -79,13 +81,13 @@ type step struct {
 }
 
 // checkFree checks a call in one of the functions, which are the nodes of the definitions.
-func checkFree(p *ccanalysis.Pass, free []string, functions map[ccsyntax.Node]bool, call ccsyntax.Node) {
+func checkFree(p *ccanalysis.Pass, free []string, ends *noreturn.Functions, functions map[ccsyntax.Node]bool, call ccsyntax.Node) {
 	if !slices.Contains(free, callee(call)) {
 		return
 	}
 
 	arg := unwrap(inner(call.Field("arguments")))
-	f := &flow{lang: p.Lang, free: free, call: call, text: textOf(arg), seen: map[step]bool{}}
+	f := &flow{lang: p.Lang, free: free, noreturn: ends, call: call, text: textOf(arg), seen: map[step]bool{}}
 
 	if !f.takeApart(arg) || !f.findFunction() || !functions[f.function] {
 		return
@@ -779,9 +781,6 @@ func (f *flow) set(text string, r reach) (verdict, reach) {
 	}
 }
 
-// noReturn are functions that end the program.
-var noReturn = []string{"exit", "_exit", "_Exit", "abort", "quick_exit"}
-
 // resets matches methods that may set the members of their own object.
 var resets = regexp.MustCompile(`^(?i:clear|init|reset)`)
 
@@ -792,7 +791,7 @@ func (f *flow) callVerdict(n ccsyntax.Node, r reach) verdict {
 	}
 
 	name := callee(n)
-	if slices.Contains(noReturn, name) {
+	if f.noreturn.Has(name) {
 		return fine
 	}
 

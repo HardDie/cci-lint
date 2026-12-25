@@ -11,8 +11,8 @@
 // Macros are not expanded: one at the end of a case may hide a jump, so the case is not reported.
 // Names in upper case and those that the file defines are taken for macros. Also not reported are a
 // case that ends in only some of the #if branches, and case labels inside of other statements, as
-// in Duff's device. A function that does not return is known by name if it is in the C library or
-// if the file declares it so.
+// in Duff's device. A function that does not return is known by name if it is in the C library, if
+// the file declares it so, or if it is in "run.no-return".
 package switchcases
 
 import (
@@ -31,8 +31,9 @@ import (
 // Name is the linter name.
 const Name = "switch-cases"
 
-// New creates the linter; nil settings mean the defaults.
-func New(settings *config.SwitchCasesSettings) *ccanalysis.Analyzer {
+// New creates the linter; nil settings mean the defaults. noReturn are functions of the project
+// that do not return.
+func New(settings *config.SwitchCasesSettings, noReturn ...string) *ccanalysis.Analyzer {
 	if settings == nil {
 		settings = &config.NewDefault().Linters.Settings.SwitchCases
 	}
@@ -56,14 +57,14 @@ func New(settings *config.SwitchCasesSettings) *ccanalysis.Analyzer {
 
 			errOnce.Do(func() { err = fail })
 
-			run(p, s.Declarations, s.FallThrough && fail == nil, re)
+			run(p, s.Declarations, s.FallThrough && fail == nil, re, noReturn)
 
 			return err
 		},
 	}
 }
 
-func run(p *ccanalysis.Pass, declarations, fallThrough bool, comment *regexp.Regexp) {
+func run(p *ccanalysis.Pass, declarations, fallThrough bool, comment *regexp.Regexp, noReturn []string) {
 	var f *flow
 
 	p.Tree.Root().Inspect(func(n ccsyntax.Node) bool {
@@ -78,7 +79,7 @@ func run(p *ccanalysis.Pass, declarations, fallThrough bool, comment *regexp.Reg
 		}
 
 		if f == nil {
-			f = newFlow(p)
+			f = newFlow(p, noReturn)
 		}
 
 		if declarations {

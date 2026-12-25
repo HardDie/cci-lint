@@ -159,3 +159,16 @@ func TestInvalidRegex(t *testing.T) {
 	require.ErrorContains(t, err, "ignore-functions: ")
 	assert.Equal(t, 1, strings.Count(err.Error(), "ignore-functions"))
 }
+
+// The result of malloc does not get out of a branch that ends the program.
+func TestNoReturn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "a.c")
+	src := "void f(int n, char *q) {\n\tchar *p;\n\tif (n) { p = q; } else { p = malloc(n); die(); }\n\t*p = 1;\n}\n"
+	require.NoError(t, os.WriteFile(path, []byte(src), 0o600))
+
+	for want, a := range map[int]*ccanalysis.Analyzer{1: New(nil), 0: New(nil, "die")} {
+		issues, err := ccanalysis.NewLinter(a).Run(t.Context(), &linter.Context{Files: []string{path}})
+		require.NoError(t, err)
+		assert.Len(t, issues, want)
+	}
+}

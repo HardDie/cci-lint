@@ -1,11 +1,11 @@
 package switchcases
 
 import (
-	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
+	"github.com/HardDie/cci-lint/pkg/cclinters/internal/noreturn"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 )
 
@@ -50,24 +50,13 @@ type state struct {
 
 // flow finds out where the control flow ends.
 type flow struct {
-	// noreturn has the functions that the file declares as such.
-	noreturn map[string]bool
+	noreturn *noreturn.Functions
 	// macros has the names that the file defines.
 	macros map[string]bool
 }
 
-// libraryNoreturn are the functions of the C and C++ libraries and of compilers that do not return.
-var libraryNoreturn = map[string]bool{
-	"abort": true, "exit": true, "_exit": true, "_Exit": true, "quick_exit": true,
-	"longjmp": true, "_longjmp": true, "siglongjmp": true, "terminate": true, "unreachable": true,
-	"__builtin_abort": true, "__builtin_exit": true, "__builtin_longjmp": true,
-	"__builtin_trap": true, "__builtin_unreachable": true,
-}
-
-var noreturnWord = regexp.MustCompile(`(?i)no_?return`)
-
-func newFlow(p *ccanalysis.Pass) *flow {
-	f := &flow{noreturn: map[string]bool{}, macros: map[string]bool{}}
+func newFlow(p *ccanalysis.Pass, noReturn []string) *flow {
+	f := &flow{noreturn: noreturn.New(p, noReturn), macros: map[string]bool{}}
 
 	for _, d := range ccsyntax.Directives(p.Tokens(), p.Src) {
 		if d.Name == "define" && len(d.Args) > 0 {
@@ -75,37 +64,8 @@ func newFlow(p *ccanalysis.Pass) *flow {
 		}
 	}
 
-	if !noreturnWord.Match(p.Src) {
-		return f
-	}
-
-	p.Tree.Root().Inspect(func(n ccsyntax.Node) bool {
-		if n.Kind() != "function_declarator" {
-			return true
-		}
-
-		decl := n.Parent()
-		for strings.HasSuffix(decl.Kind(), "_declarator") {
-			decl = decl.Parent()
-		}
-
-		end := decl.End().Offset
-		if body := decl.Field("body"); !body.IsZero() {
-			end = body.Pos().Offset
-		}
-
-		if noreturnWord.Match(p.Src[decl.Pos().Offset:end]) {
-			f.noreturn[lastName(n.Field("declarator").Text())] = true
-		}
-
-		return true
-	})
-
 	return f
 }
-
-// lastName returns "c" for "a::b.c".
-func lastName(s string) string { return s[strings.LastIndexAny(s, ":.> ")+1:] }
 
 // list follows the statements from the state st to their end. onCase, if any, gets the state
 // before each case that is not inside of another statement.
@@ -285,9 +245,7 @@ func (f *flow) neverReturns(statement ccsyntax.Node) bool {
 		return false
 	}
 
-	name := call.Field("function").Text()
-
-	return libraryNoreturn[strings.TrimPrefix(strings.TrimPrefix(name, "::"), "std::")] || f.noreturn[lastName(name)]
+	return f.noreturn.Has(call.Field("function").Text())
 }
 
 // expression returns the expression of a statement.

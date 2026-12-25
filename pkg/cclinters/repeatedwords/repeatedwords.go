@@ -26,8 +26,9 @@ import (
 // Name is the linter name.
 const Name = "repeated-words"
 
-// fineWords are right twice in a row, as in "all that that function does", "long long" and "very very".
-var fineWords = []string{"bla", "blah", "far", "had", "if", "long", "many", "more", "much", "really", "that", "very"}
+// fineWords are right twice in a row, as in "all that that function does", "long long" and "very very",
+// or are values, as in "(a nil nil)".
+var fineWords = []string{"bla", "blah", "far", "had", "if", "long", "many", "more", "much", "nil", "really", "that", "very"}
 
 // joining are the words that count on two lines. They stand between others of the same sentence.
 var joining = map[string]bool{

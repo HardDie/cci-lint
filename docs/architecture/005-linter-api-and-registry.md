@@ -305,6 +305,8 @@ var Analyzer = &ccanalysis.Analyzer{
 | `switch-cases` | | 16.3 | The addon does not look at code before the first case |
 | `goto-cleanup` | | 15.1, 15.2 | The addon has no rule for labels and early exits |
 | `single-exit` | | 15.5 | The addon reports every function with two returns |
+    1. No script check covers one of ours in full.
+    2. The presets do not enable ours; notes in the coverage maps name them.
 
 43. More linters after golangci-lint: names, numbers and text.
     1. `ascii-names`, `bidi-chars` and `repeated-words` are in the `fast` group.
@@ -326,8 +328,10 @@ var Analyzer = &ccanalysis.Analyzer{
        2. Tables in braces are not reported.
        3. Arguments of calls count, also in the value of a constant.
     6. Reports on real code: `docs/spikes/stage-16-names-and-numbers.md`.
-    1. No script check covers one of ours in full.
-    2. The presets do not enable ours; notes in the coverage maps name them.
+45. `run.no-return` names functions of the project that do not return, such as `die`.
+    1. `alloc-style`, `pointer-checks` and `switch-cases` share it: `internal/noreturn`.
+    2. It is in `run`, like `macros`: a fact about the code, not a taste.
+    3. A `noreturn` in another file is never seen; hence the setting.
 
 ## Consequences
 

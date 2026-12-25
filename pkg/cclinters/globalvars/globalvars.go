@@ -5,6 +5,8 @@
 // definitions of static members outside of their class. "const char *p" can change, "char *const p"
 // can't. A reference is only another name, so it does not count.
 //
+// A name in upper case after the body of a struct is taken for a macro, as in "struct a { ... } PACKED;".
+//
 // Not reported are extern declarations, because the definition is, and types that are const
 // through a typedef of the same file. Static variables in functions are not global.
 package globalvars
@@ -158,7 +160,7 @@ func (c *checker) declaration(n node, local bool) {
 		}
 
 		if !ok || d.Name.IsZero() || isExtern && !hasValue || d.Is(cdecl.Function) || d.Is(cdecl.Reference) ||
-			c.isConstant(n, d) || c.isPrototype(d.Name) {
+			c.isConstant(n, d) || c.isPrototype(d.Name) || isAttribute(n, child) {
 			continue
 		}
 
@@ -226,6 +228,16 @@ func (c *checker) isPrototype(name node) bool {
 
 	return prototype.MatchString(rest) && !strings.HasPrefix(rest, "__attribute")
 }
+
+// isAttribute finds a macro after a definition, as in "struct a { ... } PACKED;".
+func isAttribute(declaration, declarator node) bool {
+	const minLength = 3 // "} A;" is more likely a variable
+
+	return declarator.Kind() == "identifier" && !declaration.Field("type").Field("body").IsZero() &&
+		len(declarator.Text()) >= minLength && attribute.MatchString(declarator.Text())
+}
+
+var attribute = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
 
 // maxMacro is the number of bytes to look at after a name.
 const maxMacro = 80

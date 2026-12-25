@@ -64,6 +64,12 @@ run:
       - MY_API
       - MY_EVENT(...)
       - MY_ALIGN(n, decl)=decl
+  # Functions of the project that do not return, such as one that prints an error and exits.
+  # Names without scope. alloc-style, pointer-checks and switch-cases follow the code with them.
+  # Known without this: exit, abort and the like, and what the same file declares as noreturn.
+  # Default: []
+  no-return:
+    - die
   # Compilation database with the compiler flags of each file.
   # A path relative to this file; a missing or malformed database is an error.
   # Default: compile_commands.json in the first of these directories that has it:

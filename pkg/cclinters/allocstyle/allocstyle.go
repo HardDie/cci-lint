@@ -23,6 +23,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/cclinters/internal/cdecl"
 	"github.com/HardDie/cci-lint/pkg/cclinters/internal/cfunc"
+	"github.com/HardDie/cci-lint/pkg/cclinters/internal/noreturn"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
 )
@@ -36,8 +37,9 @@ const (
 	kindParens = "parenthesized_expression"
 )
 
-// New creates the linter; nil settings mean the defaults.
-func New(settings *config.AllocStyleSettings) *ccanalysis.Analyzer {
+// New creates the linter; nil settings mean the defaults. noReturn are functions of the project
+// that do not return.
+func New(settings *config.AllocStyleSettings, noReturn ...string) *ccanalysis.Analyzer {
 	if settings == nil {
 		settings = &config.NewDefault().Linters.Settings.AllocStyle
 	}
@@ -49,20 +51,22 @@ func New(settings *config.AllocStyleSettings) *ccanalysis.Analyzer {
 		Doc:  "Reports free without setting the pointer to NULL and casts of malloc.",
 		Load: ccanalysis.LoadSyntax,
 		Run: func(p *ccanalysis.Pass) error {
-			run(p, s)
+			run(p, s, noReturn)
 			return nil
 		},
 	}
 }
 
-func run(p *ccanalysis.Pass, s config.AllocStyleSettings) {
+func run(p *ccanalysis.Pass, s config.AllocStyleSettings, noReturn []string) {
 	if s.NullAfterFree {
 		functions := map[ccsyntax.Node]bool{}
 		for _, f := range cfunc.All(p.Tree) {
 			functions[f.Body.Parent()] = true
 		}
 
-		p.Tree.Reliable(func(n ccsyntax.Node) { checkFree(p, s.Free, functions, n) }, kindCall)
+		ends := noreturn.New(p, noReturn)
+
+		p.Tree.Reliable(func(n ccsyntax.Node) { checkFree(p, s.Free, ends, functions, n) }, kindCall)
 	}
 
 	if s.NoCast && p.Lang == ccsyntax.C && !isShared(p) {

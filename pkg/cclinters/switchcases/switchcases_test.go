@@ -117,3 +117,15 @@ func lines(t *testing.T, src string, settings config.SwitchCasesSettings) []int 
 
 	return res
 }
+
+func TestNoReturn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "a.c")
+	src := "void f(int a) {\n\tswitch (a) {\n\tcase 1:\n\t\tdie(\"a\");\n\tcase 2:\n\t\tgo();\n\tcase 3:\n\t\tbreak;\n\t}\n}\n"
+	require.NoError(t, os.WriteFile(path, []byte(src), 0o600))
+
+	for want, a := range map[int]*ccanalysis.Analyzer{2: New(nil), 1: New(nil, "die")} {
+		issues, err := ccanalysis.NewLinter(a).Run(t.Context(), &linter.Context{Files: []string{path}})
+		require.NoError(t, err)
+		assert.Len(t, issues, want)
+	}
+}

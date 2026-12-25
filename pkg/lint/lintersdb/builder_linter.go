@@ -80,7 +80,7 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 	settings := &cfg.Linters.Settings
 
 	return []*linter.Config{
-		native(allocstyle.New(&settings.AllocStyle), "allocstyle").
+		native(allocstyle.New(&settings.AllocStyle, cfg.Run.NoReturn...), "allocstyle").
 			WithSince("v0.2.0"),
 		native(asciinames.New(&settings.ASCIINames), "asciinames").
 			WithSince("v0.2.0").
@@ -188,7 +188,7 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithGroups(config.GroupFast),
 		native(overloads.New(), "overloads").
 			WithSince("v0.1.0"),
-		native(pointerchecks.New(&settings.PointerChecks), "pointerchecks").
+		native(pointerchecks.New(&settings.PointerChecks, cfg.Run.NoReturn...), "pointerchecks").
 			WithSince("v0.2.0"),
 		native(recursivesuffix.New(&settings.RecursiveSuffix), "recursivesuffix").
 			WithSince("v0.1.0"),
@@ -202,7 +202,7 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithSince("v0.2.0"),
 		native(singleexit.New(&settings.SingleExit), "singleexit").
 			WithSince("v0.2.0"),
-		native(switchcases.New(&settings.SwitchCases), "switchcases").
+		native(switchcases.New(&settings.SwitchCases, cfg.Run.NoReturn...), "switchcases").
 			WithSince("v0.2.0"),
 		native(todocomments.New(&settings.TodoComments), "todocomments").
 			WithSince("v0.1.0").

@@ -119,3 +119,17 @@ func TestParserHelp(t *testing.T) {
 		})
 	}
 }
+
+func TestNoReturn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "a.c")
+	require.NoError(t, os.WriteFile(path, []byte("void f(char *p) {\n\tfree(p);\n\tdie(\"a\");\n}\nvoid g(struct s *p) {\n\tfree(p->a);\n\tdie(\"a\");\n}\n"), 0o600))
+
+	for _, tt := range []struct {
+		analyzer *ccanalysis.Analyzer
+		empty    bool
+	}{{New(nil), false}, {New(nil, "die"), true}} {
+		issues, err := ccanalysis.NewLinter(tt.analyzer).Run(t.Context(), &linter.Context{Files: []string{path}})
+		require.NoError(t, err)
+		assert.Equal(t, tt.empty, len(issues) == 0)
+	}
+}

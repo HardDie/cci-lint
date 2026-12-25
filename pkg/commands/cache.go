@@ -91,7 +91,7 @@ func newCache(cfg *config.Config, info BuildInfo, log logutils.Log) *toolrun.Cac
 		return nil
 	}
 
-	settings, err := json.Marshal([]any{cfg.Linters.Settings, cfg.Linters.Custom, cfg.Run.Macros})
+	settings, err := json.Marshal([]any{cfg.Linters.Settings, cfg.Linters.Custom, cfg.Run.Macros, cfg.Run.NoReturn})
 	if err != nil {
 		log.Warnf("results are not cached: %v", err)
 		return nil
