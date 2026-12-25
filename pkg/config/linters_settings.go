@@ -2,34 +2,40 @@ package config
 
 // LintersSettings holds "linters.settings": one field per linter that has settings.
 type LintersSettings struct {
-	BannedAPI        BannedAPISettings        `mapstructure:"banned-api"`
-	Checkpatch       CheckpatchSettings       `mapstructure:"checkpatch"`
-	ClangTidy        ClangTidySettings        `mapstructure:"clang-tidy"`
-	Cognitive        ComplexitySettings       `mapstructure:"cognitive"`
-	CompilerWarnings CompilerWarningsSettings `mapstructure:"compiler-warnings"`
-	CommentStyle     CommentStyleSettings     `mapstructure:"comment-style"`
-	Cppcheck         CppcheckSettings         `mapstructure:"cppcheck"`
-	Cyclomatic       ComplexitySettings       `mapstructure:"cyclomatic"`
-	Dupl             DuplSettings             `mapstructure:"dupl"`
-	FileHeader       FileHeaderSettings       `mapstructure:"file-header"`
-	FileName         FileNameSettings         `mapstructure:"file-name"`
-	FloatLiteral     FloatLiteralSettings     `mapstructure:"float-literal"`
-	FunctionHeader   FunctionHeaderSettings   `mapstructure:"function-header"`
-	FunctionLength   FunctionLengthSettings   `mapstructure:"function-length"`
-	HeaderGuard      HeaderGuardSettings      `mapstructure:"header-guard"`
-	IncludeCleaner   IncludeCleanerSettings   `mapstructure:"include-cleaner"`
-	LineLength       LineLengthSettings       `mapstructure:"line-length"`
-	LocalVars        LocalVarsSettings        `mapstructure:"local-vars"`
-	MacroStyle       MacroStyleSettings       `mapstructure:"macro-style"`
-	MemberOrder      MemberOrderSettings      `mapstructure:"member-order"`
-	Misspell         MisspellSettings         `mapstructure:"misspell"`
-	NestingDepth     NestingDepthSettings     `mapstructure:"nesting-depth"`
-	Nolintlint       NolintlintSettings       `mapstructure:"nolintlint"`
-	RecursiveSuffix  RecursiveSuffixSettings  `mapstructure:"recursive-suffix"`
-	RepeatedLiterals RepeatedLiteralsSettings `mapstructure:"repeated-literals"`
-	TodoComments     TodoCommentsSettings     `mapstructure:"todo-comments"`
-	TypedefStyle     TypedefStyleSettings     `mapstructure:"typedef-style"`
-	Whitespace       WhitespaceSettings       `mapstructure:"whitespace"`
+	BannedAPI           BannedAPISettings           `mapstructure:"banned-api"`
+	Checkpatch          CheckpatchSettings          `mapstructure:"checkpatch"`
+	ClangTidy           ClangTidySettings           `mapstructure:"clang-tidy"`
+	Cognitive           ComplexitySettings          `mapstructure:"cognitive"`
+	CommentStyle        CommentStyleSettings        `mapstructure:"comment-style"`
+	CompilerWarnings    CompilerWarningsSettings    `mapstructure:"compiler-warnings"`
+	ConditionalCode     ConditionalCodeSettings     `mapstructure:"conditional-code"`
+	ConditionComplexity ConditionComplexitySettings `mapstructure:"condition-complexity"`
+	Cppcheck            CppcheckSettings            `mapstructure:"cppcheck"`
+	Cyclomatic          ComplexitySettings          `mapstructure:"cyclomatic"`
+	Dupl                DuplSettings                `mapstructure:"dupl"`
+	FileHeader          FileHeaderSettings          `mapstructure:"file-header"`
+	FileLength          FileLengthSettings          `mapstructure:"file-length"`
+	FileName            FileNameSettings            `mapstructure:"file-name"`
+	FloatLiteral        FloatLiteralSettings        `mapstructure:"float-literal"`
+	FunctionHeader      FunctionHeaderSettings      `mapstructure:"function-header"`
+	FunctionLength      FunctionLengthSettings      `mapstructure:"function-length"`
+	HeaderGuard         HeaderGuardSettings         `mapstructure:"header-guard"`
+	IncludeCleaner      IncludeCleanerSettings      `mapstructure:"include-cleaner"`
+	IncludeStyle        IncludeStyleSettings        `mapstructure:"include-style"`
+	LineLength          LineLengthSettings          `mapstructure:"line-length"`
+	LocalVars           LocalVarsSettings           `mapstructure:"local-vars"`
+	MacroStyle          MacroStyleSettings          `mapstructure:"macro-style"`
+	MemberOrder         MemberOrderSettings         `mapstructure:"member-order"`
+	Misspell            MisspellSettings            `mapstructure:"misspell"`
+	NestingDepth        NestingDepthSettings        `mapstructure:"nesting-depth"`
+	Nolintlint          NolintlintSettings          `mapstructure:"nolintlint"`
+	RecursiveSuffix     RecursiveSuffixSettings     `mapstructure:"recursive-suffix"`
+	RepeatedLiterals    RepeatedLiteralsSettings    `mapstructure:"repeated-literals"`
+	SwitchCases         SwitchCasesSettings         `mapstructure:"switch-cases"`
+	TodoComments        TodoCommentsSettings        `mapstructure:"todo-comments"`
+	TypedefStyle        TypedefStyleSettings        `mapstructure:"typedef-style"`
+	Whitespace          WhitespaceSettings          `mapstructure:"whitespace"`
+	Yoda                YodaSettings                `mapstructure:"yoda"`
 }
 
 // BannedAPISettings configures the banned-api linter.
@@ -331,4 +337,52 @@ type BannedIdentifier struct {
 	// Pattern is a regex on the whole or a part of the name.
 	Pattern string `mapstructure:"pattern"`
 	Message string `mapstructure:"message"`
+}
+
+// Values of YodaSettings.Style.
+const (
+	YodaNever  = "never"
+	YodaAlways = "always"
+)
+
+// YodaSettings configures the yoda linter.
+type YodaSettings struct {
+	// Style is where the constant stands: YodaNever wants it on the right, YodaAlways on the left.
+	Style string `mapstructure:"style"`
+}
+
+// SwitchCasesSettings configures the switch-cases linter.
+type SwitchCasesSettings struct {
+	// Declarations reports code before the first case: its initializers never run.
+	Declarations bool `mapstructure:"declarations"`
+	// FallThrough reports a case that goes on into the next one without a comment or an attribute.
+	FallThrough bool `mapstructure:"fall-through"`
+	// Comment is a regex for the comments that allow it.
+	Comment string `mapstructure:"comment"`
+}
+
+// ConditionComplexitySettings configures the condition-complexity linter.
+type ConditionComplexitySettings struct {
+	// Max is the highest number of && and || in a condition.
+	Max int `mapstructure:"max"`
+}
+
+// IncludeStyleSettings configures the include-style linter.
+type IncludeStyleSettings struct {
+	// Headers are more headers that need <>, besides those of the C and C++ standards.
+	Headers []string `mapstructure:"headers"`
+}
+
+// FileLengthSettings configures the file-length linter.
+type FileLengthSettings struct {
+	// Max is the highest number of lines in a file.
+	Max int `mapstructure:"max"`
+}
+
+// ConditionalCodeSettings configures the conditional-code linter.
+type ConditionalCodeSettings struct {
+	// Functions reports #if, #ifdef and #ifndef in function bodies.
+	Functions bool `mapstructure:"functions"`
+	// Enums reports them in the lists of enums.
+	Enums bool `mapstructure:"enums"`
 }

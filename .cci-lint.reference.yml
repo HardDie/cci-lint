@@ -139,6 +139,17 @@ linters:
       # kernel: "/*" or "/**" and "*/" on their own lines, an aligned " *" on all lines between them.
       # Default: any
       block: kernel
+    condition-complexity:
+      # Highest number of && and || in a condition.
+      # Default: 3
+      max: 3
+    conditional-code:
+      # Report #if, #ifdef and #ifndef in function bodies.
+      # Default: true
+      functions: true
+      # Report them in the lists of enums, where they change the values.
+      # Default: true
+      enums: true
     cyclomatic:
       # Highest allowed cyclomatic complexity of a function.
       # Default: 30
@@ -157,6 +168,10 @@ linters:
         SPDX-License-Identifier: MIT
       # Or a file with the template, relative to this file. Only one of the two may be set.
       # template-path: header.txt
+    file-length:
+      # Highest number of lines in a file, blank ones and comments included.
+      # Default: 1000
+      max: 1000
     file-name:
       # Start of class names that file names leave out: with "id", idWinding is in Winding.h.
       # Default: ""
@@ -203,6 +218,12 @@ linters:
       # Default: []
       roots:
         - include
+    include-style:
+      # More headers that need <>, besides those of the C and C++ standards.
+      # Default: []
+      headers:
+        - unistd.h
+        - sys/types.h
     local-vars:
       # Highest number of local variables in a function, nested blocks included.
       # Default: 10
@@ -266,6 +287,16 @@ linters:
       # Also report numbers, except trivial ones: 0 to 10, 255, powers of 2 and 10 up to 1024.
       # Default: false
       numbers: false
+    switch-cases:
+      # Report declarations and other code before the first case: initializers there never run.
+      # Default: true
+      declarations: true
+      # Report a case that goes on into the next one without a comment or an attribute.
+      # Default: true
+      fall-through: true
+      # Regex for the comments that allow it.
+      # Default: (?i)fall(s|ing)?[ -]?thr(u|ough)
+      comment: (?i)fall(s|ing)?[ -]?thr(u|ough)
     todo-comments:
       # Words at the start of a comment line, spelled as here.
       # In another case they count before ":" or "(", after "\" or "@", or alone on the line.
@@ -296,6 +327,10 @@ linters:
       # Highest number of blank lines in a row. 0 means any number.
       # Default: 0
       max-blank-lines: 2
+    yoda:
+      # never: x == 0, the constant is on the right of == and !=. always: 0 == x.
+      # Default: never
+      style: never
     checkpatch:
       # scripts/checkpatch.pl of the Linux kernel, relative to this file. It needs perl.
       # Default: scripts/checkpatch.pl here or above, up to the git root; else checkpatch.pl on PATH.

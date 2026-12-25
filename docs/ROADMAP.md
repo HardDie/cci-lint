@@ -197,13 +197,13 @@ Waves go from exact rules to heuristics; each one can be released alone.
 
 ### Wave 2. Exact rules
 
-- [ ] `yoda`: constant on the left of `==` and `!=`, or never there; with a fix
-- [ ] `enum-values`: explicit value of the first element
-- [ ] `switch-cases`: declarations before the first `case`; fall-through needs a comment, with any compiler
-- [ ] `condition-complexity`: highest number of `&&` and `||` in a condition
-- [ ] `include-style`: standard headers in `<>`
-- [ ] `file-length`: highest number of lines in a file
-- [ ] `conditional-code`: `#if` in functions and enums
+- [x] `yoda`: constant on the left of `==` and `!=`, or never there; with a fix
+- [x] `enum-values`: explicit value of the first element
+- [x] `switch-cases`: declarations before the first `case`; fall-through needs a comment, with any compiler
+- [x] `condition-complexity`: highest number of `&&` and `||` in a condition
+- [x] `include-style`: standard headers in `<>`
+- [x] `file-length`: highest number of lines in a file
+- [x] `conditional-code`: `#if` in functions and enums
 
 ### Wave 3. Structure of files and declarations
 

@@ -26,6 +26,13 @@
 2. Names that must not be used: `banned-api.identifiers`.
 3. Names of include guards: `header-guard.name`.
 4. Number of loops in a function: `function-length.loops`.
+5. Side of the constant in a comparison: `yoda`.
+6. Value of the first enum element: `enum-values`.
+7. Code before the first `case`, and fall-through: `switch-cases`.
+8. Number of `&&` and `||`: `condition-complexity`.
+9. Standard headers in `<>`: `include-style`.
+10. Lines in a file: `file-length`.
+11. `#if` in functions and enums: `conditional-code`.
 
 ## Postconditions
 

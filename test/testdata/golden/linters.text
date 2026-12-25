@@ -10,15 +10,20 @@ checkpatch: Checks C files with scripts/checkpatch.pl of the Linux kernel, which
 class-header: Checks that classes start with the standard header comment.
 cognitive: Reports functions with a high cognitive complexity. [fast]
 comment-style: Reports multi-line comments that are not in the configured form.
+condition-complexity: Reports conditions with too many && and ||.
+conditional-code: Reports #if in functions and enums.
 cyclomatic: Reports functions with a high cyclomatic complexity. [fast]
 dupl: Reports duplicated code in functions, also across files. [fast]
+enum-values: Reports enums whose first element has no explicit value.
 file-header: Checks that files start with a comment that matches a template. [fast]
+file-length: Reports files with too many lines.
 file-name: Checks that files are named after the class in them, or match a pattern.
 float-literal: Reports floating-point literals without a suffix or a digit next to the point.
 function-header: Checks that functions start with the standard header comment.
 function-length: Reports functions that are too long. [fast]
 header-guard: Reports headers without a working include guard. [fast]
 include-cleaner: Finds unused and missing includes with clang-include-cleaner.
+include-style: Reports standard headers that are included with quotes.
 local-vars: Reports functions with too many local variables.
 macro-style: Reports macros with several statements that are not wrapped in do { ... } while (0).
 member-order: Checks the order of class members.
@@ -27,8 +32,10 @@ nesting-depth: Reports functions with deeply nested control statements. [fast]
 overloads: Reports overloaded functions, except for const twins.
 recursive-suffix: Checks that the names of recursive functions have a suffix.
 repeated-literals: Reports literals that are repeated in a file and should be a named constant. [fast]
+switch-cases: Reports declarations before the first case and fall-through without a comment.
 todo-comments: Reports comments that start with TODO, FIXME and similar keywords. [fast]
 typedef-style: Reports typedefs that hide a struct, union, enum or pointer.
 void-params: Reports empty parameter lists that are not written (void).
 whitespace: Reports trailing white space, blank lines at the edges of blocks and wrong ends of files. [fast]
+yoda: Reports comparisons with the constant on the wrong side of == and !=.
 nolintlint: Reports nolint directives that are malformed, unknown, unused or without a reason. [fast]

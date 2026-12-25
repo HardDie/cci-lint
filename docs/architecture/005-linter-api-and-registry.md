@@ -244,6 +244,23 @@ var Analyzer = &ccanalysis.Analyzer{
     3. `header-guard` `name`: only for a guard that works.
        1. A header outside of the config's directory has no `{{PATH}}`, only its name.
     4. `function-length` `loops`: `do { } while (0)` is not a loop.
+36. More linters of item 24: exact rules for C styles.
+    1. `condition-complexity`, `conditional-code`, `enum-values`, `file-length`.
+    2. `include-style`, `switch-cases`, `yoda`.
+37. What they check.
+    1. `yoda`: a name in upper case is a constant.
+       1. `--fix` works in C only; operators of C++ can be overloaded.
+       2. No fix where a macro may be: a call or a name in upper case.
+    2. `enum-values` has no fix.
+       1. The first name may be a macro with a list, from another header.
+    3. `switch-cases` is quiet where a macro may hide a jump.
+    4. `condition-complexity` counts a whole logical expression.
+       1. Arguments, indexes, lambdas and nested `?:` are conditions of their own.
+    5. `include-style` never looks at the disk.
+       1. `threads.h` is left out: projects have their own.
+    6. `file-length` reports at line 1, so an old long file is quiet in diff mode.
+    7. `conditional-code` reports one issue per outermost `#if`.
+       1. An `#if` that cuts through the braces is not in the function.
 
 ## Consequences
 

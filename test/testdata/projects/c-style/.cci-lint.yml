@@ -3,15 +3,26 @@ linters:
   default: none
   enable:
     - banned-api
+    - condition-complexity
+    - conditional-code
+    - enum-values
+    - file-length
     - file-name
     - function-length
     - header-guard
+    - include-style
+    - switch-cases
+    - yoda
   settings:
     banned-api:
       identifiers:
         - pattern: ^(TRUE|FALSE)$
           message: use stdbool.h
         - pattern: ^is_not_
+    condition-complexity:
+      max: 1
+    file-length:
+      max: 40
     file-name:
       pattern: ^[a-z_]+\.[ch]$
     function-length:

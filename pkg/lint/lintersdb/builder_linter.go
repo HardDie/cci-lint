@@ -9,16 +9,21 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/cognitive"
 	"github.com/HardDie/cci-lint/pkg/cclinters/commentstyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/compilerwarnings"
+	"github.com/HardDie/cci-lint/pkg/cclinters/conditionalcode"
+	"github.com/HardDie/cci-lint/pkg/cclinters/conditioncomplexity"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cppcheck"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cyclomatic"
 	"github.com/HardDie/cci-lint/pkg/cclinters/dupl"
+	"github.com/HardDie/cci-lint/pkg/cclinters/enumvalues"
 	"github.com/HardDie/cci-lint/pkg/cclinters/fileheader"
+	"github.com/HardDie/cci-lint/pkg/cclinters/filelength"
 	"github.com/HardDie/cci-lint/pkg/cclinters/filename"
 	"github.com/HardDie/cci-lint/pkg/cclinters/floatliteral"
 	"github.com/HardDie/cci-lint/pkg/cclinters/functionheader"
 	"github.com/HardDie/cci-lint/pkg/cclinters/functionlength"
 	"github.com/HardDie/cci-lint/pkg/cclinters/headerguard"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includecleaner"
+	"github.com/HardDie/cci-lint/pkg/cclinters/includestyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/linelength"
 	"github.com/HardDie/cci-lint/pkg/cclinters/localvars"
 	"github.com/HardDie/cci-lint/pkg/cclinters/macrostyle"
@@ -29,10 +34,12 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/overloads"
 	"github.com/HardDie/cci-lint/pkg/cclinters/recursivesuffix"
 	"github.com/HardDie/cci-lint/pkg/cclinters/repeatedliterals"
+	"github.com/HardDie/cci-lint/pkg/cclinters/switchcases"
 	"github.com/HardDie/cci-lint/pkg/cclinters/todocomments"
 	"github.com/HardDie/cci-lint/pkg/cclinters/typedefstyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/voidparams"
 	"github.com/HardDie/cci-lint/pkg/cclinters/whitespace"
+	"github.com/HardDie/cci-lint/pkg/cclinters/yoda"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 )
@@ -85,6 +92,10 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithGroups(config.GroupStandard).
 			WithCompilerFlags().
 			WithURL("https://github.com/HardDie/cci-lint/tree/main/pkg/cclinters/compilerwarnings"),
+		native(conditioncomplexity.New(&settings.ConditionComplexity), "conditioncomplexity").
+			WithSince("v0.2.0"),
+		native(conditionalcode.New(&settings.ConditionalCode), "conditionalcode").
+			WithSince("v0.2.0"),
 		linter.NewConfig(cppcheck.New(&settings.Cppcheck)).
 			WithSince("v0.1.0").
 			WithGroups(config.GroupStandard).
@@ -99,9 +110,13 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithSince("v0.2.0").
 			WithGroups(config.GroupFast).
 			WithURL("https://github.com/HardDie/cci-lint/tree/main/pkg/cclinters/dupl"),
+		native(enumvalues.New(), "enumvalues").
+			WithSince("v0.2.0"),
 		native(fileheader.New(&settings.FileHeader), "fileheader").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(filelength.New(&settings.FileLength), "filelength").
+			WithSince("v0.2.0"),
 		native(filename.New(&settings.FileName), "filename").
 			WithSince("v0.1.0"),
 		native(floatliteral.New(&settings.FloatLiteral), "floatliteral").
@@ -120,6 +135,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithCompilerFlags().
 			WithTools("clang-include-cleaner").
 			WithURL("https://clangd.llvm.org/design/include-cleaner"),
+		native(includestyle.New(&settings.IncludeStyle), "includestyle").
+			WithSince("v0.2.0"),
 		native(linelength.New(&settings.LineLength), "linelength").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupStandard, config.GroupFast),
@@ -142,6 +159,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(repeatedliterals.New(&settings.RepeatedLiterals), "repeatedliterals").
 			WithSince("v0.2.0").
 			WithGroups(config.GroupFast),
+		native(switchcases.New(&settings.SwitchCases), "switchcases").
+			WithSince("v0.2.0"),
 		native(todocomments.New(&settings.TodoComments), "todocomments").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
@@ -152,6 +171,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(whitespace.New(&settings.Whitespace), "whitespace").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(yoda.New(&settings.Yoda), "yoda").
+			WithSince("v0.2.0"),
 		// Last, also in the config schema: it judges the directives for the others.
 		native(nolintlint.New(&settings.Nolintlint), "nolintlint").
 			WithSince("v0.1.0").

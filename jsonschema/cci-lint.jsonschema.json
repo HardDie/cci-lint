@@ -224,6 +224,31 @@
                 }
               }
             },
+            "condition-complexity": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": {
+                  "description": "Highest number of && and || in a condition.",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "conditional-code": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "functions": {
+                  "description": "Report #if, #ifdef and #ifndef in function bodies.",
+                  "type": "boolean"
+                },
+                "enums": {
+                  "description": "Report #if, #ifdef and #ifndef in the lists of enums.",
+                  "type": "boolean"
+                }
+              }
+            },
             "cyclomatic": {
               "type": "object",
               "additionalProperties": false,
@@ -259,6 +284,17 @@
                   "description": "File with the template, relative to the config file.",
                   "type": "string",
                   "minLength": 1
+                }
+              }
+            },
+            "file-length": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": {
+                  "description": "Highest number of lines in a file, blank ones and comments included.",
+                  "type": "integer",
+                  "minimum": 1
                 }
               }
             },
@@ -350,6 +386,18 @@
                 "roots": {
                   "description": "Directories that {{PATH}} leaves out, relative to the config file.",
                   "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "include-style": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "headers": {
+                  "description": "More headers that need <>, besides those of the C and C++ standards.",
+                  "type": "array",
+                  "uniqueItems": true,
                   "items": { "type": "string", "minLength": 1 }
                 }
               }
@@ -499,6 +547,24 @@
                 }
               }
             },
+            "switch-cases": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "declarations": {
+                  "description": "Report declarations and other code before the first case.",
+                  "type": "boolean"
+                },
+                "fall-through": {
+                  "description": "Report a case that goes on into the next one without a comment or an attribute.",
+                  "type": "boolean"
+                },
+                "comment": {
+                  "description": "Regex for the comments that allow a fall-through.",
+                  "$ref": "#/$defs/textRegex"
+                }
+              }
+            },
             "todo-comments": {
               "type": "object",
               "additionalProperties": false,
@@ -546,6 +612,16 @@
                   "description": "Highest number of blank lines in a row. 0 means any number.",
                   "type": "integer",
                   "minimum": 0
+                }
+              }
+            },
+            "yoda": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "style": {
+                  "description": "never: the constant is on the right of == and !=. always: it is on the left.",
+                  "enum": ["never", "always"]
                 }
               }
             },
@@ -942,16 +1018,21 @@
         "cognitive",
         "comment-style",
         "compiler-warnings",
+        "condition-complexity",
+        "conditional-code",
         "cppcheck",
         "cyclomatic",
         "dupl",
+        "enum-values",
         "file-header",
+        "file-length",
         "file-name",
         "float-literal",
         "function-header",
         "function-length",
         "header-guard",
         "include-cleaner",
+        "include-style",
         "line-length",
         "local-vars",
         "macro-style",
@@ -961,10 +1042,12 @@
         "overloads",
         "recursive-suffix",
         "repeated-literals",
+        "switch-cases",
         "todo-comments",
         "typedef-style",
         "void-params",
         "whitespace",
+        "yoda",
         "nolintlint"
       ]
     },
