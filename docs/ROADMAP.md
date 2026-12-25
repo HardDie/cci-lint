@@ -181,6 +181,55 @@ See [ADR 011](architecture/011-coding-standard-presets.md).
 - [ ] `linux-kernel` preset: clang-format settings, naming, native rules, optional `checkpatch`
 - [ ] E2E fixtures per standard
 
+## Stage 15. C style linters
+
+Checks for C code styles that no wrapped tool has.
+Every rule is a setting; the new linters are in no group, so nothing changes by default.
+Waves go from exact rules to heuristics; each one can be released alone.
+
+### Wave 1. New settings of existing linters
+
+- [ ] `file-name`: one regex for file names with their extension, also in C
+- [ ] `banned-api`: regexes for identifiers, each with a message
+  - Types (`UINT4`, `BOOL`), macros (`TRUE`, `__FUNCTION__`) and name patterns (`is_not_*`, `g_*`).
+- [ ] `header-guard`: guard name from the path of the header
+- [ ] `function-length`: highest number of loops
+
+### Wave 2. Exact rules
+
+- [ ] `yoda`: constant on the left of `==` and `!=`, or never there; with a fix
+- [ ] `enum-values`: explicit value of the first element
+- [ ] `switch-cases`: declarations before the first `case`; fall-through needs a comment, with any compiler
+- [ ] `condition-complexity`: highest number of `&&` and `||` in a condition
+- [ ] `include-style`: standard headers in `<>`
+- [ ] `file-length`: highest number of lines in a file
+- [ ] `conditional-code`: `#if` in functions and enums
+
+### Wave 3. Structure of files and declarations
+
+- [ ] `typedef-style`: `typedef` with the name of the tag, `struct` keyword in declarations
+  - The opposite style is `no-typedef-struct` of Stage 14: one linter for both, then update ADR 011.
+  - Sees only types of the same file until Stage 13.
+- [ ] `declaration-place`: function bodies and `inline` in headers, `extern` functions in sources, file of `main()`
+- [ ] `section-order`: order of includes, constants, types, globals, macros and functions
+- [ ] `doxygen`: which functions need it, in the header or the source, not in a body
+- [ ] `comment-style`: `//` or `/* */`, language of comments
+  - Shared with Stage 14, which needs the kernel form.
+- [ ] `macro-style`: `do { } while (0)`, parentheses, calls and `++` in arguments, unknown names, `#define` constants
+  - Includes `macro-do-while` of Stage 14, then update ADR 011.
+
+### Wave 4. Heuristics
+
+Measure false reports on the Stage 2 corpus before a release.
+
+- [ ] `goto-cleanup`: allowed labels, forward jumps only, no early exit from the cleanup
+- [ ] `alloc-style`: `NULL` after `free`, no cast of `malloc`
+- [ ] `zero-init`: `= {0}` instead of `memset`, arrays and structs without an initializer
+- [ ] `single-exit`: several `return` in functions that allocate or open
+- [ ] `pointer-checks`: pointers used without a `NULL` check, except in functions with a suffix
+- [ ] `commented-code`: comments that parse as code
+  - In function bodies by default; a setting for whole files, which also finds `#define` lines.
+
 ## References
 
 * id Software, Doom 3 Code Style Conventions: <https://fabiensanglard.net/fd_proxy/doom3/CodeStyleConventions.pdf>
