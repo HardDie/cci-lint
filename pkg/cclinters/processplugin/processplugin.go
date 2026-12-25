@@ -110,7 +110,13 @@ func (l *Linter) program(dir string) (string, error) {
 			hint = "; is it executable?"
 		}
 
-		return "", fmt.Errorf("can't find the program of linters.custom.%s.path: %w%s", l.name, err, hint)
+		// Its own text quotes the name, which doubles the backslashes of Windows.
+		var lookErr *exec.Error
+		if errors.As(err, &lookErr) {
+			err = lookErr.Err
+		}
+
+		return "", fmt.Errorf("can't find the program of linters.custom.%s.path: %s: %w%s", l.name, name, err, hint)
 	}
 
 	return path, nil
