@@ -26,7 +26,7 @@ func releaseServer(t *testing.T, sum func(archive []byte) string) string {
 	t.Helper()
 
 	name := fmt.Sprintf("cci-lint-1.2.3-%s-%s", runtime.GOOS, runtime.GOARCH)
-	program := []byte("#!/bin/sh\necho fake\n")
+	program := []byte("#!/bin/sh\necho cci-lint has version v1.2.3 built with fake\n")
 
 	var archive bytes.Buffer
 
@@ -92,7 +92,7 @@ func TestInstallScript(t *testing.T) {
 
 			got, err := exec.Command(filepath.Join(dir, "to here", "cci-lint")).Output()
 			require.NoError(t, err)
-			assert.Equal(t, "fake\n", string(got))
+			assert.Equal(t, "cci-lint has version v1.2.3 built with fake\n", string(got))
 
 			entries, err := os.ReadDir(filepath.Join(dir, "to here"))
 			require.NoError(t, err)

@@ -89,6 +89,19 @@ cci-lint run --new-from-merge-base=origin/main      # for a pull request
 
 Ready to copy: [pull request workflow](docs/examples/github-actions-pr.yml), [pre-commit config](docs/examples/pre-commit-config.yaml).
 
+## Coding agents
+
+A [skill](skills/cci-lint/SKILL.md) teaches Claude Code, Codex, Cursor and others to install cci-lint, set it up in your project and lint each change:
+
+```sh
+npx skills add HardDie/cci-lint                       # any agent
+
+claude plugin marketplace add HardDie/cci-lint        # or as a plugin of Claude Code
+claude plugin install cci-lint@cci-lint
+```
+
+Then ask the agent: "set up cci-lint in this project". More ways are in the [guide](https://harddie.github.io/cci-lint/agents.html).
+
 ## Silence an issue
 
 ```c

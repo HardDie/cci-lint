@@ -15,4 +15,5 @@
 - [Only new code](new-code.md)
 - [Reports](reports.md)
 - [CI and hooks](ci.md)
+- [Coding agents](agents.md)
 - [External tools](tools.md)

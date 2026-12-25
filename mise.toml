@@ -48,7 +48,7 @@ run = "golangci-lint run --build-tags e2e,integration"
 
 [tasks."lint:scripts"]
 description = "Lint the shell scripts and the workflows"
-run = ["shellcheck install.sh scripts/*.sh", "actionlint"]
+run = ["shellcheck install.sh scripts/*.sh skills/*/scripts/*.sh", "actionlint"]
 
 [tasks.fmt]
 description = "Format Go code"

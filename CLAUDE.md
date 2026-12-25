@@ -39,12 +39,14 @@
    10. Preset `google`: ADR 015.
    11. Plugins, Go modules and programs: ADR 005 items 26 to 28.
    12. Result cache, scheduling, tool timeouts: ADR 016.
+   13. Skill for coding agents in `skills/cci-lint`: ADR 017.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).
    2. A change that contradicts an ADR updates the ADR in the same change.
    3. New user-visible behavior adds a use case.
    4. Tick a roadmap box only when code, tests and docs are merged.
+   5. A changed command, flag or exit code: also update `skills/cci-lint`.
 
 6. Adding a linter
    1. Follow ADR 005, section "Steps to add a linter".

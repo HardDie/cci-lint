@@ -25,3 +25,4 @@
 | UC-21 | Reuse results of earlier runs | `pkg/cache` | Implemented | [uc-21-reuse-results.md](lint/uc-21-reuse-results.md) |
 | UC-22 | Check a C code style | `pkg/cclinters` | Implemented | [uc-22-c-code-style.md](lint/uc-22-c-code-style.md) |
 | UC-23 | Find text that misleads the reader | `pkg/cclinters` | Implemented | [uc-23-confusing-text.md](lint/uc-23-confusing-text.md) |
+| UC-24 | Add the agent skill to a project | `skills/cci-lint` | Implemented | [uc-24-agent-skill.md](install/uc-24-agent-skill.md) |

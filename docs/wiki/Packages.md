@@ -49,6 +49,7 @@
 | `scripts/toolmanifest` | generates `pkg/tools/manifest.json` from GitHub releases |
 | `scripts/release` | builds, checks and describes the files of a release; see [Releasing](Releasing) |
 | `scripts/linterdocs` | writes the page of the docs site that lists the linters |
+| `scripts/skillcheck` | tests of the agent skill in `skills/cci-lint`: its frontmatter, links and config examples |
 | `pkg/ccwrap` | `compdb wrap`: `Run` starts the build with compiler shims, each shim records its call and runs the real compiler; the package comment shows the temp dir layout |
 | `pkg/buildsys` | `Detect`: build systems by marker files, with the steps to export a database |
 | `pkg/parsestats` | per-file parse stats for `cci-lint debug parse` (Stage 2 spike) |

@@ -18,3 +18,4 @@
 | [014](014-distribution-channels.md) | Distribution channels and docs site | Accepted |
 | [015](015-google-preset.md) | Google preset | Accepted |
 | [016](016-result-cache.md) | Result cache and scheduling | Accepted |
+| [017](017-agent-skill.md) | Skill for coding agents | Accepted |
