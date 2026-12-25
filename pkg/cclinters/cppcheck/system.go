@@ -79,8 +79,10 @@ func (m *macroTests) systemMacros(ctx context.Context, lc *linter.Context, e *co
 
 	check := e.ForCheck()
 
-	out, err := lc.Pool.Run(ctx, toolrun.Cmd{
-		Path: program, Args: preprocessArgs(check.Arguments[1:], e.Directory), Dir: e.Directory,
+	out, err := lc.Cache.Run(ctx, lc.Pool, &toolrun.Call{
+		Cmd:     toolrun.Cmd{Path: program, Args: preprocessArgs(check.Arguments[1:], e.Directory), Dir: e.Directory},
+		Entries: []compdb.Entry{check},
+		Usable:  func(out *toolrun.Output) bool { return out.ExitCode == 0 && len(out.Stdout) > 0 },
 	})
 	if err != nil || len(out.Stdout) == 0 {
 		return nil

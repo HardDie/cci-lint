@@ -16,7 +16,6 @@ import (
 	"github.com/HardDie/cci-lint/pkg/fsutils"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/logutils"
-	"github.com/HardDie/cci-lint/pkg/toolrun"
 )
 
 // formattersFlags are shared by "fmt" and "formatters".
@@ -109,7 +108,7 @@ func (fo *fmtOptions) execute(ctx context.Context, o *rootOptions, args []string
 
 	changes, err := ccformatters.Format(ctx, &linter.Context{
 		Files: uniqueFiles(files), Tools: programs, Log: log,
-		Pool: toolrun.NewPool(cfg.Run.Concurrency), BaseDir: cfg.BaseDir(wd),
+		Pool: newPool(cfg, programs), BaseDir: cfg.BaseDir(wd),
 	}, enabled)
 
 	switch {

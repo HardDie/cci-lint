@@ -17,9 +17,12 @@ run:
   # Stop the run after this duration. 0 disables the timeout.
   # Default: 0
   timeout: 5m
-  # Number of linters run at once, and of tool processes. 0 means the number of CPUs.
+  # Number of files and tool processes checked at once. 0 means the number of CPUs.
   # Default: 0
   concurrency: 4
+  # Reuse the results of earlier runs for files that did not change. See "cci-lint cache".
+  # Default: true
+  cache: true
   # Directories to skip: regexes on the path relative to this file, with "/" separators.
   # Paths named on the command line are always linted.
   # Default: []
@@ -320,6 +323,9 @@ linters:
       # Also give the program the compiler calls of each file. Only for process.
       # Default: false
       compiler-flags: false
+      # Kill the program after this duration. 0 means any time. Only for process.
+      # Default: 0
+      timeout: 1m
       # One sentence for "cci-lint linters".
       # Default: none
       description: Reports calls of printf.
@@ -435,6 +441,10 @@ tools:
   # Let "run" download missing managed tools.
   # Default: true
   auto-install: true
+  # Kill a process of a tool or compiler after this duration; the run then fails with exit code 4.
+  # One process usually checks one file. 0 means any time.
+  # Default: 0
+  timeout: 5m
   # The keys are the same for every tool:
   # clang-tidy, clang-format, clang-include-cleaner, cppcheck.
   clang-tidy:
@@ -448,6 +458,9 @@ tools:
     # For system and path it is the version that the tool must have.
     # Default: the newest pinned release for managed, any version for the others.
     version: "23"
+    # Replaces the timeout above for this tool, also with 0.
+    # Default: none
+    timeout: 10m
   clang-format:
     source: system
     version: "23.1"

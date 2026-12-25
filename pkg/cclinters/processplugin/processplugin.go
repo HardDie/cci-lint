@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
@@ -55,7 +56,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		return nil, fmt.Errorf("can't write the settings as JSON: %w", err)
 	}
 
-	out, err := lc.Pool.Run(ctx, toolrun.Cmd{Path: path, Args: l.settings.Args, Dir: lc.BaseDir, Stdin: stdin})
+	out, err := lc.Pool.Run(ctx, toolrun.Cmd{Path: path, Args: l.settings.Args, Dir: lc.BaseDir, Stdin: stdin, Timeout: l.timeout()})
 	if err != nil {
 		return nil, startError(err)
 	}
@@ -248,4 +249,13 @@ func tail(stderr []byte) string {
 	}
 
 	return ": " + strings.Join(lines, "\n")
+}
+
+// timeout is not that of the tools, which is meant for one file.
+func (l *Linter) timeout() time.Duration {
+	if l.settings.Timeout > 0 {
+		return l.settings.Timeout
+	}
+
+	return toolrun.NoTimeout
 }

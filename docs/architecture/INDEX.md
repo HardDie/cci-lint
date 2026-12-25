@@ -17,3 +17,4 @@
 | [013](013-issue-processing.md) | Issue processing order | Accepted |
 | [014](014-distribution-channels.md) | Distribution channels and docs site | Accepted |
 | [015](015-google-preset.md) | Google preset | Accepted |
+| [016](016-result-cache.md) | Result cache and scheduling | Accepted |

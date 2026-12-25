@@ -22,6 +22,8 @@ linters:
 * The working directory is the directory of the config file, so relative `args` work too.
 * A script can be the `path` itself if it is executable and has a `#!` line. On Windows only `.exe` and the other extensions of `PATHEXT` can start, so name the interpreter in `path` and the script in `args` if the project is built there too.
 
+`timeout: 1m` kills the program after that time; there is no limit by default, and `tools.timeout` does not apply. Results of programs are not cached.
+
 ## Life of a plugin
 
 The program is started once per run, with all files, and counts for `run.concurrency` as one process. It should read all of stdin, write the response and exit with 0. It must not change the files.

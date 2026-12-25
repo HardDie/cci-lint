@@ -41,6 +41,7 @@ cci-lint linters                 # list enabled and disabled linters
 cci-lint config verify           # validate .cci-lint.yml
 cci-lint doctor                  # show external tools and their versions
 cci-lint doctor --install        # fetch pinned clang-tidy, clang-format, cppcheck and others
+cci-lint cache status            # results kept from earlier runs; "cache clean" deletes them
 cci-lint compdb detect           # how to get compile_commands.json for your build
 cci-lint compdb wrap -- make     # record it from a build
 cci-lint compdb synth            # write it from the flags in the config

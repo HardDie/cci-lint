@@ -18,7 +18,7 @@ Use `pkg/cclinters/clangtidy` as the template.
 
 1. Name the tool with `WithTools`; its path is in `lc.Tools`. Add `WithCompilerFlags` if results depend on compiler flags.
 2. Call the tool for `lc.MainFiles()` with the entries of `lc.Flags.ForFile(file)`, each passed through `ForCheck()`.
-3. Start processes only with `lc.Pool.Run`, in parallel with `toolrun.ForEach`.
+3. Start processes only with `lc.RunTool`, in parallel with `toolrun.ForEachBy`. Name in `toolrun.Call` all that the tool reads: its output is cached.
 4. Report compiler errors as `linter.Typecheck`, and add `lc.HiddenErrors(...)` for those in files that are not linted.
 5. Return `lc.Reportable(issues)`, which drops foreign files and duplicates.
 6. A tool that fails without a usable result is an error (`Output.Failure`), never "no issues".

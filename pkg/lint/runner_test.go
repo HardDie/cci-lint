@@ -4,9 +4,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"sync/atomic"
+	"sync"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -34,12 +33,12 @@ func reporting(name string) *linter.Config {
 	}})
 }
 
-func newTestRunner(concurrency int) *Runner {
-	return NewRunner(logutils.NewStderrLog(&bytes.Buffer{}, true), concurrency)
+func newTestRunner() *Runner {
+	return NewRunner(logutils.NewStderrLog(&bytes.Buffer{}, true))
 }
 
 func TestRunner_CollectsIssues(t *testing.T) {
-	issues, err := newTestRunner(0).Run(context.Background(),
+	issues, err := newTestRunner().Run(context.Background(),
 		[]*linter.Config{reporting("a"), reporting("b")},
 		&linter.Context{Files: []string{"x.c"}})
 	require.NoError(t, err)
@@ -60,7 +59,7 @@ func TestRunner_ErrorAndPanicDoNotStopOthers(t *testing.T) {
 		panic("oops")
 	}})
 
-	issues, err := newTestRunner(1).Run(context.Background(),
+	issues, err := newTestRunner().Run(context.Background(),
 		[]*linter.Config{failing, panicking, reporting("ok")},
 		&linter.Context{Files: []string{"x.c"}})
 
@@ -70,31 +69,24 @@ func TestRunner_ErrorAndPanicDoNotStopOthers(t *testing.T) {
 	assert.Len(t, issues, 2, "issues of the failing linter and of ok are kept")
 }
 
-func TestRunner_RespectsConcurrency(t *testing.T) {
-	var running, peak atomic.Int32
+// Work in the pool is limited, not the number of linters.
+func TestRunner_StartsAllLinters(t *testing.T) {
+	var started sync.WaitGroup
 
-	slow := func(name string) *linter.Config {
+	started.Add(4)
+
+	waiting := func(name string) *linter.Config {
 		return linter.NewConfig(funcLinter{name: name, run: func(context.Context, *linter.Context) ([]result.Issue, error) {
-			n := running.Add(1)
-			for {
-				p := peak.Load()
-				if n <= p || peak.CompareAndSwap(p, n) {
-					break
-				}
-			}
-
-			time.Sleep(10 * time.Millisecond)
-			running.Add(-1)
+			started.Done()
+			started.Wait()
 
 			return nil, nil
 		}})
 	}
 
-	_, err := newTestRunner(2).Run(context.Background(),
-		[]*linter.Config{slow("a"), slow("b"), slow("c"), slow("d")},
-		&linter.Context{})
+	_, err := newTestRunner().Run(t.Context(),
+		[]*linter.Config{waiting("a"), waiting("b"), waiting("c"), waiting("d")}, &linter.Context{Pool: toolrun.NewPool(1)})
 	require.NoError(t, err)
-	assert.LessOrEqual(t, peak.Load(), int32(2))
 }
 
 func TestRunner_ChildLogger(t *testing.T) {
@@ -105,7 +97,7 @@ func TestRunner_ChildLogger(t *testing.T) {
 		return nil, nil
 	}})
 
-	_, err := NewRunner(logutils.NewStderrLog(&buf, false), 1).Run(context.Background(),
+	_, err := NewRunner(logutils.NewStderrLog(&buf, false)).Run(context.Background(),
 		[]*linter.Config{l}, &linter.Context{Log: logutils.NewStderrLog(&buf, false)})
 	require.NoError(t, err)
 	assert.Equal(t, "WARN [named] hello\n", buf.String())
@@ -119,7 +111,7 @@ func TestRunner_Timing(t *testing.T) {
 	lctx := &linter.Context{Files: []string{"x.c"}, Pool: toolrun.NewPool(1), Timing: &linter.Timing{}}
 	lctx.Pool.Exec = func(context.Context, toolrun.Cmd) (*toolrun.Output, error) { return &toolrun.Output{}, nil }
 
-	_, err := newTestRunner(0).Run(context.Background(), []*linter.Config{calling, reporting("a")}, lctx)
+	_, err := newTestRunner().Run(context.Background(), []*linter.Config{calling, reporting("a")}, lctx)
 	require.NoError(t, err)
 	assert.Contains(t, lctx.Timing.All(), "calling")
 	assert.NotContains(t, lctx.Timing.All(), "a", "native linters measure themselves")

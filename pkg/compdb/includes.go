@@ -90,6 +90,7 @@ func (x *includeIndex) find(entries []Entry, file string) (int, bool) {
 type include struct {
 	name   string
 	quoted bool // "name", not <name>
+	next   bool // all matches count, not only the first one; see DepScanner
 }
 
 // scan records entry i as the includer of every file it reaches that has none yet.

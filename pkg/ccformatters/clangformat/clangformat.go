@@ -55,11 +55,24 @@ func (f *Formatter) Format(ctx context.Context, lc *linter.Context, file string,
 		fallback = "none"
 	}
 
-	out, err := lc.Pool.Run(ctx, toolrun.Cmd{
-		Path:  lc.Tools[formatterName].Path,
-		Args:  []string{"--assume-filename=" + file, "--style=" + style, "--fallback-style=" + fallback},
-		Dir:   lc.BaseDir, // for "file:<path>" styles
-		Stdin: src,
+	inputs := []string{file}
+
+	if path, ok := strings.CutPrefix(style, "file:"); ok {
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(lc.BaseDir, path)
+		}
+
+		inputs = append(inputs, path)
+	}
+
+	out, err := lc.RunTool(ctx, formatterName, &toolrun.Call{
+		Cmd: toolrun.Cmd{
+			Args:  []string{"--assume-filename=" + file, "--style=" + style, "--fallback-style=" + fallback},
+			Dir:   lc.BaseDir, // for "file:<path>" styles
+			Stdin: src,
+		},
+		Inputs: inputs, ConfigNames: []string{".clang-format", "_clang-format", ".clang-format-ignore"},
+		Usable: func(out *toolrun.Output) bool { return out.ExitCode == 0 },
 	})
 	if err != nil {
 		return nil, err

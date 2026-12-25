@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 
@@ -46,8 +47,10 @@ func (*Linter) Desc() string {
 type job struct {
 	file string
 	// db is the index of the compilation database to use.
-	db     int
-	checks string
+	db int
+	// entries are those of the file in that database; there is at least one.
+	entries []compdb.Entry
+	checks  string
 	// export is the file for the fixes, or "".
 	export string
 
@@ -67,7 +70,15 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		return nil, err
 	}
 
-	usedConfig := configFile
+	var (
+		usedConfig = configFile
+		options    []string // content of our config file
+		inputs     []string
+	)
+
+	if configFile != "" {
+		inputs = append(inputs, configFile)
+	}
 
 	if len(l.checkOptions) > 0 {
 		path, remove, err := l.writeOptions(configFile)
@@ -76,7 +87,12 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		}
 		defer remove()
 
-		usedConfig = path
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+
+		usedConfig, options = path, []string{string(data)}
 	}
 
 	dirs := make([]string, len(dbs))
@@ -101,12 +117,24 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 
 	env := toolrun.ClangEnv()
 
-	issues, err := toolrun.ForEach(ctx, lc.Pool, jobs, func(ctx context.Context, j *job) ([]result.Issue, error) {
-		out, err := lc.Pool.Run(ctx, toolrun.Cmd{
-			Path: lc.Tools[toolName].Path,
-			Args: arguments(j, dirs[j.db], usedConfig),
-			Env:  env,
-		})
+	cost := func(j *job) int64 { return lc.Cache.Cost(&j.entries[0]) }
+
+	issues, err := toolrun.ForEachBy(ctx, lc.Pool, jobs, cost, func(ctx context.Context, j *job) ([]result.Issue, error) {
+		call := &toolrun.Call{
+			Cmd:     toolrun.Cmd{Args: arguments(j, dirs[j.db], usedConfig), Env: env},
+			Entries: j.entries, Inputs: inputs, ConfigNames: []string{configName},
+			Content: options, Temp: []string{dirs[j.db]}, Written: j.export,
+			Usable: func(out *toolrun.Output) bool {
+				_, err := parse(out, j.entries[0].Directory)
+				return err == nil
+			},
+		}
+
+		if usedConfig != configFile {
+			call.Temp = append(call.Temp, usedConfig)
+		}
+
+		out, err := lc.RunTool(ctx, toolName, call)
 		if err != nil {
 			j.err = err
 			return nil, nil // joined below
@@ -115,7 +143,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		out.Stderr = nameConfig(out.Stderr, usedConfig, configFile)
 
 		// All entries of a database have the same directory per file, and paths are relative to it.
-		dir := directoryOf(dbs[j.db], j.file)
+		dir := j.entries[0].Directory
 		j.report, j.err = parse(out, dir)
 
 		if j.export != "" {
@@ -195,6 +223,8 @@ func (l *Linter) plan(lc *linter.Context, configFile string) ([]*job, [][]compdb
 				jobs = append(jobs, &job{file: file, db: db, checks: checks})
 			}
 
+			j := jobs[len(jobs)-len(dirs)+db]
+
 			if db == len(dbs) {
 				dbs = append(dbs, nil)
 			}
@@ -203,15 +233,11 @@ func (l *Linter) plan(lc *linter.Context, configFile string) ([]*job, [][]compdb
 			check = check.WithoutPrecompiled()
 			check.File = file // the name that clang-tidy is called with
 			dbs[db] = append(dbs[db], check)
+			j.entries = append(j.entries, check)
 		}
 	}
 
 	return jobs, dbs, nil
-}
-
-func directoryOf(entries []compdb.Entry, file string) string {
-	i := slices.IndexFunc(entries, func(e compdb.Entry) bool { return e.File == file })
-	return entries[i].Directory
 }
 
 // compileErrors returns the errors in the code by main file.

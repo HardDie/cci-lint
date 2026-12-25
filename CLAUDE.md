@@ -12,7 +12,8 @@
    4. Stages 3 to 9 done.
    5. Stage 10 done; first release is `v0.1.0`.
    6. Stage 11 done: plugins, `google` preset.
-   7. Next work: Stage 12, performance.
+   7. Stage 12 done: result cache, scheduling, tool timeouts.
+   8. Next work: Stage 13 (optional) or Stage 14.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -34,6 +35,7 @@
    9. Install script, Homebrew, Scoop, Docker, docs site: ADR 014.
    10. Preset `google`: ADR 015.
    11. Plugins, Go modules and programs: ADR 005 items 26 to 28.
+   12. Result cache, scheduling, tool timeouts: ADR 016.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).
@@ -48,6 +50,8 @@
    4. Add its settings to the schema and `.cci-lint.reference.yml`.
    5. Wrapped tools: use `pkg/toolrun` and the `linter.Context` helpers.
    6. Native linters: use `pkg/ccanalysis`; test with `analysistest`.
+   7. Tools run through `Context.RunTool`: name all that they read, for the cache.
+   8. A native linter that reads other files names them in `Analyzer.Inputs`.
 
 7. Commands
    1. `mise run ci`: everything CI runs.

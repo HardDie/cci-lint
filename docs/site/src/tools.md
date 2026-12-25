@@ -27,3 +27,15 @@ tools:
 ```
 
 Compiler warnings always use your compiler: cci-lint downloads none.
+
+## Time limits
+
+```yaml
+version: "1"
+tools:
+  timeout: 5m         # for one process, which usually checks one file
+  clang-tidy:
+    timeout: 10m
+```
+
+A process that takes longer is killed. The other issues are printed, and the exit code is 4.

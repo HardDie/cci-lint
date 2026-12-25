@@ -44,8 +44,8 @@ func (*Linter) Desc() string { return "Finds unused and missing includes with cl
 // job is one process and what came out of it.
 type job struct {
 	file string
-	// entries is the number of compiler calls of the file; the tool goes through all of them.
-	entries int
+	// entries are the compiler calls of the file; the tool goes through all of them.
+	entries []compdb.Entry
 
 	report report
 	err    error
@@ -77,8 +77,17 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 
 	env := toolrun.ClangEnv()
 
-	issues, err := toolrun.ForEach(ctx, lc.Pool, jobs, func(ctx context.Context, j *job) ([]result.Issue, error) {
-		out, err := lc.Pool.Run(ctx, toolrun.Cmd{Path: lc.Tools[toolName].Path, Args: l.args(dir, j.file), Env: env})
+	cost := func(j *job) int64 { return lc.Cache.Cost(&j.entries[0]) }
+
+	issues, err := toolrun.ForEachBy(ctx, lc.Pool, jobs, cost, func(ctx context.Context, j *job) ([]result.Issue, error) {
+		out, err := lc.RunTool(ctx, toolName, &toolrun.Call{
+			Cmd:     toolrun.Cmd{Args: l.args(dir, j.file), Env: env},
+			Entries: j.entries, Temp: []string{dir},
+			Usable: func(out *toolrun.Output) bool {
+				_, err := parse(out)
+				return err == nil
+			},
+		})
 		if err != nil {
 			j.err = err
 			return nil, nil // joined below
@@ -150,7 +159,7 @@ func plan(lc *linter.Context) ([]*job, []compdb.Entry) {
 			}
 		}
 
-		jobs = append(jobs, &job{file: file, entries: len(own)})
+		jobs = append(jobs, &job{file: file, entries: own})
 		entries = append(entries, own...)
 	}
 
@@ -244,7 +253,7 @@ func (l *Linter) issues(j *job) []result.Issue {
 		switch {
 		case !l.unused:
 		// With several entries an include is unused only if none of them needs it.
-		case count[inc] != j.entries:
+		case count[inc] != len(j.entries):
 		// The file uses something that a system header takes from an internal one. The tool then
 		// calls the system header unused: <pthread.h> for pthread_mutex_t on macOS. It does not say
 		// which header that is, so no system header is reported for this file.

@@ -52,11 +52,21 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		indexes[i] = i
 	}
 
-	_, readErr := toolrun.ForEach(ctx, lc.Pool, indexes, func(_ context.Context, i int) ([]result.Issue, error) {
-		start := time.Now()
-		defer lc.Timing.Since(linterName, start)
+	_, readErr := toolrun.ForEach(ctx, lc.Pool, indexes, func(ctx context.Context, i int) ([]result.Issue, error) {
+		var (
+			statements []statement
+			err        error
+		)
 
-		statements, err := read(lc, lc.Files[i])
+		canceled := lc.Pool.Do(ctx, func() {
+			defer lc.Timing.Since(linterName, time.Now())
+
+			statements, err = read(lc, lc.Files[i])
+		})
+		if canceled != nil {
+			return nil, canceled
+		}
+
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", lc.Files[i], err)
 		}

@@ -340,23 +340,22 @@ func TestNew(t *testing.T) {
 }
 
 func TestIncludeArgs(t *testing.T) {
-	args, remove, err := includeArgs([]string{"/a b", "/c"}, nil)
+	args, file, err := includeArgs([]string{"/a b", "/c"}, nil)
 	require.NoError(t, err)
-	remove()
+	assert.Empty(t, file)
 	assert.Equal(t, []string{"-I/a b", "-I/c"}, args)
 
 	long := strings.Repeat("x", maxArgs)
-	args, remove, err = includeArgs([]string{"/a b", "/" + long}, nil)
+	args, file, err = includeArgs([]string{"/a b", "/" + long}, nil)
 	require.NoError(t, err)
 	require.Len(t, args, 1)
 
-	file := strings.TrimPrefix(args[0], "--includes-file=")
+	t.Cleanup(func() { _ = os.Remove(file) })
+	assert.Equal(t, "--includes-file="+file, args[0])
+
 	data, err := os.ReadFile(file)
 	require.NoError(t, err)
 	assert.Equal(t, "/a b\n/"+long+"\n", string(data))
-
-	remove()
-	assert.NoFileExists(t, file)
 }
 
 func TestParse_BadEncoding(t *testing.T) {

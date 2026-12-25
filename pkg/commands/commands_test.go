@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/HardDie/cci-lint/pkg/cache"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
@@ -30,7 +31,17 @@ func TestMain(m *testing.M) {
 		os.Exit(0)
 	}
 
-	os.Exit(m.Run())
+	// Not the cache of the user.
+	dir, err := os.MkdirTemp("", "cci-lint-commands-")
+	if err != nil {
+		panic(err)
+	}
+
+	_ = os.Setenv(cache.EnvDir, dir)
+	code := m.Run()
+	_ = os.RemoveAll(dir)
+
+	os.Exit(code)
 }
 
 // project creates files in a temp dir and makes it the working directory.
@@ -126,7 +137,7 @@ func TestRun_OutputFlags(t *testing.T) {
 	assert.Contains(t, errOut, "1 issues:\n* line-length: 1\n")
 	assert.NotContains(t, errOut, "Run time")
 
-	_, out, errOut = run("run", "--output.junit-xml.path=", "--output.sarif.path=stdout", "--show-stats=false", "--show-timing")
+	_, out, errOut = run("run", "--no-cache", "--output.junit-xml.path=", "--output.sarif.path=stdout", "--show-stats=false", "--show-timing")
 	assert.True(t, strings.HasPrefix(out, `{"version":"2.1.0"`), out)
 	assert.Contains(t, out, `"id":"line-length"`)
 	assert.NotContains(t, errOut, "issues:")

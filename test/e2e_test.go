@@ -64,6 +64,9 @@ func TestMain(m *testing.M) {
 		binary += ".exe"
 	}
 
+	// Also in userEnv: tests with the real tools need no results of the user either.
+	_ = os.Setenv("CCI_LINT_CACHE_DIR", filepath.Join(dir, "results"))
+
 	userEnv = os.Environ()
 
 	// No test may touch the cache of the user or download from the internet:

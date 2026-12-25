@@ -47,6 +47,8 @@ func (*Linter) Desc() string { return "Reports the warnings of the project's com
 type job struct {
 	file string
 	cmd  toolrun.Cmd
+	// entry is the call that cmd is made from.
+	entry compdb.Entry
 	// compileErrors are the errors in the code.
 	compileErrors []result.Issue
 	// failure is set when the compiler gave no usable result.
@@ -56,7 +58,9 @@ type job struct {
 func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, error) {
 	jobs, missing := l.jobs(lc)
 
-	issues, err := toolrun.ForEach(ctx, lc.Pool, jobs, func(ctx context.Context, j *job) ([]result.Issue, error) {
+	cost := func(j *job) int64 { return lc.Cache.Cost(&j.entry) }
+
+	issues, err := toolrun.ForEachBy(ctx, lc.Pool, jobs, cost, func(ctx context.Context, j *job) ([]result.Issue, error) {
 		return j.run(ctx, lc), nil
 	})
 
@@ -109,7 +113,7 @@ func (l *Linter) jobs(lc *linter.Context) ([]*job, error) {
 			key := strings.Join(append([]string{cmd.Path, cmd.Dir}, cmd.Args...), "\x00")
 			if !seen[key] {
 				seen[key] = true
-				res = append(res, &job{file: file, cmd: cmd})
+				res = append(res, &job{file: file, cmd: cmd, entry: entry.ForCheck()})
 			}
 		}
 
@@ -243,7 +247,10 @@ func language(entry *compdb.Entry, c compiler) string {
 var driverMessage = regexp.MustCompile(`^((?:[A-Za-z]:)?[^:]+: )?(warning|error): `)
 
 func (j *job) run(ctx context.Context, lc *linter.Context) []result.Issue {
-	out, err := lc.Pool.Run(ctx, j.cmd)
+	out, err := lc.Cache.Run(ctx, lc.Pool, &toolrun.Call{
+		Cmd: j.cmd, Entries: []compdb.Entry{j.entry},
+		Usable: func(out *toolrun.Output) bool { return out.ExitCode == 0 || hasErrors(out, j.cmd.Dir) },
+	})
 	if err != nil {
 		j.failure = err
 		return nil
@@ -285,6 +292,12 @@ func (j *job) run(ctx context.Context, lc *linter.Context) []result.Issue {
 	}
 
 	return issues
+}
+
+func hasErrors(out *toolrun.Output, dir string) bool {
+	return slices.ContainsFunc(toolrun.ParseDiagnostics(out.Stderr, dir), func(d toolrun.Diagnostic) bool {
+		return d.Severity == toolrun.SeverityError
+	})
 }
 
 func toIssue(d *toolrun.Diagnostic) result.Issue {

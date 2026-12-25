@@ -29,6 +29,7 @@ func NewDefault() *Config {
 	return &Config{
 		Version: Version,
 		Run: Run{
+			Cache:              true,
 			SkipDirsUseDefault: true,
 			Headers:            Headers{Language: "c"},
 			Macros:             Macros{Sets: []string{"windows"}},

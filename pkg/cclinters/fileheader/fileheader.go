@@ -24,10 +24,16 @@ func New(settings *config.FileHeaderSettings) *ccanalysis.Analyzer {
 		tmpl []templateLine
 	)
 
+	var inputs []string
+	if settings.TemplatePath != "" {
+		inputs = append(inputs, settings.TemplatePath)
+	}
+
 	return &ccanalysis.Analyzer{
-		Name: "file-header",
-		Doc:  "Checks that files start with a comment that matches a template.",
-		Load: ccanalysis.LoadTokens,
+		Name:   "file-header",
+		Doc:    "Checks that files start with a comment that matches a template.",
+		Load:   ccanalysis.LoadTokens,
+		Inputs: inputs,
 		Run: func(p *ccanalysis.Pass) error {
 			var err error
 

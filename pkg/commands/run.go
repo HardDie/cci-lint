@@ -23,6 +23,7 @@ import (
 type runOptions struct {
 	timeout        time.Duration
 	concurrency    int
+	noCache        bool
 	issuesExitCode int
 	output         outputFlags
 	linters        lintersFlags
@@ -44,7 +45,8 @@ func newRunCommand(o *rootOptions) *cobra.Command {
 
 	fs := cmd.Flags()
 	fs.DurationVar(&ro.timeout, "timeout", 0, "Stop after this duration, e.g. 5m, tool downloads included (0 disables)")
-	fs.IntVarP(&ro.concurrency, "concurrency", "j", 0, "Linters and tool processes run at once (0 = number of CPUs)")
+	fs.IntVarP(&ro.concurrency, "concurrency", "j", 0, "Files and tool processes checked at once (0 = number of CPUs)")
+	fs.BoolVar(&ro.noCache, "no-cache", false, "Neither use nor keep results of other runs")
 	fs.IntVar(&ro.issuesExitCode, "issues-exit-code", exitcodes.IssuesFound, "Exit code when issues are found")
 	ro.output.register(fs)
 	ro.linters.register(fs)
@@ -68,6 +70,10 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 
 	if fs.Changed("concurrency") {
 		cfg.Run.Concurrency = ro.concurrency
+	}
+
+	if ro.noCache {
+		cfg.Run.Cache = false
 	}
 
 	ro.output.apply(fs, cfg)
@@ -196,14 +202,17 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 
 	log.Infof("linting %d files with %d linters", len(files), len(enabled))
 
-	runner := lint.NewRunner(log.Child("runner"), cfg.Run.Concurrency)
+	runner := lint.NewRunner(log.Child("runner"))
 	lctx := &linter.Context{
 		Files: files, Mains: mains, Languages: langs, Syntax: syntax, Flags: resolver, Tools: programs, Log: log,
-		Pool: toolrun.NewPool(cfg.Run.Concurrency), BaseDir: cfg.BaseDir(wd), Fix: cfg.Issues.Fix,
+		Pool: newPool(cfg, programs), Cache: newCache(cfg, o.info, log), BaseDir: cfg.BaseDir(wd), Fix: cfg.Issues.Fix,
 		Timing: report.timing,
 	}
 	fixer := processors.NewFixer(log) // before the linters read the files: it notices later changes
 	issues, runErr := runner.Run(ctx, ccanalysis.Merge(enabled), lctx)
+
+	lctx.Cache.Report()
+	lctx.Cache.Trim()
 
 	pipeline, err := newPipeline(&pipelineOptions{
 		ctx: ctx,
@@ -227,6 +236,11 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		return exitcodes.New(exitcodes.Timeout,
 			fmt.Errorf("timeout exceeded after %s: try a larger --timeout", cfg.Run.Timeout))
+	}
+
+	if errors.Is(runErr, toolrun.ErrTimeout) {
+		return exitcodes.New(exitcodes.Timeout,
+			fmt.Errorf("%w\nsee tools.timeout and tools.<name>.timeout in the config", runErr))
 	}
 
 	if runErr != nil {

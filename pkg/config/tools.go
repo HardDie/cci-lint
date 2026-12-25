@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"time"
 )
 
 // Values of "tools.<name>.source".
@@ -20,6 +21,8 @@ const (
 type Tools struct {
 	// AutoInstall lets "run" download missing managed tools.
 	AutoInstall bool `mapstructure:"auto-install"`
+	// Timeout is how long one process of a tool or compiler may take; 0 means any time.
+	Timeout time.Duration `mapstructure:"timeout"`
 	// ByName has the tools that the file sets; the schema limits the names.
 	// Use Tool to get one with its defaults.
 	ByName map[string]Tool `mapstructure:",remain"`
@@ -34,6 +37,8 @@ type Tool struct {
 	Source string `mapstructure:"source"`
 	// Path is the binary for SourcePath. Use Config.ToolPath to resolve it.
 	Path string `mapstructure:"path"`
+	// Timeout replaces Tools.Timeout for this tool, also with 0.
+	Timeout *time.Duration `mapstructure:"timeout"`
 }
 
 // Tool returns the settings of a tool, such as "clang-tidy".
@@ -44,6 +49,15 @@ func (t *Tools) Tool(name string) Tool {
 	}
 
 	return res
+}
+
+// TimeoutOf returns how long one process of a tool may take; 0 means any time.
+func (t *Tools) TimeoutOf(name string) time.Duration {
+	if d := t.ByName[name].Timeout; d != nil {
+		return *d
+	}
+
+	return t.Timeout
 }
 
 // validate checks what the JSON Schema can't explain well: how "source" and "path" go together.

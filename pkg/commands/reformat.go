@@ -37,8 +37,9 @@ func (r *reformat) Process(issues []result.Issue) ([]result.Issue, error) {
 
 	lctx := *r.context
 	lctx.Files = files
+	lctx.Cache = nil // it knows the files as they were
 
-	found, err := lint.NewRunner(r.context.Log, 0).Run(r.ctx, ccanalysis.Merge(r.formatters), &lctx)
+	found, err := lint.NewRunner(r.context.Log).Run(r.ctx, ccanalysis.Merge(r.formatters), &lctx)
 	if err != nil {
 		// The first run has reported it, or a fix broke the code; the next run will tell.
 		r.context.Log.Warnf("can't format the fixed files: %v", err)

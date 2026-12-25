@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"runtime"
 	"runtime/debug"
 	"sync"
 	"time"
@@ -17,22 +16,18 @@ import (
 
 // Runner schedules linters and collects their issues.
 type Runner struct {
-	log         logutils.Log
-	concurrency int
+	log logutils.Log
 }
 
-// NewRunner returns a runner; concurrency <= 0 means the number of CPUs.
-func NewRunner(log logutils.Log, concurrency int) *Runner {
-	if concurrency <= 0 {
-		concurrency = runtime.NumCPU()
-	}
-
-	return &Runner{log: log, concurrency: concurrency}
-}
+// NewRunner returns a runner.
+func NewRunner(log logutils.Log) *Runner { return &Runner{log: log} }
 
 // Run executes every linter and returns all issues found.
 // A failing linter does not stop the others; its error is joined into the returned error.
 // Issues returned by a failing linter are kept.
+//
+// All linters start at once. Their processes and files wait for the slots of lctx.Pool, which is
+// the only limit: with one more here, slots would stay empty while the last files of a linter run.
 func (r *Runner) Run(ctx context.Context, lcs []*linter.Config, lctx *linter.Context) ([]result.Issue, error) {
 	var (
 		mu     sync.Mutex
@@ -41,13 +36,8 @@ func (r *Runner) Run(ctx context.Context, lcs []*linter.Config, lctx *linter.Con
 		errs   []error
 	)
 
-	sem := make(chan struct{}, r.concurrency)
-
 	for _, lc := range lcs {
 		wg.Go(func() {
-			sem <- struct{}{}
-			defer func() { <-sem }()
-
 			found, err := r.runLinter(ctx, lc, lctx)
 
 			mu.Lock()

@@ -182,6 +182,7 @@ tools:
     3. A plugin runs only if `enable` names it, or with `default: all`.
 21. The schema allows any well-formed linter name.
     1. The loader checks names against built-in and custom ones.
+22. `run.cache` and the `timeout` keys: [016](016-result-cache.md).
 
 ## Consequences
 

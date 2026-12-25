@@ -32,6 +32,8 @@
 * **5d. No C or C++ compiler:** `compiler-warnings` fails with a hint; exit 3.
 * **5e. A formatter is enabled:** Badly formatted places are issues, see [UC-11](../format/uc-11-format-code.md).
 * **5f. Native linters can't read some functions:** A warning gives their number; `-v` lists them.
+* **5g. Files did not change:** Their results are reused, see [UC-21](uc-21-reuse-results.md).
+* **5h. A tool exceeds `tools.timeout`:** It is killed; exit 4; other issues are printed.
 
 ## Implementation status
 

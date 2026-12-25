@@ -27,9 +27,13 @@
           "$ref": "#/$defs/duration"
         },
         "concurrency": {
-          "description": "Number of linters run at once. 0 means the number of CPUs.",
+          "description": "Number of files and tool processes checked at once. 0 means the number of CPUs.",
           "type": "integer",
           "minimum": 0
+        },
+        "cache": {
+          "description": "Reuse the results of earlier runs for files that did not change.",
+          "type": "boolean"
         },
         "skip-dirs": {
           "description": "Regexes of directories to skip, matched on the path relative to the config file.",
@@ -753,6 +757,10 @@
           "description": "Let run download missing managed tools.",
           "type": "boolean"
         },
+        "timeout": {
+          "description": "Kill a process of a tool or compiler after this duration, e.g. 2m. 0 means any time.",
+          "$ref": "#/$defs/duration"
+        },
         "clang-tidy": { "$ref": "#/$defs/tool" },
         "clang-format": { "$ref": "#/$defs/tool" },
         "clang-include-cleaner": { "$ref": "#/$defs/tool" },
@@ -865,6 +873,10 @@
           "description": "Give a process plugin the compiler calls of each file.",
           "type": "boolean"
         },
+        "timeout": {
+          "description": "Kill the program of a process plugin after this duration. 0 means any time.",
+          "$ref": "#/$defs/duration"
+        },
         "description": {
           "description": "One sentence for \"cci-lint linters\".",
           "type": "string",
@@ -948,6 +960,10 @@
           "description": "The binary, relative to the config file. Required with source path, an error with the others.",
           "type": "string",
           "minLength": 1
+        },
+        "timeout": {
+          "description": "Replaces tools.timeout for this tool, also with 0.",
+          "$ref": "#/$defs/duration"
         }
       }
     },

@@ -31,6 +31,10 @@ type Analyzer struct {
 	// Run checks one file. It is called for several files at once, so it must keep its state in
 	// local variables. An error means that the linter itself failed, not that the code is bad.
 	Run func(p *Pass) error
+	// Inputs are files that Run reads besides the one of the Pass, relative to Pass.BaseDir.
+	// Results are cached between runs: they must depend on nothing but the Pass, the settings
+	// and these files.
+	Inputs []string
 }
 
 // Pass is the work of one Analyzer on one file.

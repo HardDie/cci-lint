@@ -11,8 +11,10 @@ import (
 type Run struct {
 	// Timeout stops the whole run; 0 disables it.
 	Timeout time.Duration `mapstructure:"timeout"`
-	// Concurrency is the number of linters run at once, and of tool processes; 0 means the number of CPUs.
+	// Concurrency is the number of files and tool processes checked at once; 0 means the number of CPUs.
 	Concurrency int `mapstructure:"concurrency"`
+	// Cache reuses the results of earlier runs for files that did not change.
+	Cache bool `mapstructure:"cache"`
 	// SkipDirs are regexes of directories that are not walked.
 	SkipDirs []string `mapstructure:"skip-dirs"`
 	// SkipDirsUseDefault adds DefaultSkipDirs to SkipDirs.

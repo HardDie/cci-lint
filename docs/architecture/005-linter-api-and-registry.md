@@ -90,7 +90,7 @@ var Analyzer = &ccanalysis.Analyzer{
    2. Every linter needs `Since`, `URL` and a description.
    3. Linter names must match `$defs.linterName` in the JSON Schema.
 10. The tool runner is `pkg/toolrun`.
-    1. One `Pool` per run limits tool processes across all linters.
+    1. One `Pool` per run limits all work: [016](016-result-cache.md) item 12.
     2. Its size is `run.concurrency`.
     3. An exit code is a result; only a crash or a failed start is an error.
     4. Clang, gcc and clang-tidy text share one parser.

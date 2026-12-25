@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -82,16 +83,23 @@ type request struct {
 	call call
 	// entry is the call as it was recorded, or nil for a guess.
 	entry *compdb.Entry
+	// check is the call, recorded or guessed, without output flags.
+	check compdb.Entry
 	stops *stopped
 	tests *macroTests
 }
 
-type job func(ctx context.Context) ([]result.Issue, error)
+type job struct {
+	// entry is nil for the check of all files, which takes the longest.
+	entry *compdb.Entry
+	run   func(ctx context.Context) ([]result.Issue, error)
+}
 
 func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, error) {
 	var (
 		jobs  []job
 		calls []call
+		seen  []compdb.Entry
 		stops stopped
 		tests macroTests
 		host  = target{os: runtime.GOOS, arch: runtime.GOARCH}
@@ -104,6 +112,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		for _, e := range flags.Entries {
 			c := newCall(e.ForCheck(), file, lc.Languages, host)
 			calls = append(calls, c)
+			seen = append(seen, e.ForCheck())
 
 			// The fallback flags are a guess. Without a macro cppcheck tries the #if branches by
 			// itself, which is better than one more guess. A real call has exactly one configuration.
@@ -111,12 +120,14 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 				c.predefined = nil
 			}
 
-			r := &request{call: c, stops: &stops, tests: &tests}
+			r := &request{call: c, check: seen[len(seen)-1], stops: &stops, tests: &tests}
 			if flags.Origin != ccflags.FromFallback {
 				r.entry = &e
 			}
 
-			jobs = append(jobs, func(ctx context.Context) ([]result.Issue, error) { return l.checkFile(ctx, lc, r) })
+			jobs = append(jobs, job{
+				entry: &r.check, run: func(ctx context.Context) ([]result.Issue, error) { return l.checkFile(ctx, lc, r) },
+			})
 		}
 	}
 
@@ -124,12 +135,22 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		if fsutils.IsHeader(files[0]) {
 			lc.Log.Warnf("%s is skipped: there are only headers", unusedFunction)
 		} else {
-			// First, because it takes the longest.
-			jobs = slices.Insert(jobs, 0, func(ctx context.Context) ([]result.Issue, error) { return l.checkUnused(ctx, lc, calls) })
+			jobs = append(jobs, job{
+				run: func(ctx context.Context) ([]result.Issue, error) { return l.checkUnused(ctx, lc, calls, seen) },
+			})
 		}
 	}
 
-	issues, err := toolrun.ForEach(ctx, lc.Pool, jobs, func(ctx context.Context, j job) ([]result.Issue, error) { return j(ctx) })
+	cost := func(j job) int64 {
+		if j.entry != nil {
+			return lc.Cache.Cost(j.entry)
+		}
+
+		return math.MaxInt64
+	}
+
+	issues, err := toolrun.ForEachBy(ctx, lc.Pool, jobs, cost,
+		func(ctx context.Context, j job) ([]result.Issue, error) { return j.run(ctx) })
 
 	stops.warn(lc.Log, len(calls))
 
@@ -186,19 +207,26 @@ func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, r *request) 
 	args = append(args, "--language="+c.language)
 	args = append(args, c.flags("--std=", "--include=")...)
 
-	dirs, remove, err := includeArgs(c.includeDirs, args)
+	dirs, file, err := includeArgs(c.includeDirs, args)
 	if err != nil {
 		return nil, err
 	}
-	defer remove()
 
-	findings, err := l.run(ctx, lc, slices.Concat(args, dirs, []string{c.file}))
+	what := input{entries: []compdb.Entry{r.check}}
+
+	if file != "" {
+		defer func() { _ = os.Remove(file) }()
+
+		what.temp, what.content = []string{file}, c.includeDirs
+	}
+
+	findings, err := l.run(ctx, lc, &what, slices.Concat(args, dirs, []string{c.file}))
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", c.file, err)
 	}
 
 	if hasCritical(findings) {
-		again, err := l.retry(ctx, lc, r, findings, func(more []string) []string {
+		again, err := l.retry(ctx, lc, r, &what, findings, func(more []string) []string {
 			return slices.Concat(args, more, dirs, []string{c.file})
 		})
 		if err != nil {
@@ -255,7 +283,7 @@ var plainCode = []string{
 // retry helps cppcheck over the usual reasons why it gives up on code that compiles. It returns
 // the first findings if that does not work.
 func (l *Linter) retry(
-	ctx context.Context, lc *linter.Context, r *request, first []finding, args func(more []string) []string,
+	ctx context.Context, lc *linter.Context, r *request, what *input, first []finding, args func(more []string) []string,
 ) ([]finding, error) {
 	var (
 		more               []string
@@ -282,7 +310,7 @@ func (l *Linter) retry(
 		}
 
 		var err error
-		if last, err = l.run(ctx, lc, args(more)); err != nil {
+		if last, err = l.run(ctx, lc, what, args(more)); err != nil {
 			return nil, err
 		}
 
@@ -293,7 +321,7 @@ func (l *Linter) retry(
 }
 
 // checkUnused looks for unused functions in all calls at once. Other findings come from checkFile.
-func (l *Linter) checkUnused(ctx context.Context, lc *linter.Context, calls []call) ([]result.Issue, error) {
+func (l *Linter) checkUnused(ctx context.Context, lc *linter.Context, calls []call, seen []compdb.Entry) ([]result.Issue, error) {
 	entries := make([]compdb.Entry, 0, len(calls))
 	for _, c := range calls {
 		entries = append(entries, c.entry())
@@ -309,7 +337,12 @@ func (l *Linter) checkUnused(ctx context.Context, lc *linter.Context, calls []ca
 	args := append(l.commonArgs([]string{unusedFunction}),
 		"--check-level=reduced", "--project="+filepath.Join(dir, compdb.FileName))
 
-	findings, err := l.run(ctx, lc, args)
+	what := input{entries: seen, temp: []string{dir}, all: true}
+	for _, e := range entries {
+		what.content = append(what.content, e.Directory, e.File, strings.Join(e.Arguments, "\x00"))
+	}
+
+	findings, err := l.run(ctx, lc, &what, args)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", unusedFunction, err)
 	}
@@ -355,8 +388,29 @@ func (l *Linter) commonArgs(enable []string) []string {
 	return args
 }
 
-func (*Linter) run(ctx context.Context, lc *linter.Context, args []string) ([]finding, error) {
-	out, err := lc.Pool.Run(ctx, toolrun.Cmd{Path: lc.Tools[linterName].Path, Args: args})
+// input is what one process reads, for the cache.
+type input struct {
+	entries []compdb.Entry
+	// content and temp are of temp files.
+	content, temp []string
+	// all means that it reads the whole project.
+	all bool
+}
+
+func (*Linter) run(ctx context.Context, lc *linter.Context, what *input, args []string) ([]finding, error) {
+	call := &toolrun.Call{
+		Cmd: toolrun.Cmd{Args: args}, Entries: what.entries, Content: what.content, Temp: what.temp,
+		Usable: func(out *toolrun.Output) bool {
+			_, err := parse(out.Stderr)
+			return out.ExitCode == 0 && err == nil
+		},
+	}
+
+	if what.all {
+		call.Timeout = toolrun.NoTimeout // the limit is meant for one file
+	}
+
+	out, err := lc.RunTool(ctx, linterName, call)
 	if err != nil {
 		return nil, err
 	}
@@ -375,8 +429,8 @@ func (*Linter) run(ctx context.Context, lc *linter.Context, args []string) ([]fi
 }
 
 // includeArgs returns the arguments for dirs. If the command line gets too long, they go to
-// a temp file; the caller must call remove at the end.
-func includeArgs(dirs, others []string) (args []string, remove func(), err error) {
+// a temp file, which the caller must remove at the end.
+func includeArgs(dirs, others []string) (args []string, file string, err error) {
 	size := 0
 	for _, a := range others {
 		size += len(a) + 3 // quotes and a space
@@ -388,21 +442,19 @@ func includeArgs(dirs, others []string) (args []string, remove func(), err error
 	}
 
 	if size < maxArgs {
-		return args, func() {}, nil
+		return args, "", nil
 	}
 
 	f, err := os.CreateTemp("", "cci-lint-includes-")
 	if err != nil {
-		return nil, nil, err
+		return nil, "", err
 	}
-
-	remove = func() { _ = os.Remove(f.Name()) }
 
 	_, err = f.WriteString(strings.Join(dirs, "\n") + "\n")
 	if err = errors.Join(err, f.Close()); err != nil {
-		remove()
-		return nil, nil, err
+		_ = os.Remove(f.Name())
+		return nil, "", err
 	}
 
-	return []string{"--includes-file=" + f.Name()}, remove, nil
+	return []string{"--includes-file=" + f.Name()}, f.Name(), nil
 }

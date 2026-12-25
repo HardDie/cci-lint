@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"sync"
+	"time"
 
 	schemafiles "github.com/HardDie/cci-lint/jsonschema"
 )
@@ -27,9 +28,11 @@ type CustomLinter struct {
 	// Args are the arguments of the program.
 	Args []string `mapstructure:"args"`
 	// CompilerFlags gives the program the compiler calls of each file.
-	CompilerFlags bool   `mapstructure:"compiler-flags"`
-	Description   string `mapstructure:"description"`
-	OriginalURL   string `mapstructure:"original-url"`
+	CompilerFlags bool `mapstructure:"compiler-flags"`
+	// Timeout is how long the program may take; 0 means any time.
+	Timeout     time.Duration `mapstructure:"timeout"`
+	Description string        `mapstructure:"description"`
+	OriginalURL string        `mapstructure:"original-url"`
 	// Settings are passed to the plugin as they are.
 	Settings map[string]any `mapstructure:"settings"`
 }
@@ -78,8 +81,8 @@ func (c *Config) validateLinterNames() error {
 			return fmt.Errorf("linters.custom.%s: type %q needs \"path\"", name, CustomProcess)
 		}
 
-		if l.Type != CustomProcess && (l.Path != "" || len(l.Args) > 0 || l.CompilerFlags) {
-			return fmt.Errorf("linters.custom.%s: \"path\", \"args\" and \"compiler-flags\" need type %q", name, CustomProcess)
+		if l.Type != CustomProcess && (l.Path != "" || len(l.Args) > 0 || l.CompilerFlags || l.Timeout != 0) {
+			return fmt.Errorf("linters.custom.%s: \"path\", \"args\", \"compiler-flags\" and \"timeout\" need type %q", name, CustomProcess)
 		}
 	}
 

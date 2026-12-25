@@ -37,3 +37,8 @@ By default a run shows 3 equal issues and 50 per linter.
 | 4 | Timeout |
 | 5 | No source files |
 | 6 | No config file |
+
+## Later runs
+
+cci-lint keeps the results of files that did not change, also of their headers and settings.
+`run --no-cache` checks everything again; `cci-lint cache clean` deletes the results.

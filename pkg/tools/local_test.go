@@ -232,7 +232,7 @@ func TestManifestMatchesSchema(t *testing.T) {
 	require.NoError(t, json.Unmarshal(schemafiles.Schema, &doc))
 
 	names := slices.Collect(maps.Keys(m.Tools))
-	assert.ElementsMatch(t, append(names, "auto-install"),
+	assert.ElementsMatch(t, append(names, "auto-install", "timeout"),
 		slices.Collect(maps.Keys(doc.Properties.Tools.Properties)),
 		"update properties.tools in jsonschema/cci-lint.jsonschema.json")
 }

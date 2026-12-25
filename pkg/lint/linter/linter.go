@@ -6,6 +6,7 @@ import (
 
 	"github.com/HardDie/cci-lint/pkg/ccflags"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
+	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/logutils"
 	"github.com/HardDie/cci-lint/pkg/result"
 	"github.com/HardDie/cci-lint/pkg/toolrun"
@@ -35,6 +36,8 @@ type Context struct {
 	Tools map[string]tools.Program
 	// Pool runs the tool processes of all linters under one limit.
 	Pool *toolrun.Pool
+	// Cache has the results of earlier runs; nil caches nothing. Use RunTool for tools.
+	Cache *toolrun.Cache
 	// Fix means that the fixes of the issues will be used; collecting them may cost time.
 	Fix bool
 	// BaseDir is the absolute directory that paths in the config are relative to.
@@ -42,4 +45,17 @@ type Context struct {
 	// Timing is nil unless the user asked for it. The runner measures the tool processes of a linter.
 	Timing *Timing
 	Log    logutils.Log
+}
+
+// RunTool runs a tool that Config.WithTools has asked for, or takes its output from the cache.
+// It sets the path and the version of the program.
+func (lc *Context) RunTool(ctx context.Context, name string, call *toolrun.Call) (*toolrun.Output, error) {
+	program := lc.Tools[name]
+	call.Path = program.Path
+
+	if program.Source == config.SourceManaged {
+		call.Version = "managed " + program.Wanted
+	}
+
+	return lc.Cache.Run(ctx, lc.Pool, call)
 }

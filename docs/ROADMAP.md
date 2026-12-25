@@ -125,9 +125,9 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 12. Performance
 
-- [ ] Result cache keyed by file hash, flags, tool versions, config
-- [ ] `cci-lint cache clean`, `cache status`
-- [ ] Parallel TU scheduling and timeout per tool
+- [x] Result cache keyed by file hash, flags, tool versions, config ([ADR 016](architecture/016-result-cache.md))
+- [x] `cci-lint cache clean`, `cache status`
+- [x] Parallel TU scheduling and timeout per tool
 
 ## Stage 13. Semantic layer (optional)
 

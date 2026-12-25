@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/HardDie/cci-lint/pkg/cache"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/logutils"
@@ -69,10 +70,16 @@ func Merge(lcs []*linter.Config) []*linter.Config {
 
 // Run checks all files, headers included. A file that fails does not stop the others.
 func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, error) {
-	var skipped unread
+	var (
+		skipped unread
+		salt    = l.cacheSalt(lc)
+	)
 
-	issues, err := toolrun.ForEach(ctx, lc.Pool, lc.Files, func(_ context.Context, path string) ([]result.Issue, error) {
-		issues, err := l.checkFile(lc, path, &skipped)
+	issues, err := toolrun.ForEach(ctx, lc.Pool, lc.Files, func(ctx context.Context, path string) (issues []result.Issue, err error) {
+		if canceled := lc.Pool.Do(ctx, func() { issues, err = l.checkFile(lc, path, salt, &skipped) }); canceled != nil {
+			return nil, canceled
+		}
+
 		if err != nil {
 			return issues, fmt.Errorf("%s: %w", path, err)
 		}
@@ -95,9 +102,7 @@ type unread struct {
 	byFile map[string][]ccsyntax.Position
 }
 
-func (u *unread) add(path string, tree *ccsyntax.Tree) {
-	total, positions := tree.Functions()
-
+func (u *unread) add(path string, total int, positions []ccsyntax.Position) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 
@@ -143,7 +148,7 @@ func (u *unread) report(log logutils.Log, baseDir string) {
 	}
 }
 
-func (l *Linter) checkFile(lc *linter.Context, path string, skipped *unread) ([]result.Issue, error) {
+func (l *Linter) checkFile(lc *linter.Context, path string, salt *cache.Key, skipped *unread) ([]result.Issue, error) {
 	start := time.Now()
 
 	src, err := os.ReadFile(path)
@@ -154,6 +159,20 @@ func (l *Linter) checkFile(lc *linter.Context, path string, skipped *unread) ([]
 	lang, ok := lc.Languages.ForPath(path)
 	if !ok {
 		lang = ccsyntax.C // named on the command line
+	}
+
+	var (
+		key   cache.Key
+		found cached
+	)
+
+	if salt != nil {
+		key = cache.NewKey(string(salt[:]), path, lang.String()).AddBytes(src).Key()
+
+		if lc.Cache.Store.Get(key, &found) {
+			skipped.add(path, found.Functions, found.Unread)
+			return found.Issues, nil
+		}
 	}
 
 	f := &file{path: path, lang: lang, src: src}
@@ -167,7 +186,8 @@ func (l *Linter) checkFile(lc *linter.Context, path string, skipped *unread) ([]
 		}
 		defer tree.Close()
 
-		skipped.add(path, tree)
+		found.Functions, found.Unread = tree.Functions()
+		skipped.add(path, found.Functions, found.Unread)
 	}
 
 	if lc.Timing != nil {
@@ -202,7 +222,50 @@ func (l *Linter) checkFile(lc *linter.Context, path string, skipped *unread) ([]
 		issues = append(issues, p.issues...)
 	}
 
+	if salt != nil && len(errs) == 0 {
+		found.Issues = issues
+		lc.Cache.Store.Put(key, &found)
+	}
+
 	return issues, errors.Join(errs...)
+}
+
+// cached is the result for one file.
+type cached struct {
+	Issues []result.Issue
+	// Functions and Unread are for the warning about code that the parser did not understand.
+	Functions int
+	Unread    []ccsyntax.Position
+}
+
+// cacheSalt returns the part of the keys that all files share, or nil if nothing can be cached.
+func (l *Linter) cacheSalt(lc *linter.Context) *cache.Key {
+	if lc.Cache == nil || lc.Cache.Store == nil {
+		return nil
+	}
+
+	b := cache.NewKey("native", lc.Cache.Salt, lc.Cache.Settings, lc.BaseDir)
+
+	for _, a := range l.analyzers {
+		b.Add(a.Name).Add(a.Inputs...)
+
+		for _, path := range a.Inputs {
+			if path = filepath.FromSlash(path); !filepath.IsAbs(path) {
+				path = filepath.Join(lc.BaseDir, path)
+			}
+
+			sum, err := lc.Cache.Files.Hash(path)
+			if err != nil {
+				return nil // the linter will tell
+			}
+
+			b.Add(sum)
+		}
+	}
+
+	key := b.Key()
+
+	return &key
 }
 
 // runAnalyzer turns a panic into an error: one odd file must not end the run.

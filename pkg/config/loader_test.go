@@ -216,15 +216,20 @@ func TestReferenceConfigIsValid(t *testing.T) {
 			{Path: "^tools/", FallbackFlags: FallbackFlags{CXXStd: "c++20", Defines: []string{"TOOLS"}}},
 		},
 	}, cfg.Run.Fallback)
+
+	limit := 10 * time.Minute
+
 	assert.Equal(t, Tools{
-		AutoInstall: true,
+		AutoInstall: true, Timeout: 5 * time.Minute,
 		ByName: map[string]Tool{
-			"clang-tidy":            {Source: SourceManaged, Version: "23"},
+			"clang-tidy":            {Source: SourceManaged, Version: "23", Timeout: &limit},
 			"clang-format":          {Source: SourceSystem, Version: "23.1"},
 			"clang-include-cleaner": {Source: SourceManaged},
 			"cppcheck":              {Source: SourcePath, Path: "tools/bin/cppcheck"},
 		},
 	}, cfg.Tools)
+	assert.Equal(t, limit, cfg.Tools.TimeoutOf("clang-tidy"))
+	assert.Equal(t, 5*time.Minute, cfg.Tools.TimeoutOf("cppcheck"))
 }
 
 func TestLoad_ToolDefaults(t *testing.T) {
