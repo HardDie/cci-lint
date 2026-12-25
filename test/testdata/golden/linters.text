@@ -6,7 +6,9 @@ line-length: Reports lines longer than the limit. [standard, fast]
 
 Disabled by your configuration linters:
 alloc-style: Reports free without setting the pointer to NULL and casts of malloc.
+ascii-names: Reports identifiers with characters that are not ASCII. [fast]
 banned-api: Reports calls of unsafe or unwanted functions, includes of unwanted headers and uses of unwanted names. [fast]
+bidi-chars: Reports hidden Unicode characters that change the direction of text. [fast]
 checkpatch: Checks C files with scripts/checkpatch.pl of the Linux kernel, which must be installed.
 class-header: Checks that classes start with the standard header comment.
 cognitive: Reports functions with a high cognitive complexity. [fast]
@@ -25,12 +27,14 @@ file-name: Checks that files are named after the class in them, or match a patte
 float-literal: Reports floating-point literals without a suffix or a digit next to the point.
 function-header: Checks that functions start with the standard header comment.
 function-length: Reports functions that are too long. [fast]
+global-vars: Reports global variables that are not const.
 goto-cleanup: Checks that goto only jumps forward to a cleanup at the end of a function.
 header-guard: Reports headers without a working include guard. [fast]
 include-cleaner: Finds unused and missing includes with clang-include-cleaner.
 include-style: Reports standard headers that are included with quotes.
 local-vars: Reports functions with too many local variables.
 macro-style: Reports macros that are not safe to use.
+magic-numbers: Reports numbers in functions that should be a named constant.
 member-order: Checks the order of class members.
 misspell: Reports commonly misspelled English words in comments and strings. [fast]
 nesting-depth: Reports functions with deeply nested control statements. [fast]
@@ -38,6 +42,7 @@ overloads: Reports overloaded functions, except for const twins.
 pointer-checks: Reports pointers that are used without a check for NULL.
 recursive-suffix: Checks that the names of recursive functions have a suffix.
 repeated-literals: Reports literals that are repeated in a file and should be a named constant. [fast]
+repeated-words: Reports words that are written twice in a row in comments and strings. [fast]
 section-order: Checks the order of includes, constants, types, globals, macros and functions in a file.
 single-exit: Reports functions that allocate or open something and have several returns.
 switch-cases: Reports declarations before the first case and fall-through without a comment.

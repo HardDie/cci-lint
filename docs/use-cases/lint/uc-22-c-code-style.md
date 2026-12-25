@@ -45,6 +45,8 @@
 21. One exit in functions that allocate or open: `single-exit`.
 22. Checks for `NULL`: `pointer-checks`.
 23. Code in comments: `commented-code`.
+24. Global variables that can change: `global-vars`.
+25. Numbers without a name: `magic-numbers`.
 
 ## Postconditions
 

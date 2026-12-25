@@ -3,6 +3,7 @@ package config
 // LintersSettings holds "linters.settings": one field per linter that has settings.
 type LintersSettings struct {
 	AllocStyle          AllocStyleSettings          `mapstructure:"alloc-style"`
+	ASCIINames          ASCIINamesSettings          `mapstructure:"ascii-names"`
 	BannedAPI           BannedAPISettings           `mapstructure:"banned-api"`
 	Checkpatch          CheckpatchSettings          `mapstructure:"checkpatch"`
 	ClangTidy           ClangTidySettings           `mapstructure:"clang-tidy"`
@@ -23,6 +24,7 @@ type LintersSettings struct {
 	FloatLiteral        FloatLiteralSettings        `mapstructure:"float-literal"`
 	FunctionHeader      FunctionHeaderSettings      `mapstructure:"function-header"`
 	FunctionLength      FunctionLengthSettings      `mapstructure:"function-length"`
+	GlobalVars          GlobalVarsSettings          `mapstructure:"global-vars"`
 	GotoCleanup         GotoCleanupSettings         `mapstructure:"goto-cleanup"`
 	HeaderGuard         HeaderGuardSettings         `mapstructure:"header-guard"`
 	IncludeCleaner      IncludeCleanerSettings      `mapstructure:"include-cleaner"`
@@ -30,6 +32,7 @@ type LintersSettings struct {
 	LineLength          LineLengthSettings          `mapstructure:"line-length"`
 	LocalVars           LocalVarsSettings           `mapstructure:"local-vars"`
 	MacroStyle          MacroStyleSettings          `mapstructure:"macro-style"`
+	MagicNumbers        MagicNumbersSettings        `mapstructure:"magic-numbers"`
 	MemberOrder         MemberOrderSettings         `mapstructure:"member-order"`
 	Misspell            MisspellSettings            `mapstructure:"misspell"`
 	NestingDepth        NestingDepthSettings        `mapstructure:"nesting-depth"`
@@ -37,6 +40,7 @@ type LintersSettings struct {
 	PointerChecks       PointerChecksSettings       `mapstructure:"pointer-checks"`
 	RecursiveSuffix     RecursiveSuffixSettings     `mapstructure:"recursive-suffix"`
 	RepeatedLiterals    RepeatedLiteralsSettings    `mapstructure:"repeated-literals"`
+	RepeatedWords       RepeatedWordsSettings       `mapstructure:"repeated-words"`
 	SectionOrder        SectionOrderSettings        `mapstructure:"section-order"`
 	SingleExit          SingleExitSettings          `mapstructure:"single-exit"`
 	SwitchCases         SwitchCasesSettings         `mapstructure:"switch-cases"`
@@ -533,4 +537,43 @@ type PointerChecksSettings struct {
 type CommentedCodeSettings struct {
 	// WholeFile also looks outside of function bodies, and for directives such as #define.
 	WholeFile bool `mapstructure:"whole-file"`
+}
+
+// ASCIINamesSettings configures the ascii-names linter.
+type ASCIINamesSettings struct {
+	// Strings also reports string and character literals.
+	Strings bool `mapstructure:"strings"`
+}
+
+// RepeatedWordsSettings configures the repeated-words linter.
+type RepeatedWordsSettings struct {
+	// IgnoreWords are more words that may be repeated; case does not matter.
+	IgnoreWords []string `mapstructure:"ignore-words"`
+}
+
+// GlobalVarsSettings configures the global-vars linter.
+type GlobalVarsSettings struct {
+	// AllowStatic allows variables that only their own file can see.
+	AllowStatic bool `mapstructure:"allow-static"`
+	// Ignore are regexes on the names of variables that are not reported.
+	Ignore []string `mapstructure:"ignore"`
+}
+
+// Values of MagicNumbersSettings.Checks: where a number is.
+const (
+	MagicArgument  = "argument"
+	MagicArray     = "array"
+	MagicAssign    = "assign"
+	MagicCase      = "case"
+	MagicCondition = "condition"
+	MagicOperation = "operation"
+	MagicReturn    = "return"
+)
+
+// MagicNumbersSettings configures the magic-numbers linter.
+type MagicNumbersSettings struct {
+	// Checks are the places where numbers are reported.
+	Checks []string `mapstructure:"checks"`
+	// IgnoreNumbers are values that are not reported, whatever their sign and form.
+	IgnoreNumbers []float64 `mapstructure:"ignore-numbers"`
 }

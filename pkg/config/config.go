@@ -81,6 +81,12 @@ func NewDefault() *Config {
 				PointerChecks: PointerChecksSettings{Results: true,
 					Alloc: []string{"malloc", "calloc", "realloc", "strdup", "strndup", "fopen"},
 				},
+				MagicNumbers: MagicNumbersSettings{
+					Checks: []string{
+						MagicArgument, MagicArray, MagicAssign, MagicCase, MagicCondition, MagicOperation, MagicReturn,
+					},
+					IgnoreNumbers: []float64{0, 0.5, 1, 2, 3, 4, 10, 100},
+				},
 				CompilerWarnings: CompilerWarningsSettings{Flags: []string{"-Wall", "-Wextra"}},
 				Cppcheck:         CppcheckSettings{Enable: []string{"warning", "performance", "portability"}},
 				IncludeCleaner:   IncludeCleanerSettings{Unused: true, Missing: true},

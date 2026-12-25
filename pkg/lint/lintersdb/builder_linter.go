@@ -3,7 +3,9 @@ package lintersdb
 import (
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/cclinters/allocstyle"
+	"github.com/HardDie/cci-lint/pkg/cclinters/asciinames"
 	"github.com/HardDie/cci-lint/pkg/cclinters/bannedapi"
+	"github.com/HardDie/cci-lint/pkg/cclinters/bidichars"
 	"github.com/HardDie/cci-lint/pkg/cclinters/checkpatch"
 	"github.com/HardDie/cci-lint/pkg/cclinters/clangtidy"
 	"github.com/HardDie/cci-lint/pkg/cclinters/classheader"
@@ -25,6 +27,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/floatliteral"
 	"github.com/HardDie/cci-lint/pkg/cclinters/functionheader"
 	"github.com/HardDie/cci-lint/pkg/cclinters/functionlength"
+	"github.com/HardDie/cci-lint/pkg/cclinters/globalvars"
 	"github.com/HardDie/cci-lint/pkg/cclinters/gotocleanup"
 	"github.com/HardDie/cci-lint/pkg/cclinters/headerguard"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includecleaner"
@@ -32,6 +35,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/linelength"
 	"github.com/HardDie/cci-lint/pkg/cclinters/localvars"
 	"github.com/HardDie/cci-lint/pkg/cclinters/macrostyle"
+	"github.com/HardDie/cci-lint/pkg/cclinters/magicnumbers"
 	"github.com/HardDie/cci-lint/pkg/cclinters/memberorder"
 	"github.com/HardDie/cci-lint/pkg/cclinters/misspell"
 	"github.com/HardDie/cci-lint/pkg/cclinters/nestingdepth"
@@ -40,6 +44,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/pointerchecks"
 	"github.com/HardDie/cci-lint/pkg/cclinters/recursivesuffix"
 	"github.com/HardDie/cci-lint/pkg/cclinters/repeatedliterals"
+	"github.com/HardDie/cci-lint/pkg/cclinters/repeatedwords"
 	"github.com/HardDie/cci-lint/pkg/cclinters/sectionorder"
 	"github.com/HardDie/cci-lint/pkg/cclinters/singleexit"
 	"github.com/HardDie/cci-lint/pkg/cclinters/switchcases"
@@ -77,8 +82,14 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 	return []*linter.Config{
 		native(allocstyle.New(&settings.AllocStyle), "allocstyle").
 			WithSince("v0.2.0"),
+		native(asciinames.New(&settings.ASCIINames), "asciinames").
+			WithSince("v0.2.0").
+			WithGroups(config.GroupFast),
 		native(bannedapi.New(&settings.BannedAPI), "bannedapi").
 			WithSince("v0.1.0").
+			WithGroups(config.GroupFast),
+		native(bidichars.New(), "bidichars").
+			WithSince("v0.2.0").
 			WithGroups(config.GroupFast),
 		// It runs a script of the user, which is not a managed tool: see ADR 011.
 		linter.NewConfig(checkpatch.New(&settings.Checkpatch)).
@@ -143,6 +154,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(functionlength.New(&settings.FunctionLength), "functionlength").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(globalvars.New(&settings.GlobalVars), "globalvars").
+			WithSince("v0.2.0"),
 		native(gotocleanup.New(&settings.GotoCleanup), "gotocleanup").
 			WithSince("v0.2.0"),
 		native(headerguard.New(&settings.HeaderGuard), "headerguard").
@@ -163,6 +176,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithSince("v0.2.0"),
 		native(macrostyle.New(&settings.MacroStyle), "macrostyle").
 			WithSince("v0.2.0"),
+		native(magicnumbers.New(&settings.MagicNumbers), "magicnumbers").
+			WithSince("v0.2.0"),
 		native(memberorder.New(&settings.MemberOrder), "memberorder").
 			WithSince("v0.1.0"),
 		native(misspell.New(&settings.Misspell), "misspell").
@@ -178,6 +193,9 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(recursivesuffix.New(&settings.RecursiveSuffix), "recursivesuffix").
 			WithSince("v0.1.0"),
 		native(repeatedliterals.New(&settings.RepeatedLiterals), "repeatedliterals").
+			WithSince("v0.2.0").
+			WithGroups(config.GroupFast),
+		native(repeatedwords.New(&settings.RepeatedWords), "repeatedwords").
 			WithSince("v0.2.0").
 			WithGroups(config.GroupFast),
 		native(sectionorder.New(&settings.SectionOrder), "sectionorder").

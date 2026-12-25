@@ -1,0 +1,21 @@
+version: "1"
+linters:
+  default: none
+  enable:
+    - ascii-names
+    - bidi-chars
+    - global-vars
+    - magic-numbers
+    - repeated-words
+  settings:
+    ascii-names:
+      strings: true
+    global-vars:
+      allow-static: true
+      ignore: [^g_log$]
+    magic-numbers:
+      checks: [argument, array, condition]
+    repeated-words:
+      ignore-words: [knock]
+issues:
+  uniq-by-line: false

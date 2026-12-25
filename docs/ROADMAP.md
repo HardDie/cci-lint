@@ -238,18 +238,18 @@ Measure false reports on the Stage 2 corpus before a release.
 ## Stage 16. More linters from golangci-lint
 
 Checks of golangci-lint that fit C and C++ and have no native linter here.
-Names are working names.
+False reports on real code: [report](spikes/stage-16-names-and-numbers.md).
 
-- [ ] `bidi-chars` (bidichk): hidden Unicode characters that change the direction of text
+- [x] `bidi-chars` (bidichk): hidden Unicode characters that change the direction of text
   - Overlaps clang-tidy `misc-misleading-bidirectional`; ours needs no compiler flags.
-- [ ] `ascii-names` (asciicheck): identifiers with non-ASCII letters
+- [x] `ascii-names` (asciicheck): identifiers with non-ASCII letters
   - A setting for string literals, as in gosmopolitan.
   - Comments stay with `comment-style`, setting `scripts`.
-- [ ] `repeated-words` (dupword): the same word twice in a row in comments and strings; with a fix
-- [ ] `global-vars` (gochecknoglobals): global variables that are not `const`
+- [x] `repeated-words` (dupword): the same word twice in a row in comments and strings; with a fix
+- [x] `global-vars` (gochecknoglobals): global variables that are not `const`
   - A setting to allow `static`.
   - In no group: C code has many of them.
-- [ ] `magic-numbers` (mnd): numbers without a name, also when used once
+- [x] `magic-numbers` (mnd): numbers without a name, also when used once
   - `repeated-literals` with `numbers` sees only repeated ones.
   - In no group: many reports in existing code.
   - Measure false reports on the Stage 2 corpus before a release.

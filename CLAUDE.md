@@ -16,6 +16,7 @@
    8. Stage 14 done: MISRA C, CERT C and Linux kernel presets.
    9. Stage 15 done: C style linters.
    10. Next work: Stage 13, which is optional.
+   11. Stage 16 done: more linters from golangci-lint.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.

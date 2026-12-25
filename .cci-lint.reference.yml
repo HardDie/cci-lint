@@ -125,6 +125,10 @@ linters:
       # Default: [free]
       free:
         - free
+    ascii-names:
+      # Also report string and character literals.
+      # Default: false
+      strings: false
     banned-api:
       # Add the built-in list of unsafe C functions, such as gets and strcpy.
       # Default: true
@@ -261,6 +265,14 @@ linters:
       # Highest number of loops, nested ones included. 0 turns it off.
       # Default: 0
       loops: 3
+    global-vars:
+      # Allow variables that only their own file can see: static, or in an unnamed namespace.
+      # Default: false
+      allow-static: true
+      # Regexes on the names of variables that are not reported.
+      # Default: []
+      ignore:
+        - ^g_log$
     goto-cleanup:
       # Regexes for the labels that goto may use.
       # Default: [], all
@@ -312,6 +324,13 @@ linters:
       # Report macros that stand for a number or a string: use an enum or const.
       # Default: false
       constants: false
+    magic-numbers:
+      # Where numbers are reported. array is a size or an index.
+      # Default: all of these
+      checks: [argument, array, assign, case, condition, operation, return]
+      # Values that are not reported, whatever their sign and form: 1 is also -1, 0x1 and 1.0f.
+      # Default: [0, 0.5, 1, 2, 3, 4, 10, 100]
+      ignore-numbers: [0, 0.5, 1, 2, 3, 4, 10, 100]
     member-order:
       # Order of the access levels. One that is not named may stand anywhere.
       # Default: [public, protected, private]
@@ -383,6 +402,12 @@ linters:
       # Also report numbers, except trivial ones: 0 to 10, 255, powers of 2 and 10 up to 1024.
       # Default: false
       numbers: false
+    repeated-words:
+      # More words that may be repeated, besides "that", "had", "long", "very" and a few others.
+      # Case does not matter.
+      # Default: []
+      ignore-words:
+        - knock
     section-order:
       # Sections from the top of a file to its end: includes, constants, types, globals, macros,
       # prototypes, functions. One that is not named may stand anywhere.

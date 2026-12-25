@@ -305,6 +305,27 @@ var Analyzer = &ccanalysis.Analyzer{
 | `switch-cases` | | 16.3 | The addon does not look at code before the first case |
 | `goto-cleanup` | | 15.1, 15.2 | The addon has no rule for labels and early exits |
 | `single-exit` | | 15.5 | The addon reports every function with two returns |
+
+43. More linters after golangci-lint: names, numbers and text.
+    1. `ascii-names`, `bidi-chars` and `repeated-words` are in the `fast` group.
+    2. `global-vars` and `magic-numbers` are in no group: C code has very many of both.
+44. What they check.
+    1. `bidi-chars` looks at all bytes of a file, not at tokens.
+       1. The marks U+200E, U+200F and U+061C are allowed.
+    2. `ascii-names` reports a name once per file, and names the character.
+       1. Comments are the work of `comment-style` with `scripts`.
+    3. `repeated-words` has a fix for words such as `the`, in comments only.
+       1. A string is part of the program; other words may be right twice.
+       2. On two lines, only words such as `the` and `of` count.
+       3. It shares the reading of comments and strings with `misspell`: `internal/prose`.
+    4. `global-vars` reports definitions, not `extern` declarations.
+       1. A `const` typedef is known only in the same file; a macro for `const` never.
+       2. A variable with an attribute after its name is not seen.
+    5. `magic-numbers` looks at functions only.
+       1. A number that is the whole first value of a variable has a name.
+       2. Tables in braces are not reported.
+       3. Arguments of calls count, also in the value of a constant.
+    6. Reports on real code: `docs/spikes/stage-16-names-and-numbers.md`.
     1. No script check covers one of ours in full.
     2. The presets do not enable ours; notes in the coverage maps name them.
 

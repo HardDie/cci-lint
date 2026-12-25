@@ -13,6 +13,7 @@ import (
 	"github.com/golangci/misspell"
 
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
+	"github.com/HardDie/cci-lint/pkg/cclinters/internal/prose"
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
 )
@@ -160,12 +161,7 @@ func (d *dictionary) correct(word string) string {
 }
 
 func run(p *ccanalysis.Pass, dict *dictionary) {
-	var (
-		buf       []byte
-		directive string
-		prev      ccsyntax.Token
-		names     map[string]bool
-	)
+	var names map[string]bool
 
 	const message = "`%s` is a misspelling of `%s`"
 
@@ -186,26 +182,13 @@ func run(p *ccanalysis.Pass, dict *dictionary) {
 	// No fix: the string is a part of what the program does.
 	literal := func(pos ccsyntax.Position, word, correction string) { p.Reportf(pos, message, word, correction) }
 
-	for _, tok := range p.Tokens() {
-		switch {
-		case tok.IsComment():
-			buf = append(buf[:0], p.Src[tok.Pos.Offset:tok.End]...)
-			blankCommentMarks(buf)
-			checkText(tok.Pos, buf, dict, comment)
-
-			continue
-		case tok.Directive && tok.FirstOnLine && tok.Is(p.Src, "#"):
-			directive = ""
-		case tok.Directive && prev.FirstOnLine && prev.Is(p.Src, "#"):
-			directive = tok.Text(p.Src)
-		case tok.Kind == ccsyntax.TokenString && (!tok.Directive || hasProse(directive)):
-			buf = append(buf[:0], p.Src[tok.Pos.Offset:tok.End]...)
-			blankStringMarks(buf)
-			checkText(tok.Pos, buf, dict, literal)
+	prose.Each(p.Src, p.Tokens(), func(tok ccsyntax.Token, text []byte) {
+		if tok.IsComment() {
+			checkText(tok.Pos, text, dict, comment)
+		} else {
+			checkText(tok.Pos, text, dict, literal)
 		}
-
-		prev = tok
-	}
+	})
 }
 
 func identifiers(p *ccanalysis.Pass) map[string]bool {
@@ -218,14 +201,4 @@ func identifiers(p *ccanalysis.Pass) map[string]bool {
 	}
 
 	return res
-}
-
-// hasProse tells directives whose strings are for people from those with file names and the like.
-func hasProse(directive string) bool {
-	switch directive {
-	case "define", "error", "warning":
-		return true
-	default:
-		return false
-	}
 }

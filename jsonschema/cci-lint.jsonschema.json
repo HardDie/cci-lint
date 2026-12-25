@@ -166,6 +166,16 @@
                 }
               }
             },
+            "ascii-names": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "strings": {
+                  "description": "Also report string and character literals.",
+                  "type": "boolean"
+                }
+              }
+            },
             "banned-api": {
               "type": "object",
               "additionalProperties": false,
@@ -436,6 +446,23 @@
                 }
               }
             },
+            "global-vars": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "allow-static": {
+                  "description": "Allow variables that only their own file can see.",
+                  "type": "boolean"
+                },
+                "ignore": {
+                  "description": "Regexes on the names of variables that are not reported.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
             "goto-cleanup": {
               "type": "object",
               "additionalProperties": false,
@@ -525,6 +552,35 @@
                 "constants": {
                   "description": "Report macros that stand for a number or a string, instead of an enum or const.",
                   "type": "boolean"
+                }
+              }
+            },
+            "magic-numbers": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "checks": {
+                  "description": "Places where numbers are reported.",
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "argument",
+                      "array",
+                      "assign",
+                      "case",
+                      "condition",
+                      "operation",
+                      "return"
+                    ]
+                  }
+                },
+                "ignore-numbers": {
+                  "description": "Values that are not reported, whatever their sign and form.",
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  }
                 }
               }
             },
@@ -673,6 +729,20 @@
                 "numbers": {
                   "description": "Also report numbers, except trivial ones such as 0 and 1.",
                   "type": "boolean"
+                }
+              }
+            },
+            "repeated-words": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ignore-words": {
+                  "description": "More words that may be repeated. Case does not matter.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
                 }
               }
             },
@@ -1202,7 +1272,9 @@
       "description": "Name of a built-in linter.",
       "enum": [
         "alloc-style",
+        "ascii-names",
         "banned-api",
+        "bidi-chars",
         "checkpatch",
         "class-header",
         "clang-tidy",
@@ -1224,6 +1296,7 @@
         "float-literal",
         "function-header",
         "function-length",
+        "global-vars",
         "goto-cleanup",
         "header-guard",
         "include-cleaner",
@@ -1231,6 +1304,7 @@
         "line-length",
         "local-vars",
         "macro-style",
+        "magic-numbers",
         "member-order",
         "misspell",
         "nesting-depth",
@@ -1238,6 +1312,7 @@
         "pointer-checks",
         "recursive-suffix",
         "repeated-literals",
+        "repeated-words",
         "section-order",
         "single-exit",
         "switch-cases",

@@ -996,6 +996,7 @@ rules:
     coverage: partial
     checks:
       - clang-tidy:readability-magic-numbers
+    note: Without compiler flags, enable magic-numbers.
   - id: DCL07-C
     title: Function declarators have full type information
     category: recommendation
@@ -1553,6 +1554,7 @@ rules:
     checks:
       - clang-tidy:misc-misleading-bidirectional
       - clang-tidy:misc-misleading-identifier
+    note: To find all names that are not ASCII, enable ascii-names.
   - id: MSC10-C
     title: UTF-8 input is decoded strictly
     category: recommendation
