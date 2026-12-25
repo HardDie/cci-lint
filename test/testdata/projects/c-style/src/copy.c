@@ -17,7 +17,7 @@ int list_copy(const int *items, int size)
 	copy[0] = items[0];
 	result = copy[0];
 
-out:
+ out:
 	free(copy);
 
 	return result;

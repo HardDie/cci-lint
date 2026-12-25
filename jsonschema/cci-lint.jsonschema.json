@@ -1040,6 +1040,17 @@
                 }
               }
             },
+            "label-indent": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "spaces": {
+                  "description": "Number of spaces before a label of goto.",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
             "line-length": {
               "type": "object",
               "additionalProperties": false,
@@ -1323,6 +1334,7 @@
         "header-guard",
         "include-cleaner",
         "include-style",
+        "label-indent",
         "line-length",
         "local-vars",
         "macro-style",

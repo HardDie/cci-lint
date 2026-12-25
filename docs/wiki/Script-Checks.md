@@ -13,7 +13,7 @@ Which checks of the two external scripts have a native Go linter already. It is 
 | Script | Yes | Partial | Settings | No | n/a | All |
 |---|---|---|---|---|---|---|
 | `misra.py` | 1 | 7 | 17 | 105 | 0 | 130 |
-| `checkpatch.pl` | 11 | 12 | 30 | 136 | 45 | 234 |
+| `checkpatch.pl` | 12 | 12 | 30 | 135 | 45 | 234 |
 
 When a check is rewritten, change its row and the counts here, and the coverage map in `pkg/standards/`.
 
@@ -247,7 +247,7 @@ Types that a wrapped tool covers already are "No" too, with the tool in the note
 | `IF_0` | `#if 0` | No |  |  |
 | `IF_1` | `#if 1` | No |  |  |
 | `INCLUDE_LINUX` | `asm/` header that has a `linux/` one | No |  | Needs a kernel tree, so cci-lint never gets it. |
-| `INDENTED_LABEL` | Label that is not at the start of the line | No |  |  |
+| `INDENTED_LABEL` | Label that is not at the start of the line | Yes | `label-indent` |  |
 | `INITIALISED_STATIC` | Static variable that is set to 0 | No |  |  |
 | `INIT_ATTRIBUTE` | `__initdata` with `const`, or `__initconst` without it | No |  |  |
 | `INLINE_LOCATION` | `inline` in the wrong place of a declaration | No |  |  |

@@ -52,6 +52,7 @@
 28. `static inline` in headers: `declaration-place.static-inline`.
 29. Functions instead of macros: `macro-style.functions`.
 30. `//` for one line, `/* */` for several: `comment-style.marks: by-length`.
+31. Spaces before the labels of `goto`: `label-indent.spaces`.
 
 ## Postconditions
 

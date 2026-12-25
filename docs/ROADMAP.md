@@ -241,6 +241,7 @@ Measure false reports on the Stage 2 corpus before a release.
 - [x] `declaration-place`: `static-inline` for headers
 - [x] `macro-style`: `functions`, macros that could be functions
 - [x] `comment-style`: `marks: by-length`, `//` for one line and `/* */` for several
+- [x] `label-indent`: spaces before the labels of `goto`; with a fix
 
 ## Stage 16. More linters from golangci-lint
 

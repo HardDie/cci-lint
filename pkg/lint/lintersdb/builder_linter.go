@@ -32,6 +32,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/headerguard"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includecleaner"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includestyle"
+	"github.com/HardDie/cci-lint/pkg/cclinters/labelindent"
 	"github.com/HardDie/cci-lint/pkg/cclinters/linelength"
 	"github.com/HardDie/cci-lint/pkg/cclinters/localvars"
 	"github.com/HardDie/cci-lint/pkg/cclinters/macrostyle"
@@ -168,6 +169,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithTools("clang-include-cleaner").
 			WithURL("https://clangd.llvm.org/design/include-cleaner"),
 		native(includestyle.New(&settings.IncludeStyle), "includestyle").
+			WithSince("v0.2.0"),
+		native(labelindent.New(&settings.LabelIndent), "labelindent").
 			WithSince("v0.2.0"),
 		native(linelength.New(&settings.LineLength), "linelength").
 			WithSince("v0.1.0").

@@ -29,6 +29,7 @@ type LintersSettings struct {
 	HeaderGuard         HeaderGuardSettings         `mapstructure:"header-guard"`
 	IncludeCleaner      IncludeCleanerSettings      `mapstructure:"include-cleaner"`
 	IncludeStyle        IncludeStyleSettings        `mapstructure:"include-style"`
+	LabelIndent         LabelIndentSettings         `mapstructure:"label-indent"`
 	LineLength          LineLengthSettings          `mapstructure:"line-length"`
 	LocalVars           LocalVarsSettings           `mapstructure:"local-vars"`
 	MacroStyle          MacroStyleSettings          `mapstructure:"macro-style"`
@@ -410,6 +411,12 @@ type ConditionComplexitySettings struct {
 type IncludeStyleSettings struct {
 	// Headers are more headers that need <>, besides those of the C and C++ standards.
 	Headers []string `mapstructure:"headers"`
+}
+
+// LabelIndentSettings configures the label-indent linter.
+type LabelIndentSettings struct {
+	// Spaces is the number of spaces before a label.
+	Spaces int `mapstructure:"spaces"`
 }
 
 // FileLengthSettings configures the file-length linter.

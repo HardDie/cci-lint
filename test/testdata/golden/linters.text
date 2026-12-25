@@ -32,6 +32,7 @@ goto-cleanup: Checks that goto only jumps forward to a cleanup at the end of a f
 header-guard: Reports headers without a working include guard. [fast]
 include-cleaner: Finds unused and missing includes with clang-include-cleaner.
 include-style: Reports standard headers that are included with quotes.
+label-indent: Checks how many spaces stand before the labels of goto.
 local-vars: Reports functions with too many local variables.
 macro-style: Reports macros that are not safe to use.
 magic-numbers: Reports numbers in functions that should be a named constant.

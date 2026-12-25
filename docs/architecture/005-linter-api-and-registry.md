@@ -345,6 +345,11 @@ var Analyzer = &ccanalysis.Analyzer{
        1. Doxygen comments and lines for tools do not count.
        2. No fix where it would join two comments.
     5. Reports on real code: `docs/spikes/stage-15-heuristics.md`.
+47. Native linters have rules of their own.
+    1. What a wrapped tool or formatter can do is no reason to leave a rule out.
+    2. Where the two disagree, the reference config says so.
+    3. First case: `label-indent`, which `clang-format` may undo.
+       1. It sets one indent for all labels of `goto`, with a fix.
 
 ## Consequences
 

@@ -313,6 +313,13 @@ linters:
       headers:
         - unistd.h
         - sys/types.h
+    label-indent:
+      # Number of spaces before the labels of goto, in all blocks.
+      # clang-format moves labels to places of its own. To use both, exclude its issues on these lines
+      # with linters.exclusions.rules, for example with source: ^ \w+:
+      # After "fmt", "run --fix" puts the spaces back.
+      # Default: 0
+      spaces: 1
     local-vars:
       # Highest number of local variables in a function, nested blocks included.
       # Default: 10
