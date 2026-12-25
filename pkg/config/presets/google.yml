@@ -1,0 +1,133 @@
+# Google C++ Style Guide, see docs/architecture/015-google-preset.md.
+version: "1"
+
+run:
+  # The guide names headers .h.
+  headers:
+    language: c++
+  fallback:
+    cxx-std: c++20
+
+linters:
+  enable:
+    - clang-tidy
+    - float-literal
+    - header-guard
+    - line-length
+    - member-order
+    - whitespace
+  settings:
+    clang-tidy:
+      checks:
+        - google-build-namespaces
+        - google-build-using-namespace
+        - google-default-arguments
+        - google-explicit-constructor
+        - google-global-names-in-headers
+        - google-readability-braces-around-statements
+        - google-readability-casting
+        - google-readability-namespace-comments
+        - google-readability-todo
+        - google-runtime-float
+        - google-runtime-int
+        - google-runtime-operator
+        - bugprone-switch-missing-default-case
+        - modernize-use-nullptr
+        - modernize-use-override
+        - readability-identifier-naming
+      check-options:
+        # The body of an if may be on the next line without braces.
+        google-readability-braces-around-statements.ShortStatementLines: "2"
+        # int64_t, not int64.
+        google-runtime-int.TypeSuffix: _t
+        # Types. The ignored names are the ones that the standard library looks for.
+        readability-identifier-naming.ClassCase: CamelCase
+        readability-identifier-naming.StructCase: CamelCase
+        readability-identifier-naming.UnionCase: CamelCase
+        readability-identifier-naming.EnumCase: CamelCase
+        readability-identifier-naming.ConceptCase: CamelCase
+        readability-identifier-naming.TypeAliasCase: CamelCase
+        readability-identifier-naming.TypeAliasIgnoredRegexp: &aliases ^([a-z_]+_(type|reference|pointer|iterator|category|concept)|reference|pointer|iterator|hasher|key_equal|type|is_transparent|is_always_equal)$
+        readability-identifier-naming.TypedefCase: CamelCase
+        readability-identifier-naming.TypedefIgnoredRegexp: *aliases
+        readability-identifier-naming.TypeTemplateParameterCase: CamelCase
+        readability-identifier-naming.TemplateTemplateParameterCase: CamelCase
+        # A const or a variable, or one letter as in "size_t N".
+        readability-identifier-naming.ValueTemplateParameterCase: lower_case
+        readability-identifier-naming.ValueTemplateParameterIgnoredRegexp: ^(k[A-Z][A-Za-z0-9]*|[A-Z])$
+        # Functions. Accessors, mutators and names as in the standard library are in lower case.
+        readability-identifier-naming.FunctionCase: CamelCase
+        readability-identifier-naming.FunctionIgnoredRegexp: ^[a-z][a-z0-9_]*$
+        readability-identifier-naming.MethodCase: CamelCase
+        readability-identifier-naming.MethodIgnoredRegexp: ^[a-z][a-z0-9_]*$
+        # Variables
+        readability-identifier-naming.VariableCase: lower_case
+        readability-identifier-naming.ParameterCase: lower_case
+        readability-identifier-naming.MemberCase: lower_case
+        # Static ones: "pool" of a struct and "pool_" of a class.
+        readability-identifier-naming.ClassMemberCase: lower_case
+        readability-identifier-naming.ClassMemberIgnoredRegexp: ^[a-z][a-z0-9_]*_$
+        readability-identifier-naming.PrivateMemberCase: lower_case
+        readability-identifier-naming.PrivateMemberSuffix: _
+        # "const int kMaxConnections = 8;" without static.
+        readability-identifier-naming.PrivateMemberIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*$
+        readability-identifier-naming.ProtectedMemberCase: lower_case
+        readability-identifier-naming.ProtectedMemberSuffix: _
+        readability-identifier-naming.ProtectedMemberIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*$
+        # Constants. kAndroid8_0_0: digits may have underscores between them.
+        readability-identifier-naming.GlobalConstantCase: CamelCase
+        readability-identifier-naming.GlobalConstantPrefix: k
+        # is_foo_v and value: type traits.
+        readability-identifier-naming.GlobalConstantIgnoredRegexp: ^(k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+|[a-z][a-z0-9_]*_v)$
+        readability-identifier-naming.ClassConstantCase: CamelCase
+        readability-identifier-naming.ClassConstantPrefix: k
+        readability-identifier-naming.ClassConstantIgnoredRegexp: ^(k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+|value|npos)$
+        readability-identifier-naming.StaticConstantCase: CamelCase
+        readability-identifier-naming.StaticConstantPrefix: k
+        readability-identifier-naming.StaticConstantIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+$
+        # Other local constants may be named either way.
+        readability-identifier-naming.LocalConstantCase: lower_case
+        readability-identifier-naming.LocalConstantIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)*$
+        readability-identifier-naming.ConstantParameterCase: lower_case
+        readability-identifier-naming.EnumConstantCase: CamelCase
+        readability-identifier-naming.EnumConstantPrefix: k
+        readability-identifier-naming.EnumConstantIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+$
+        readability-identifier-naming.NamespaceCase: lower_case
+        readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+        # Include guards: FOO_BAR_BAZ_H_.
+        readability-identifier-naming.MacroDefinitionIgnoredRegexp: ^[A-Z][A-Z0-9_]*_$
+    float-literal:
+      # 1.0 may be a double, but 1. and .5 are not allowed.
+      suffix: false
+    header-guard:
+      style: ifndef
+    line-length:
+      max: 80
+    member-order:
+      # Friends stand with the types or with the methods.
+      friends-first: false
+      variables: last
+  exclusions:
+    rules:
+      # Structs may have their variables first. Classes have no public variables.
+      - linters: [member-order]
+        text: ^method .* before the variables of the public section
+      # Lines that may be longer: includes and using-declarations,
+      - linters: [line-length]
+        source: ^\s*(#\s*include\b|using\s+[\w:]+;)
+      # include guards,
+      - linters: [line-length]
+        source: ^\s*#\s*(ifndef|define|endif)\b.*\b[A-Z0-9_]+_H_$
+      # URLs,
+      - linters: [line-length]
+        source: ://
+      # and strings and words that can't be split. clang-format splits the other ones.
+      - linters: [line-length]
+        source: ^\s*(//+\s*)?\S+$|"[;,)]*$
+
+formatters:
+  enable: [clang-format]
+  settings:
+    clang-format:
+      # A .clang-format of the project wins.
+      fallback-style: Google

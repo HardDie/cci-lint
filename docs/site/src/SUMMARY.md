@@ -8,6 +8,7 @@
 - [Linters](linters.md)
 - [Configuration](configuration.md)
   - [Reference](reference.md)
+- [Plugins](plugins.md)
 - [Silence issues](silence-issues.md)
 - [Only new code](new-code.md)
 - [Reports](reports.md)

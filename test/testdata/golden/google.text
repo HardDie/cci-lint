@@ -1,0 +1,6 @@
+src/camera.cc:4:1: blank line after '{' (whitespace)
+src/camera.cc:5:16: floating-point literal '1.f' has no digit after the point, write '1.0f' (float-literal)
+src/camera.cc:8:1: line is 85 characters long, max is 80 (line-length)
+src/camera.h:1:1: #pragma once instead of an #ifndef include guard (header-guard)
+src/camera.h:6:2: public members should stand before private members (member-order)
+src/camera.h:11:8: method 'Reset' should stand before the variables of the private section, it is after 'scale_' (member-order)

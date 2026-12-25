@@ -1,0 +1,29 @@
+# Reference of .custom-cci.yml (also .yaml or .json): every key of "cci-lint custom".
+# The command builds a cci-lint binary with your Go plugins. It needs Go and a C compiler.
+# Schema: jsonschema/custom-cci.jsonschema.json
+
+# Version of cci-lint to build, v0.2.0 or later. Required, unless "path" is set.
+version: v0.2.0
+
+# Instead of "version": a directory with the source of cci-lint, relative to this file.
+# path: ../cci-lint
+
+# Name of the binary. Windows adds ".exe".
+# Default: custom-cci
+name: custom-cci
+
+# Directory of the binary, relative to this file. It is created if it is missing.
+# Default: .
+destination: bin
+
+# The modules to include. At least one is required.
+plugins:
+  # A published module: a full version, not a branch or "latest".
+  - module: github.com/example/cci-plugins
+    # The package to import, if it is not the one at the root of the module.
+    # Default: the module path
+    import: github.com/example/cci-plugins/nogoto
+    version: v1.0.0
+  # A module on this machine: "path" instead of "version", relative to this file.
+  - module: example.com/house-rules
+    path: ./tools/house-rules

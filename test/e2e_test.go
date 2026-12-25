@@ -42,6 +42,15 @@ func TestMain(m *testing.M) {
 		os.Exit(0)
 	}
 
+	if os.Getenv(envFakePlugin) != "" {
+		if err := playPlugin(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+
+		os.Exit(0)
+	}
+
 	flag.Parse()
 
 	dir, err := os.MkdirTemp("", "cci-lint-e2e")
@@ -348,4 +357,22 @@ func TestRun_Preset(t *testing.T) {
 	// Not in the preset.
 	r = cciLint(t, dir, "run", "--default=none", "-E", "void-params", "src/Render.h")
 	assert.Contains(t, r.stdout, "src/Render.h:14:")
+}
+
+func TestRun_PresetGoogle(t *testing.T) {
+	dir := copyProject(t, "google")
+
+	// The parts of the preset that run tools are in TestExternal_PresetGoogle.
+	config, err := os.ReadFile(filepath.Join(dir, ".cci-lint.yml"))
+	require.NoError(t, err)
+
+	config = append(config, "  disable: [clang-tidy]\nformatters:\n  disable: [clang-format]\n"...)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, ".cci-lint.yml"), config, 0o600))
+
+	r := cciLint(t, dir, "run", "src/url_table.h", "src/url_table.cc", "src/a_directory_with_a_long_name")
+	assert.Equal(t, 0, r.code, r.stdout+r.stderr)
+
+	r = cciLint(t, dir, "run")
+	assert.Equal(t, 1, r.code, r.stderr)
+	golden(t, "google.text", r.stdout)
 }

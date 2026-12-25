@@ -102,7 +102,7 @@ func TestLoad_Invalid(t *testing.T) {
 		{name: "missing version", file: ".cci-lint.yml", content: "run: {}\n", wantErr: "missing property 'version'"},
 		{name: "wrong version", file: ".cci-lint.yml", content: "version: \"2\"\n", wantErr: "/version"},
 		{name: "unknown key", file: ".cci-lint.yml", content: "version: \"1\"\nfoo: 1\n", wantErr: "'foo' not allowed"},
-		{name: "unknown linter", file: ".cci-lint.yml", content: "version: \"1\"\nlinters:\n  enable: [nope]\n", wantErr: "/linters/enable/0"},
+		{name: "unknown linter", file: ".cci-lint.yml", content: "version: \"1\"\nlinters:\n  enable: [nope]\n", wantErr: `linters.enable: unknown linter "nope"`},
 		{name: "bad duration", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  timeout: soon\n", wantErr: "/run/timeout"},
 		{name: "bad skip-dirs regex", file: ".cci-lint.yml", content: "version: \"1\"\nrun:\n  skip-dirs: [\"(\"]\n", wantErr: "run.skip-dirs"},
 		{

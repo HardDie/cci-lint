@@ -24,6 +24,8 @@
 * **3a. The project has a `.clang-format`:** That file sets the format.
 * **3b. `-D` or `-E` on the command line:** The flag wins over config and preset.
 * **4a. Files are named in lower case:** `file-name.ignore-case: true` accepts them.
+* **1f. `presets: [google]`:** The Google C++ Style Guide applies.
+* **1g. The project is in C++:** `google` reads `.h` files as C++; `idtech` needs `run.headers`.
 
 ## Postconditions
 

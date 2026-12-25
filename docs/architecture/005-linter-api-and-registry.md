@@ -186,6 +186,37 @@ var Analyzer = &ccanalysis.Analyzer{
        1. Types and macros may stand anywhere.
     6. `file-name` reports a file that is mostly one class.
        1. `FooLocal` and `FooImpl` may live in `Foo.*`.
+26. Plugins: `linters.custom` in the config.
+    1. `lintersdb.PluginBuilder` adds them to the registry.
+    2. They are in no group; `default: all` includes them.
+    3. A built-in name can't be used.
+27. Module plugins.
+    1. A Go package calls `plugin.Register` in its `init`.
+    2. It returns a `linter.Config`, like a built-in linter.
+    3. `cci-lint custom` generates a `main` package in a temp module.
+       1. No clone of the repository; it needs `go` and a C compiler.
+       2. The `main` calls `commands.Main`; its signature must stay.
+    4. `path` in `.custom-cci.yml` builds from a local checkout.
+       1. It is ours; golangci-lint does not have it.
+    5. The version of the binary ends with `-custom-<name>`.
+28. Process plugins: one process for all files of a run.
+    1. Request: `version`, `linter`, `base_dir`, `fix`, `settings`, `files`.
+    2. `compiler-flags` adds `main_files` with the calls of each file.
+       1. In diff mode they may be outside of `files`.
+       2. Flags that write files are removed.
+    3. Response: `version`, `issues`, `error`.
+    4. One invalid issue rejects the response; unknown fields are ignored.
+    5. A non-zero exit fails the run; valid issues stay.
+    6. A plugin runs with the rights of the user, like a compiler.
+    7. Protocol: `docs/wiki/Process-Plugins.md`.
+29. `dupl` compares all linted files with each other.
+    1. So it is not a `ccanalysis` linter.
+    2. Only code in functions counts, in whole statements.
+    3. Tokens must be equal; renamed copies are not found.
+    4. In diff mode, copies in unchanged files are not seen.
+30. `repeated-literals` counts strings per file.
+    1. Formats, messages, tables, attributes and directives don't count.
+    2. Numbers are off by default: equal ones are often chance.
 
 ## Consequences
 

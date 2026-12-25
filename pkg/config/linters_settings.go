@@ -8,6 +8,7 @@ type LintersSettings struct {
 	CompilerWarnings CompilerWarningsSettings `mapstructure:"compiler-warnings"`
 	Cppcheck         CppcheckSettings         `mapstructure:"cppcheck"`
 	Cyclomatic       ComplexitySettings       `mapstructure:"cyclomatic"`
+	Dupl             DuplSettings             `mapstructure:"dupl"`
 	FileHeader       FileHeaderSettings       `mapstructure:"file-header"`
 	FileName         FileNameSettings         `mapstructure:"file-name"`
 	FloatLiteral     FloatLiteralSettings     `mapstructure:"float-literal"`
@@ -21,6 +22,7 @@ type LintersSettings struct {
 	NestingDepth     NestingDepthSettings     `mapstructure:"nesting-depth"`
 	Nolintlint       NolintlintSettings       `mapstructure:"nolintlint"`
 	RecursiveSuffix  RecursiveSuffixSettings  `mapstructure:"recursive-suffix"`
+	RepeatedLiterals RepeatedLiteralsSettings `mapstructure:"repeated-literals"`
 	TodoComments     TodoCommentsSettings     `mapstructure:"todo-comments"`
 	Whitespace       WhitespaceSettings       `mapstructure:"whitespace"`
 }
@@ -52,6 +54,12 @@ type BannedInclude struct {
 type ComplexitySettings struct {
 	// Max is the highest allowed complexity of a function.
 	Max int `mapstructure:"max"`
+}
+
+// DuplSettings configures the dupl linter.
+type DuplSettings struct {
+	// Threshold is the lowest number of tokens in a duplicate.
+	Threshold int `mapstructure:"threshold"`
 }
 
 // FileHeaderSettings configures the file-header linter. Without a template it reports nothing.
@@ -160,6 +168,18 @@ type NolintlintSettings struct {
 type RecursiveSuffixSettings struct {
 	// Suffix is the end of the names of recursive functions.
 	Suffix string `mapstructure:"suffix"`
+}
+
+// RepeatedLiteralsSettings configures the repeated-literals linter.
+type RepeatedLiteralsSettings struct {
+	// MinLength is the lowest number of characters in a string that counts.
+	MinLength int `mapstructure:"min-length"`
+	// MinOccurrences is the lowest number of uses in one file that is reported.
+	MinOccurrences int `mapstructure:"min-occurrences"`
+	// Ignore are regexes on the content of literals that are not reported.
+	Ignore []string `mapstructure:"ignore"`
+	// Numbers also reports numbers, except trivial ones such as 0 and 1.
+	Numbers bool `mapstructure:"numbers"`
 }
 
 // TodoCommentsSettings configures the todo-comments linter.

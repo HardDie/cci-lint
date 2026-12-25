@@ -11,7 +11,8 @@
    3. cgo CI on 3 OS is green on GitHub.
    4. Stages 3 to 9 done.
    5. Stage 10 done; first release is `v0.1.0`.
-   6. Next work: Stage 11, extensibility.
+   6. Stage 11 done: plugins, `google` preset.
+   7. Next work: Stage 12, performance.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -31,6 +32,8 @@
    7. Presets `idtech` (ADR 010); MISRA C, CERT C, Linux kernel (ADR 011).
    8. Order of issue processing: ADR 013.
    9. Install script, Homebrew, Scoop, Docker, docs site: ADR 014.
+   10. Preset `google`: ADR 015.
+   11. Plugins, Go modules and programs: ADR 005 items 26 to 28.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).

@@ -16,7 +16,7 @@
       "description": "Bundles of settings. A later one wins over an earlier one, and this file over all of them.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["idtech"] }
+      "items": { "enum": ["google", "idtech"] }
     },
     "run": {
       "type": "object",
@@ -127,12 +127,12 @@
         "enable": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "$ref": "#/$defs/linterName" }
+          "items": { "$ref": "#/$defs/enabledName" }
         },
         "disable": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "$ref": "#/$defs/linterName" }
+          "items": { "$ref": "#/$defs/enabledName" }
         },
         "settings": {
           "type": "object",
@@ -211,6 +211,17 @@
                   "description": "Highest allowed cyclomatic complexity of a function.",
                   "type": "integer",
                   "minimum": 1
+                }
+              }
+            },
+            "dupl": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "threshold": {
+                  "description": "Lowest number of tokens in a duplicate.",
+                  "type": "integer",
+                  "minimum": 20
                 }
               }
             },
@@ -399,6 +410,34 @@
                 }
               }
             },
+            "repeated-literals": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "min-length": {
+                  "description": "Lowest number of characters in a string that counts.",
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "min-occurrences": {
+                  "description": "Lowest number of uses in one file that is reported.",
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "ignore": {
+                  "description": "Regexes on the content of literals that are not reported.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "numbers": {
+                  "description": "Also report numbers, except trivial ones such as 0 and 1.",
+                  "type": "boolean"
+                }
+              }
+            },
             "todo-comments": {
               "type": "object",
               "additionalProperties": false,
@@ -532,6 +571,12 @@
               }
             }
           }
+        },
+        "custom": {
+          "description": "Plugins, by linter name. They run if linters.enable names them.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/customName" },
+          "additionalProperties": { "$ref": "#/$defs/customLinter" }
         },
         "exclusions": {
           "type": "object",
@@ -765,6 +810,7 @@
         "compiler-warnings",
         "cppcheck",
         "cyclomatic",
+        "dupl",
         "file-header",
         "file-name",
         "float-literal",
@@ -778,15 +824,67 @@
         "nesting-depth",
         "overloads",
         "recursive-suffix",
+        "repeated-literals",
         "todo-comments",
         "void-params",
         "whitespace",
         "nolintlint"
       ]
     },
+    "customName": {
+      "description": "Name of a linter from linters.custom.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "enabledName": {
+      "anyOf": [
+        { "$ref": "#/$defs/linterName" },
+        { "$ref": "#/$defs/customName" }
+      ]
+    },
+    "customLinter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "description": "module: a Go module in a binary made by \"cci-lint custom\". process: a program that speaks JSON on stdin and stdout.",
+          "enum": ["module", "process"]
+        },
+        "path": {
+          "description": "The program of a process plugin: a name on PATH, or a path relative to the config file.",
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "description": "Arguments of the program.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "compiler-flags": {
+          "description": "Give a process plugin the compiler calls of each file.",
+          "type": "boolean"
+        },
+        "description": {
+          "description": "One sentence for \"cci-lint linters\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "original-url": {
+          "description": "Page about the plugin.",
+          "type": "string",
+          "minLength": 1
+        },
+        "settings": {
+          "description": "Passed to the plugin as they are.",
+          "type": "object"
+        }
+      }
+    },
     "issueSource": {
       "anyOf": [
         { "$ref": "#/$defs/linterName" },
+        { "$ref": "#/$defs/customName" },
         { "$ref": "#/$defs/formatterName" },
         { "const": "typecheck" }
       ]

@@ -118,9 +118,10 @@ Tick a box only when the code, tests and docs for it are merged.
 
 ## Stage 11. Extensibility
 
-- [ ] `cci-lint custom` with `.custom-cci.yml` (module plugins)
-- [ ] Process plugins (JSON over stdio)
-- [ ] `google` preset
+- [x] `cci-lint custom` with `.custom-cci.yml` (module plugins)
+- [x] Process plugins (JSON over stdio)
+- [x] `google` preset ([ADR 015](architecture/015-google-preset.md))
+- [x] Linters `dupl` and `repeated-literals`
 
 ## Stage 12. Performance
 

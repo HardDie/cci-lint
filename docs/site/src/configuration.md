@@ -31,6 +31,7 @@ presets: [idtech]
 | Preset | Style |
 |---|---|
 | `idtech` | id Software, as in Doom 3 |
+| `google` | Google C++ Style Guide |
 
 ## Editor support
 

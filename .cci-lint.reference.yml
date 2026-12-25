@@ -8,6 +8,7 @@ version: "1"
 # Bundles of settings under the ones of this file. A later one wins over an earlier one.
 # These lists are added to the ones of the preset, all others replace them:
 # enable and disable, exclusions, checks of clang-tidy.
+# google: Google C++ Style Guide.
 # idtech: id Software style, as in Doom 3.
 # Default: []
 presets: []
@@ -122,6 +123,10 @@ linters:
       # Highest allowed cyclomatic complexity of a function.
       # Default: 30
       max: 30
+    dupl:
+      # Lowest number of tokens in a duplicate. A token is a name, a literal or an operator.
+      # Default: 150
+      threshold: 100
     file-header:
       # Text of the comment that files start with, without comment marks.
       # {{YEAR}} matches a year or a range of years, {{ANY}} the rest of the line.
@@ -205,6 +210,20 @@ linters:
       # End of the names of recursive functions.
       # Default: _r
       suffix: _r
+    repeated-literals:
+      # Lowest number of characters in a string that counts.
+      # Default: 3
+      min-length: 3
+      # Lowest number of uses in one file that is reported.
+      # Default: 3
+      min-occurrences: 3
+      # Regexes on the content of literals that are not reported.
+      # Default: []
+      ignore:
+        - ^https?://
+      # Also report numbers, except trivial ones: 0 to 10, 255, powers of 2 and 10 up to 1024.
+      # Default: false
+      numbers: false
     todo-comments:
       # Words at the start of a comment line, spelled as here.
       # In another case they count before ":" or "(", after "\" or "@", or alone on the line.
@@ -284,6 +303,34 @@ linters:
       # Column width of a tab stop.
       # Default: 1
       tab-width: 4
+
+  # Plugins, by linter name. A plugin runs only if "enable" names it.
+  # Default: {}
+  custom:
+    no-printf:
+      # process: any program that reads a JSON request from stdin and writes a JSON response to stdout.
+      # module: a Go module inside of a binary that "cci-lint custom" has built.
+      type: process
+      # The program: a name on PATH, or a path relative to this file. Only for process, required there.
+      path: tools/no-printf.py
+      # Arguments of the program. Only for process.
+      # Default: []
+      args:
+        - --strict
+      # Also give the program the compiler calls of each file. Only for process.
+      # Default: false
+      compiler-flags: false
+      # One sentence for "cci-lint linters".
+      # Default: none
+      description: Reports calls of printf.
+      # Page about the plugin.
+      # Default: none
+      original-url: https://example.com/no-printf
+      # Passed to the plugin as they are.
+      # Default: {}
+      settings:
+        allow:
+          - main.c
 
   exclusions:
     # Generated files are not linted.

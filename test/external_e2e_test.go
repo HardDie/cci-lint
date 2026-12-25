@@ -100,3 +100,63 @@ func TestExternal_Preset(t *testing.T) {
 		assert.Contains(t, r.stdout, want)
 	}
 }
+
+// All of the google preset: code as in the guide has no issues.
+func TestExternal_PresetGoogle(t *testing.T) {
+	dir := copyProject(t, "google")
+	good := []string{"src/url_table.h", "src/url_table.cc", "src/a_directory_with_a_long_name"}
+
+	r := runBinary(t, dir, userEnv, append([]string{"run"}, good...)...)
+	assert.Equal(t, 0, r.code, r.stdout+r.stderr)
+
+	r = runBinary(t, dir, userEnv, append([]string{"fmt", "--diff"}, good...)...)
+	assert.Equal(t, 0, r.code, r.stdout+r.stderr)
+
+	writeFile(t, filepath.Join(dir, "src", "bad.cc"), `namespace Demo {
+struct point { int X; int y_; };
+enum Side { FRONT };
+const int max_points = 3;
+class Shape {
+ public:
+  Shape(int size) : size(size) {}
+  virtual ~Shape() {}
+  virtual void Draw(int color = 1);
+  int getSize() { return size; }
+ private:
+  int size;
+};
+class Square : public Shape {
+  virtual void Draw(int color);
+};
+}
+using namespace Demo;
+// TODO: remove
+int* Find(int Key) {
+  long offset = (int)1.5;
+  if (Key == offset)
+    return 0;
+  else
+    Key++;
+  switch (Key) { case 1: break; }
+  return nullptr;
+}
+`)
+
+	r = runBinary(t, dir, userEnv, "run", "--max-issues-per-linter=0", "--max-same-issues=0", "--uniq-by-line=false", "src/bad.cc")
+	assert.Equal(t, 1, r.code, r.stderr)
+
+	for _, want := range []string{
+		"invalid case style for namespace 'Demo'", "invalid case style for struct 'point'",
+		"invalid case style for member 'X'", "invalid case style for member 'y_'",
+		"invalid case style for enum constant 'FRONT'", "invalid case style for global constant 'max_points'",
+		"invalid case style for method 'getSize'", "invalid case style for private member 'size'",
+		"invalid case style for parameter 'Key'",
+		"(google-build-using-namespace)", "(google-default-arguments)", "(google-explicit-constructor)",
+		"(google-readability-braces-around-statements)", "(google-readability-casting)",
+		"(google-readability-namespace-comments)", "(google-readability-todo)", "(google-runtime-int)",
+		"(bugprone-switch-missing-default-case)", "(modernize-use-nullptr)", "(modernize-use-override)",
+		"(clang-format)",
+	} {
+		assert.Contains(t, r.stdout, want)
+	}
+}

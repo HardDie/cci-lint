@@ -47,7 +47,7 @@ func TestPresets_Unknown(t *testing.T) {
 	require.ErrorContains(t, err, "/presets/0")
 
 	_, err = expandPresets(map[string]any{"presets": []any{"nope"}})
-	require.ErrorContains(t, err, `unknown preset "nope", want one of idtech`)
+	require.ErrorContains(t, err, `unknown preset "nope", want one of google, idtech`)
 }
 
 func TestPresets_Alone(t *testing.T) {
@@ -63,6 +63,46 @@ func TestPresets_Alone(t *testing.T) {
 	// Defaults stay where the preset says nothing.
 	assert.Equal(t, 120, cfg.Linters.Settings.LineLength.Max)
 	assert.Equal(t, GroupStandard, cfg.Linters.Default)
+}
+
+func TestPresets_Google(t *testing.T) {
+	cfg := load(t, ".cci-lint.yml", "version: \"1\"\npresets: [google]\n")
+
+	assert.Equal(t, "c++", cfg.Run.Headers.Language)
+	assert.Equal(t, "c++20", cfg.Run.Fallback.CXXStd)
+	assert.Equal(t, 80, cfg.Linters.Settings.LineLength.Max)
+	assert.Equal(t, HeaderGuardIfndef, cfg.Linters.Settings.HeaderGuard.Style)
+	assert.Equal(t, VariablesLast, cfg.Linters.Settings.MemberOrder.Variables)
+	assert.False(t, cfg.Linters.Settings.MemberOrder.FriendsFirst)
+	assert.False(t, cfg.Linters.Settings.FloatLiteral.Suffix)
+	assert.True(t, cfg.Linters.Settings.FloatLiteral.Digits)
+	assert.Equal(t, "Google", cfg.Formatters.Settings.ClangFormat.FallbackStyle)
+	assert.Equal(t, []string{"windows"}, cfg.Run.Macros.Sets)
+}
+
+func TestPresets_Several(t *testing.T) {
+	const naming = "readability-identifier-naming."
+
+	google := load(t, ".cci-lint.yml", "version: \"1\"\npresets: [idtech, google]\n")
+	idtech := load(t, ".cci-lint.yml", "version: \"1\"\npresets: [google, idtech]\n")
+
+	// The later one wins.
+	assert.Equal(t, "lower_case", google.Linters.Settings.ClangTidy.CheckOptions[naming+"VariableCase"])
+	assert.Equal(t, "camelBack", idtech.Linters.Settings.ClangTidy.CheckOptions[naming+"VariableCase"])
+	assert.Equal(t, "Google", google.Formatters.Settings.ClangFormat.FallbackStyle)
+	assert.Contains(t, idtech.Formatters.Settings.ClangFormat.FallbackStyle, "UseTab: Always")
+
+	for _, cfg := range []*Config{google, idtech} {
+		// Lists add up, and what only one of them sets stays.
+		assert.Contains(t, cfg.Linters.Enable, "function-header")
+		assert.Contains(t, cfg.Linters.Enable, "header-guard")
+		assert.Contains(t, cfg.Linters.Settings.ClangTidy.Checks, "google-explicit-constructor")
+		assert.Contains(t, cfg.Linters.Settings.ClangTidy.Checks, "readability-make-member-function-const")
+		assert.Equal(t, "id", cfg.Linters.Settings.FileName.ClassPrefix)
+		assert.Equal(t, 80, cfg.Linters.Settings.LineLength.Max)
+		assert.Equal(t, 4, cfg.Linters.Settings.LineLength.TabWidth)
+		assert.Equal(t, []string{"windows", "idtech"}, cfg.Run.Macros.Sets)
+	}
 }
 
 func TestPresets_ConfigWins(t *testing.T) {

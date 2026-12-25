@@ -19,7 +19,7 @@ func TestLoadFile_IssueRules(t *testing.T) {
 		"bad severity":  {"severity:\n  rules:\n    - {source: (, severity: x}\n", `severity.rules #1: source "("`},
 		"matches all":   {"severity:\n  rules:\n    - {severity: x}\n", "use severity.default"},
 		"two modes":     {"issues:\n  new: true\n  new-from-rev: HEAD\n", `only one diff mode can be set, got ["new" "new-from-rev"]`},
-		"unknown names": {"severity:\n  rules:\n    - {linters: [nope], severity: x}\n", "value must be one of"},
+		"unknown names": {"severity:\n  rules:\n    - {linters: [nope], severity: x}\n", "severity.rules[0]: unknown linter"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "c.yml")

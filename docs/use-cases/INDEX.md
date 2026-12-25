@@ -20,3 +20,5 @@
 | UC-16 | Install cci-lint | `install.sh` | Implemented | [uc-16-install.md](install/uc-16-install.md) |
 | UC-17 | Run in Docker | `Dockerfile` | Implemented | [uc-17-docker.md](install/uc-17-docker.md) |
 | UC-18 | Publish a release | `scripts/release` | Implemented | [uc-18-publish-release.md](contrib/uc-18-publish-release.md) |
+| UC-19 | Build a binary with plugins | `pkg/customcci` | Implemented | [uc-19-build-custom-binary.md](contrib/uc-19-build-custom-binary.md) |
+| UC-20 | Write a process plugin | `pkg/cclinters/processplugin` | Implemented | [uc-20-write-process-plugin.md](contrib/uc-20-write-process-plugin.md) |

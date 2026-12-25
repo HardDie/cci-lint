@@ -9,7 +9,6 @@ import (
 
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
-	"github.com/HardDie/cci-lint/pkg/lint/lintersdb"
 )
 
 func newLintersCommand(o *rootOptions) *cobra.Command {
@@ -27,7 +26,7 @@ func newLintersCommand(o *rootOptions) *cobra.Command {
 
 			lf.apply(cmd.Flags(), cfg)
 
-			mgr, err := lintersdb.NewManager(cfg, o.linters)
+			mgr, err := o.newManager(cfg)
 			if err != nil {
 				return exitcodes.New(exitcodes.Failure, err)
 			}

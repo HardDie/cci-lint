@@ -9,6 +9,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/compilerwarnings"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cppcheck"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cyclomatic"
+	"github.com/HardDie/cci-lint/pkg/cclinters/dupl"
 	"github.com/HardDie/cci-lint/pkg/cclinters/fileheader"
 	"github.com/HardDie/cci-lint/pkg/cclinters/filename"
 	"github.com/HardDie/cci-lint/pkg/cclinters/floatliteral"
@@ -23,6 +24,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/nolintlint"
 	"github.com/HardDie/cci-lint/pkg/cclinters/overloads"
 	"github.com/HardDie/cci-lint/pkg/cclinters/recursivesuffix"
+	"github.com/HardDie/cci-lint/pkg/cclinters/repeatedliterals"
 	"github.com/HardDie/cci-lint/pkg/cclinters/todocomments"
 	"github.com/HardDie/cci-lint/pkg/cclinters/voidparams"
 	"github.com/HardDie/cci-lint/pkg/cclinters/whitespace"
@@ -81,6 +83,11 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(cyclomatic.New(&settings.Cyclomatic), "cyclomatic").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		// Not native: it compares files with each other.
+		linter.NewConfig(dupl.New(&settings.Dupl)).
+			WithSince("v0.2.0").
+			WithGroups(config.GroupFast).
+			WithURL("https://github.com/HardDie/cci-lint/tree/main/pkg/cclinters/dupl"),
 		native(fileheader.New(&settings.FileHeader), "fileheader").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
@@ -117,6 +124,9 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithSince("v0.1.0"),
 		native(recursivesuffix.New(&settings.RecursiveSuffix), "recursivesuffix").
 			WithSince("v0.1.0"),
+		native(repeatedliterals.New(&settings.RepeatedLiterals), "repeatedliterals").
+			WithSince("v0.2.0").
+			WithGroups(config.GroupFast),
 		native(todocomments.New(&settings.TodoComments), "todocomments").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),

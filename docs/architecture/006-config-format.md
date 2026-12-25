@@ -176,6 +176,12 @@ tools:
        2. `code-climate`: major.
        3. `checkstyle`, `junit-xml`, `teamcity`: error, as in golangci-lint.
     6. `sort-order` and `relative-path-mode` do not exist yet.
+20. `linters.custom` declares plugins ([005](005-linter-api-and-registry.md) item 26).
+    1. Keys: `type`, `path`, `args`, `compiler-flags`.
+    2. Also `description`, `original-url`, `settings`.
+    3. A plugin runs only if `enable` names it, or with `default: all`.
+21. The schema allows any well-formed linter name.
+    1. The loader checks names against built-in and custom ones.
 
 ## Consequences
 

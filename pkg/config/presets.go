@@ -10,7 +10,7 @@ import (
 )
 
 // Presets are the names usable in "presets"; each is a file in presets/ (see ADR 010).
-var Presets = []string{"idtech"}
+var Presets = []string{"google", "idtech"}
 
 //go:embed presets/*.yml
 var presetFiles embed.FS

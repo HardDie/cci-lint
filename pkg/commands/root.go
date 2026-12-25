@@ -85,6 +85,7 @@ func newRootCommand(o *rootOptions) *cobra.Command {
 		newDoctorCommand(o),
 		newConfigCommand(o),
 		newCompdbCommand(o),
+		newCustomCommand(o),
 		newVersionCommand(o),
 		newDebugCommand(o),
 	)
@@ -109,6 +110,11 @@ func (o *rootOptions) loadConfig() (*config.Config, string, error) {
 	}
 
 	return cfg, wd, nil
+}
+
+// newManager returns the registry with the built-in linters and the plugins of the config.
+func (o *rootOptions) newManager(cfg *config.Config) (*lintersdb.Manager, error) {
+	return lintersdb.NewManager(cfg, o.linters, lintersdb.NewPluginBuilder())
 }
 
 func exitCode(err error, stderr io.Writer) int {

@@ -24,6 +24,8 @@ type Linters struct {
 	Enable   []string        `mapstructure:"enable"`
 	Disable  []string        `mapstructure:"disable"`
 	Settings LintersSettings `mapstructure:"settings"`
+	// Custom has the plugins by linter name (see ADR 005). They run only if Enable names them.
+	Custom map[string]CustomLinter `mapstructure:"custom"`
 	// Exclusions select files that are not linted.
 	Exclusions Exclusions `mapstructure:"exclusions"`
 }

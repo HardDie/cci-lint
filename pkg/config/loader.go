@@ -115,7 +115,7 @@ func LoadFile(path string, cfg *Config) error {
 	}
 
 	for _, validate := range []func() error{
-		cfg.Linters.Exclusions.validate, cfg.Issues.validate, cfg.Severity.validate,
+		cfg.validateLinterNames, cfg.Linters.Exclusions.validate, cfg.Issues.validate, cfg.Severity.validate,
 	} {
 		if err := validate(); err != nil {
 			return fmt.Errorf("invalid config %s: %w", path, err)

@@ -15,7 +15,6 @@ import (
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 	"github.com/HardDie/cci-lint/pkg/lint"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
-	"github.com/HardDie/cci-lint/pkg/lint/lintersdb"
 	"github.com/HardDie/cci-lint/pkg/printers"
 	"github.com/HardDie/cci-lint/pkg/result/processors"
 	"github.com/HardDie/cci-lint/pkg/toolrun"
@@ -83,7 +82,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		log.Infof("config file: %s", cfg.ConfigFile)
 	}
 
-	mgr, err := lintersdb.NewManager(cfg, o.linters)
+	mgr, err := o.newManager(cfg)
 	if err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}

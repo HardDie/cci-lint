@@ -93,4 +93,4 @@ Use option 1.
 
 ### Neutral
 
-1. `google` follows in a later stage (see [ROADMAP](../ROADMAP.md)).
+1. `google` is described in [015](015-google-preset.md).
