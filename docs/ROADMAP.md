@@ -230,6 +230,14 @@ Measure false reports on the Stage 2 corpus before a release.
 - [ ] `commented-code`: comments that parse as code
   - In function bodies by default; a setting for whole files, which also finds `#define` lines.
 
+## Later
+
+Not planned for a stage yet.
+
+- [ ] Go linters instead of `misra.py` (Python) and `checkpatch.pl` (Perl)
+  - Trigger: we want to add or change checks of these scripts.
+  - Until then both stay as they are, see [ADR 011](architecture/011-coding-standard-presets.md).
+
 ## References
 
 * id Software, Doom 3 Code Style Conventions: <https://fabiensanglard.net/fd_proxy/doom3/CodeStyleConventions.pdf>

@@ -129,6 +129,12 @@ Use option 1.
     7. Known wrong reports of 7.3, 12.3 and 19.2 are dropped.
 14. Categories of MISRA rules were compared with public tables of tool vendors.
 15. `standards list` and `standards coverage` print text, JSON or Markdown.
+16. Python and Perl stay for now.
+    1. Python is only for the MISRA addon, Perl only for `checkpatch`.
+    2. If we need to add or change checks of these scripts, we don't patch them.
+       1. Those checks become native Go linters.
+    3. `checkpatch.pl` is GPL-2.0-only: write from the kernel documentation.
+       1. Do not port its code.
 
 ## Consequences
 
