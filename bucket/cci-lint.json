@@ -1,18 +1,18 @@
 {
-    "version": "0.2.0",
+    "version": "0.2.2",
     "description": "Fast linters runner for C and C++",
     "homepage": "https://github.com/HardDie/cci-lint",
     "license": "GPL-3.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/HardDie/cci-lint/releases/download/v0.2.0/cci-lint-0.2.0-windows-amd64.zip",
-            "hash": "bcab4634eab1a709357cc3795e3bd6093dba30cf529c5178e36edc16bf4924fc",
-            "extract_dir": "cci-lint-0.2.0-windows-amd64"
+            "url": "https://github.com/HardDie/cci-lint/releases/download/v0.2.2/cci-lint-0.2.2-windows-amd64.zip",
+            "hash": "2faa25252f70c198165c47e74e796d9b22cc1d9e4679bc3e0cf2141189332c9f",
+            "extract_dir": "cci-lint-0.2.2-windows-amd64"
         },
         "arm64": {
-            "url": "https://github.com/HardDie/cci-lint/releases/download/v0.2.0/cci-lint-0.2.0-windows-arm64.zip",
-            "hash": "cdc7fa4817973839a33c5616baf74f1095ea877957451f60d5ab5d81056d13fe",
-            "extract_dir": "cci-lint-0.2.0-windows-arm64"
+            "url": "https://github.com/HardDie/cci-lint/releases/download/v0.2.2/cci-lint-0.2.2-windows-arm64.zip",
+            "hash": "562905814bdf89ad31c1acab85b7437aedd4d536e13f66bb22df15c5444c9d38",
+            "extract_dir": "cci-lint-0.2.2-windows-arm64"
         }
     },
     "bin": "cci-lint.exe"
