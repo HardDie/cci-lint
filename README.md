@@ -1,6 +1,6 @@
 # cci-lint
 
-A fast linters runner for C and C++, in the spirit of golangci-lint.
+A fast linters runner for C and C++, in the spirit of [golangci-lint](https://github.com/golangci/golangci-lint).
 
 One binary. One config file. One output.
 It runs clang-tidy, cppcheck, clang-format, compiler warnings and its own native linters.
