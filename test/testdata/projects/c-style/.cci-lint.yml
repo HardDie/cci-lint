@@ -3,15 +3,21 @@ linters:
   default: none
   enable:
     - banned-api
+    - comment-style
     - condition-complexity
     - conditional-code
+    - declaration-place
+    - doxygen
     - enum-values
     - file-length
     - file-name
     - function-length
     - header-guard
     - include-style
+    - macro-style
+    - section-order
     - switch-cases
+    - typedef-style
     - yoda
   settings:
     banned-api:
@@ -19,8 +25,13 @@ linters:
         - pattern: ^(TRUE|FALSE)$
           message: use stdbool.h
         - pattern: ^is_not_
+    comment-style:
+      marks: block
+      scripts: [Latin]
     condition-complexity:
       max: 1
+    declaration-place:
+      main-file: ^main\.c$
     file-length:
       max: 40
     file-name:
@@ -30,5 +41,15 @@ linters:
     header-guard:
       name: "DEMO_{{PATH}}"
       roots: [include]
+    macro-style:
+      parentheses: true
+      arguments: true
+      unknown-names: true
+      constants: true
+    typedef-style:
+      forbid: []
+      require: [struct]
+      same-name: true
+      no-keyword: true
 issues:
   uniq-by-line: false

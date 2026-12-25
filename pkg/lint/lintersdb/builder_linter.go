@@ -13,6 +13,8 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/conditioncomplexity"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cppcheck"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cyclomatic"
+	"github.com/HardDie/cci-lint/pkg/cclinters/declarationplace"
+	"github.com/HardDie/cci-lint/pkg/cclinters/doxygen"
 	"github.com/HardDie/cci-lint/pkg/cclinters/dupl"
 	"github.com/HardDie/cci-lint/pkg/cclinters/enumvalues"
 	"github.com/HardDie/cci-lint/pkg/cclinters/fileheader"
@@ -34,6 +36,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/overloads"
 	"github.com/HardDie/cci-lint/pkg/cclinters/recursivesuffix"
 	"github.com/HardDie/cci-lint/pkg/cclinters/repeatedliterals"
+	"github.com/HardDie/cci-lint/pkg/cclinters/sectionorder"
 	"github.com/HardDie/cci-lint/pkg/cclinters/switchcases"
 	"github.com/HardDie/cci-lint/pkg/cclinters/todocomments"
 	"github.com/HardDie/cci-lint/pkg/cclinters/typedefstyle"
@@ -105,6 +108,10 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(cyclomatic.New(&settings.Cyclomatic), "cyclomatic").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(declarationplace.New(&settings.DeclarationPlace), "declarationplace").
+			WithSince("v0.2.0"),
+		native(doxygen.New(&settings.Doxygen), "doxygen").
+			WithSince("v0.2.0"),
 		// Not native: it compares files with each other.
 		linter.NewConfig(dupl.New(&settings.Dupl)).
 			WithSince("v0.2.0").
@@ -159,6 +166,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(repeatedliterals.New(&settings.RepeatedLiterals), "repeatedliterals").
 			WithSince("v0.2.0").
 			WithGroups(config.GroupFast),
+		native(sectionorder.New(&settings.SectionOrder), "sectionorder").
+			WithSince("v0.2.0"),
 		native(switchcases.New(&settings.SwitchCases), "switchcases").
 			WithSince("v0.2.0"),
 		native(todocomments.New(&settings.TodoComments), "todocomments").

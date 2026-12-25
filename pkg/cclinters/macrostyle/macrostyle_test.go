@@ -51,11 +51,15 @@ func TestSettings(t *testing.T) {
 // Nothing that somebody types may break the parser, and a wrapped macro is always fine.
 func TestRandom(t *testing.T) {
 	rnd := rand.New(rand.NewPCG(1, 2))
+	all := New(&config.MacroStyleSettings{Parentheses: true, Arguments: true, UnknownNames: true, Constants: true})
+	path := filepath.Join(t.TempDir(), "a.cpp")
 	parts := []string{
 		"(", ")", "{", "}", "[", "]", ";", ";", "if", "else", "for", "while", "do", "switch", "case", ":", "x", "foo",
 		"=", "0", "_Pragma", "__extension__", "asm", "struct", "return", "break", "try", "catch", "##", "::", ".", "->",
 		"*", "++", "operator", "int", ",", "default",
 	}
+
+	var file strings.Builder
 
 	for range 20000 {
 		var words []string
@@ -64,6 +68,7 @@ func TestRandom(t *testing.T) {
 		}
 
 		body := strings.Join(words, " ")
+		file.WriteString("#define A(x) " + body + "\n")
 
 		for _, format := range []string{"BODY", "do { BODY } while (0)"} {
 			src := []byte("#define A(x) " + strings.Replace(format, "BODY", body, 1))
@@ -74,6 +79,11 @@ func TestRandom(t *testing.T) {
 			}
 		}
 	}
+
+	require.NoError(t, os.WriteFile(path, []byte(file.String()+"int y = A("), 0o600))
+
+	_, err := ccanalysis.NewLinter(all).Run(t.Context(), &linter.Context{Files: []string{path}})
+	require.NoError(t, err)
 }
 
 func bodyOf(t *testing.T, src []byte) bodyKind {
@@ -82,12 +92,7 @@ func bodyOf(t *testing.T, src []byte) bodyKind {
 	d := ccsyntax.Directives(ccsyntax.Lex(ccsyntax.CPP, src), src)
 	require.Len(t, d, 1)
 
-	m, ok := parseDefine(src, d[0])
-	if !ok {
-		return bodyOther
-	}
-
-	return parseBody(src, m, nil)
+	return parseBody(src, parseDefine(src, d[0]), nil)
 }
 
 // balanced reports whether no brace in words closes one that is before them.

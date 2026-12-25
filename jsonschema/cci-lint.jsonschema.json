@@ -260,6 +260,42 @@
                 }
               }
             },
+            "declaration-place": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "header-bodies": {
+                  "description": "Functions that may have a body in a header. any: all. inline: only inline functions. never: only templates, constexpr functions and methods in a class.",
+                  "enum": ["any", "inline", "never"]
+                },
+                "source-extern": {
+                  "description": "Report functions that a source declares with extern: they belong to a header.",
+                  "type": "boolean"
+                },
+                "main-file": {
+                  "description": "Regex for the name of the file with main(). Empty allows any name.",
+                  "type": "string"
+                }
+              }
+            },
+            "doxygen": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "functions": {
+                  "description": "Functions that need a Doxygen comment. all: also static ones. extern: those that are not static. none: no function, and the place is not checked either.",
+                  "enum": ["all", "extern", "none"]
+                },
+                "place": {
+                  "description": "Where the comment of a function that is not static stands. header: at the declaration in a header. source: at the definition. any: not checked, and a missing one is reported at declarations in headers only.",
+                  "enum": ["header", "source", "any"]
+                },
+                "bodies": {
+                  "description": "Report Doxygen comments in function bodies.",
+                  "type": "boolean"
+                }
+              }
+            },
             "dupl": {
               "type": "object",
               "additionalProperties": false,
@@ -420,6 +456,22 @@
                 "do-while": {
                   "description": "Report macros with several statements that are not in do { ... } while (0).",
                   "type": "boolean"
+                },
+                "parentheses": {
+                  "description": "Report parameters, and replacements that are expressions, without parentheses.",
+                  "type": "boolean"
+                },
+                "arguments": {
+                  "description": "Report calls, assignments, ++ and -- in arguments of macros of the same file.",
+                  "type": "boolean"
+                },
+                "unknown-names": {
+                  "description": "Report names in a macro that are neither its parameters nor known in the file.",
+                  "type": "boolean"
+                },
+                "constants": {
+                  "description": "Report macros that stand for a number or a string, instead of an enum or const.",
+                  "type": "boolean"
                 }
               }
             },
@@ -547,6 +599,18 @@
                 }
               }
             },
+            "section-order": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "order": {
+                  "description": "Sections from the top of a file to its end. One that is not named may stand anywhere. constants are macros without parameters, macros those with them.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["includes", "constants", "types", "globals", "macros", "prototypes", "functions"] }
+                }
+              }
+            },
             "switch-cases": {
               "type": "object",
               "additionalProperties": false,
@@ -589,6 +653,20 @@
                   "type": "array",
                   "uniqueItems": true,
                   "items": { "enum": ["struct", "union", "enum", "pointer"] }
+                },
+                "require": {
+                  "description": "Types that need a typedef in C. Remove them from forbid.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["struct", "union", "enum"] }
+                },
+                "same-name": {
+                  "description": "The tag and its typedef have the same name, in C.",
+                  "type": "boolean"
+                },
+                "no-keyword": {
+                  "description": "Report struct, union and enum in declarations where the file has a typedef for the type, in C.",
+                  "type": "boolean"
                 }
               }
             },
@@ -682,8 +760,18 @@
               "additionalProperties": false,
               "properties": {
                 "block": {
-                  "description": "Form of comments that go over several lines. With any the linter reports nothing.",
+                  "description": "Form of comments that go over several lines. any: not checked.",
                   "enum": ["any", "kernel"]
+                },
+                "marks": {
+                  "description": "Allowed comment marks. any: both. line: only //. block: only /* */.",
+                  "enum": ["any", "line", "block"]
+                },
+                "scripts": {
+                  "description": "Unicode scripts that letters in comments may be from, e.g. Latin. Empty allows all.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "pattern": "^[A-Z][A-Za-z_]*$" }
                 }
               }
             },
@@ -1022,6 +1110,8 @@
         "conditional-code",
         "cppcheck",
         "cyclomatic",
+        "declaration-place",
+        "doxygen",
         "dupl",
         "enum-values",
         "file-header",
@@ -1042,6 +1132,7 @@
         "overloads",
         "recursive-suffix",
         "repeated-literals",
+        "section-order",
         "switch-cases",
         "todo-comments",
         "typedef-style",

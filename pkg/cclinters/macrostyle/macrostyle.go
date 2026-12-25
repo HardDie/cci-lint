@@ -1,7 +1,19 @@
 // Package macrostyle is the macro-style linter: how macros are written.
 //
-// It reads the replacement as a list of statements without expanding anything. Where that is not
-// sure, it stays quiet: a macro may stand for declarations, a part of a statement or anything else.
+// It reads the tokens of one file and expands nothing. Where it is not sure what a replacement is, it
+// stays quiet: a macro may stand for declarations, a part of a statement or anything else.
+//
+//   - do-while: several statements need do { ... } while (0).
+//   - parentheses: a parameter next to an operator needs them, and so does a replacement with a binary
+//     operator outside of parentheses. A parameter that is a type or a name in one place is never
+//     reported. A unary operator on one value, such as -1, is fine.
+//   - arguments: ++, -- and assignments in an argument, unless the macro evaluates it exactly once.
+//     Calls count only if it is evaluated more than once. Knows only macros of the same file.
+//   - unknown-names: a name that starts with a lower-case letter and that nothing outside of functions has
+//     in this file. Calls, members, types and aliases (a replacement that is only a name) do not count.
+//   - constants: one number, character or string, with a sign, a cast or parentheses. Fine is what
+//     the preprocessor needs: names in other directives, strings next to strings, and all that is
+//     before the first #include.
 package macrostyle
 
 import (
@@ -23,7 +35,7 @@ func New(settings *config.MacroStyleSettings) *ccanalysis.Analyzer {
 
 	return &ccanalysis.Analyzer{
 		Name: Name,
-		Doc:  "Reports macros with several statements that are not wrapped in do { ... } while (0).",
+		Doc:  "Reports macros that are not safe to use.",
 		Load: ccanalysis.LoadTokens,
 		Run: func(p *ccanalysis.Pass) error {
 			run(p, s)
@@ -33,59 +45,89 @@ func New(settings *config.MacroStyleSettings) *ccanalysis.Analyzer {
 }
 
 func run(p *ccanalysis.Pass, s config.MacroStyleSettings) {
-	if !s.DoWhile {
+	if s == (config.MacroStyleSettings{}) {
 		return
 	}
 
 	directives := ccsyntax.Directives(p.Tokens(), p.Src)
 	names := map[string]bool{}
 
+	var macros []macro
+
 	for _, d := range directives {
 		if d.Name == "define" && len(d.Args) > 0 {
 			names[d.Args[0].Text(p.Src)] = true
+			macros = append(macros, parseDefine(p.Src, d))
 		}
 	}
 
-	for _, d := range directives {
-		if m, ok := parseDefine(p.Src, d); ok {
+	for _, m := range macros {
+		if len(m.body) == 0 {
+			continue
+		}
+
+		if s.DoWhile {
 			checkDoWhile(p, m, names)
 		}
+
+		if s.Parentheses {
+			checkParentheses(p, m)
+		}
+	}
+
+	if s.Arguments {
+		checkArguments(p, macros)
+	}
+
+	if s.UnknownNames {
+		checkNames(p, macros, directives)
+	}
+
+	if s.Constants {
+		checkConstants(p, macros, directives)
 	}
 }
 
-// macro is a #define with a replacement.
+// macro is a #define.
 type macro struct {
-	name   ccsyntax.Token
+	name ccsyntax.Token
+	// params are the names of the parameters, __VA_ARGS__ included; nil if there is no list of them.
 	params map[string]bool
-	body   []ccsyntax.Token
+	// order has the parameters as written; the last one takes all arguments that are left if variadic.
+	order    []string
+	variadic bool
+	// body is the replacement; it is also empty if the parameters can't be read.
+	body []ccsyntax.Token
 }
 
-func parseDefine(src []byte, d ccsyntax.Directive) (macro, bool) {
-	if d.Name != "define" || len(d.Args) < 2 || d.Args[0].Kind != ccsyntax.TokenIdent {
-		return macro{}, false
-	}
-
+func parseDefine(src []byte, d ccsyntax.Directive) macro {
 	m := macro{name: d.Args[0], body: d.Args[1:]}
 
 	// Only a "(" right after the name starts parameters.
-	if !m.body[0].Is(src, "(") || m.body[0].Pos.Offset != m.name.End {
-		return m, true
+	if len(m.body) == 0 || !m.body[0].Is(src, "(") || m.body[0].Pos.Offset != m.name.End {
+		return m
 	}
 
-	m.params = map[string]bool{"__VA_ARGS__": true}
+	list := m.body
+	m.params, m.body = map[string]bool{"__VA_ARGS__": true}, nil
 
-	for i, t := range m.body {
-		if t.Is(src, ")") {
-			m.body = m.body[i+1:]
-			return m, len(m.body) > 0
-		}
-
-		if t.Kind == ccsyntax.TokenIdent {
+	for i, t := range list {
+		switch {
+		case t.Is(src, ")"):
+			m.body = list[i+1:]
+			return m
+		case t.Is(src, "..."):
+			m.variadic = true
+			if list[i-1].Kind != ccsyntax.TokenIdent {
+				m.order = append(m.order, "__VA_ARGS__")
+			}
+		case t.Kind == ccsyntax.TokenIdent:
 			m.params[t.Text(src)] = true
+			m.order = append(m.order, t.Text(src))
 		}
 	}
 
-	return m, false
+	return m
 }
 
 func checkDoWhile(p *ccanalysis.Pass, m macro, names map[string]bool) {

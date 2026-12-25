@@ -226,7 +226,7 @@ var Analyzer = &ccanalysis.Analyzer{
        2. Function pointers are never reported.
     2. `local-vars` counts names in all `#if` branches and lambdas.
     3. `macro-style` reports only what is surely several statements.
-    4. `comment-style --fix` moves only `/*` and `*/`.
+    4. `comment-style --fix` changes only comment marks and where they stand.
 33. `checkpatch`.
     1. Needs Perl and the script of a kernel tree.
     2. C files only, one process per file.
@@ -261,6 +261,24 @@ var Analyzer = &ccanalysis.Analyzer{
     6. `file-length` reports at line 1, so an old long file is quiet in diff mode.
     7. `conditional-code` reports one issue per outermost `#if`.
        1. An `#if` that cuts through the braces is not in the function.
+38. More linters of item 24: structure of files and declarations.
+    1. `declaration-place`, `doxygen`, `section-order`.
+    2. New settings: `comment-style`, `macro-style`, `typedef-style`.
+39. What they check. All see one file at a time.
+    1. `typedef-style`: `require`, `same-name` and `no-keyword` are for C only.
+       1. The typedef of an opaque type may be in its header, so a source is quiet then.
+    2. `declaration-place`: bodies in a class are always fine.
+       1. `extern "C"` alone is no `extern` of a source.
+    3. `section-order` reports the fewest items that have to move.
+       1. An item that can't move, because of a name it needs, is quiet.
+    4. `doxygen`: one comment per name and file is enough.
+       1. It can't know if a header declares a function of a source.
+    5. `comment-style` `scripts` judges letters, not words.
+       1. So it tells Russian from English, but not German.
+       2. Comments that are not in UTF-8 are skipped.
+    6. `macro-style` does not expand macros, and knows only those of the file.
+       1. `arguments` is quiet if the macro uses the argument exactly once.
+       2. `unknown-names` also reports globals of other headers.
 
 ## Consequences
 

@@ -12,6 +12,8 @@ type LintersSettings struct {
 	ConditionComplexity ConditionComplexitySettings `mapstructure:"condition-complexity"`
 	Cppcheck            CppcheckSettings            `mapstructure:"cppcheck"`
 	Cyclomatic          ComplexitySettings          `mapstructure:"cyclomatic"`
+	DeclarationPlace    DeclarationPlaceSettings    `mapstructure:"declaration-place"`
+	Doxygen             DoxygenSettings             `mapstructure:"doxygen"`
 	Dupl                DuplSettings                `mapstructure:"dupl"`
 	FileHeader          FileHeaderSettings          `mapstructure:"file-header"`
 	FileLength          FileLengthSettings          `mapstructure:"file-length"`
@@ -31,6 +33,7 @@ type LintersSettings struct {
 	Nolintlint          NolintlintSettings          `mapstructure:"nolintlint"`
 	RecursiveSuffix     RecursiveSuffixSettings     `mapstructure:"recursive-suffix"`
 	RepeatedLiterals    RepeatedLiteralsSettings    `mapstructure:"repeated-literals"`
+	SectionOrder        SectionOrderSettings        `mapstructure:"section-order"`
 	SwitchCases         SwitchCasesSettings         `mapstructure:"switch-cases"`
 	TodoComments        TodoCommentsSettings        `mapstructure:"todo-comments"`
 	TypedefStyle        TypedefStyleSettings        `mapstructure:"typedef-style"`
@@ -103,6 +106,11 @@ const (
 type CommentStyleSettings struct {
 	// Block is the form of comments of several lines: CommentBlockAny or CommentBlockKernel.
 	Block string `mapstructure:"block"`
+	// Marks are the allowed comment marks: CommentMarksAny, CommentMarksLine or CommentMarksBlock.
+	Marks string `mapstructure:"marks"`
+	// Scripts are the Unicode scripts that letters in comments may be from, such as "Latin";
+	// empty allows all.
+	Scripts []string `mapstructure:"scripts"`
 }
 
 // FloatLiteralSettings configures the float-literal linter.
@@ -159,6 +167,14 @@ type LocalVarsSettings struct {
 type MacroStyleSettings struct {
 	// DoWhile wants do { ... } while (0) around several statements.
 	DoWhile bool `mapstructure:"do-while"`
+	// Parentheses wants them around parameters and around a replacement that is an expression.
+	Parentheses bool `mapstructure:"parentheses"`
+	// Arguments reports calls, assignments, ++ and -- in arguments of macros.
+	Arguments bool `mapstructure:"arguments"`
+	// UnknownNames reports names in a macro that are neither its parameters nor known in the file.
+	UnknownNames bool `mapstructure:"unknown-names"`
+	// Constants reports macros that stand for a number or a string.
+	Constants bool `mapstructure:"constants"`
 }
 
 // Values of MemberOrderSettings.Variables.
@@ -246,6 +262,12 @@ const (
 type TypedefStyleSettings struct {
 	// Forbid has what a typedef must not hide: TypedefStruct, TypedefUnion, TypedefEnum, TypedefPointer.
 	Forbid []string `mapstructure:"forbid"`
+	// Require has the types that need a typedef: TypedefStruct, TypedefUnion, TypedefEnum.
+	Require []string `mapstructure:"require"`
+	// SameName wants the tag and the typedef to have the same name.
+	SameName bool `mapstructure:"same-name"`
+	// NoKeyword reports "struct foo x" where the file has a typedef for struct foo.
+	NoKeyword bool `mapstructure:"no-keyword"`
 }
 
 // WhitespaceSettings configures the whitespace linter.
@@ -385,4 +407,71 @@ type ConditionalCodeSettings struct {
 	Functions bool `mapstructure:"functions"`
 	// Enums reports them in the lists of enums.
 	Enums bool `mapstructure:"enums"`
+}
+
+// Values of CommentStyleSettings.Marks.
+const (
+	CommentMarksAny   = "any"
+	CommentMarksLine  = "line"
+	CommentMarksBlock = "block"
+)
+
+// Values of DeclarationPlaceSettings.HeaderBodies.
+const (
+	HeaderBodiesAny    = "any"
+	HeaderBodiesInline = "inline"
+	HeaderBodiesNever  = "never"
+)
+
+// DeclarationPlaceSettings configures the declaration-place linter.
+type DeclarationPlaceSettings struct {
+	// HeaderBodies is which functions may have a body in a header: HeaderBodiesAny,
+	// HeaderBodiesInline or HeaderBodiesNever.
+	HeaderBodies string `mapstructure:"header-bodies"`
+	// SourceExtern reports functions that a source declares with extern.
+	SourceExtern bool `mapstructure:"source-extern"`
+	// MainFile is a regex for the name of the file with main(); "" allows any name.
+	MainFile string `mapstructure:"main-file"`
+}
+
+// Values of SectionOrderSettings.Order.
+const (
+	SectionIncludes   = "includes"
+	SectionConstants  = "constants" // macros without parameters
+	SectionTypes      = "types"
+	SectionGlobals    = "globals"
+	SectionMacros     = "macros" // with parameters
+	SectionPrototypes = "prototypes"
+	SectionFunctions  = "functions"
+)
+
+// SectionOrderSettings configures the section-order linter.
+type SectionOrderSettings struct {
+	// Order has the sections from the top of a file to its end; one that is not named may stand anywhere.
+	Order []string `mapstructure:"order"`
+}
+
+// Values of DoxygenSettings.Functions.
+const (
+	DoxygenAll    = "all"
+	DoxygenExtern = "extern"
+	DoxygenNone   = "none"
+)
+
+// Values of DoxygenSettings.Place.
+const (
+	DoxygenHeader = "header"
+	DoxygenSource = "source"
+	DoxygenAny    = "any"
+)
+
+// DoxygenSettings configures the doxygen linter.
+type DoxygenSettings struct {
+	// Functions is which functions need a comment: DoxygenAll, DoxygenExtern or DoxygenNone.
+	Functions string `mapstructure:"functions"`
+	// Place is where the comment of a function that is not static stands: DoxygenHeader at the
+	// declaration in the header, DoxygenSource at the definition, or DoxygenAny.
+	Place string `mapstructure:"place"`
+	// Bodies reports Doxygen comments in function bodies.
+	Bodies bool `mapstructure:"bodies"`
 }

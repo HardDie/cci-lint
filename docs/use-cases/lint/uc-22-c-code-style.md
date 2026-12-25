@@ -33,6 +33,12 @@
 9. Standard headers in `<>`: `include-style`.
 10. Lines in a file: `file-length`.
 11. `#if` in functions and enums: `conditional-code`.
+12. Typedefs for all types, named like the tag: `typedef-style`.
+13. Functions in headers, `extern` in sources, file of `main()`: `declaration-place`.
+14. Order of the parts of a file: `section-order`.
+15. Doxygen comments and their place: `doxygen`.
+16. `//` or `/* */`, and letters in comments: `comment-style`.
+17. Parentheses, arguments, names and constants of macros: `macro-style`.
 
 ## Postconditions
 

@@ -8,6 +8,21 @@
 //
 // "using A = B" in C++ is the same as a typedef. Not reported are template aliases, and pointers
 // that are members of a class, such as "pointer" and "iterator": generic code asks for them.
+//
+// The settings for the opposite style look at C files only: in C++ the tag is a name of the type
+// already. They see one file, and only the typedefs in it.
+//
+// "require" is about definitions with a tag at file scope. A forward declaration is not enough,
+// and neither is a typedef for a pointer to the type: that is another type. A source may have the
+// typedef of its struct or union in a header. So there the definition is reported only if it also
+// declares a variable, or if the file writes "struct foo" somewhere else.
+//
+// "same-name" compares the tag with the names that are the type itself. One right name in the
+// file is enough.
+//
+// "no-keyword" reports "struct foo" after the typedef, except in declarations of the type and in
+// typedefs that give it one more name. A typedef in an #if branch counts up to the end of the
+// branch. Bodies of macros, and arguments such as in va_arg, are not looked at.
 package typedefstyle
 
 import (
@@ -23,7 +38,10 @@ import (
 // Name is the linter name.
 const Name = "typedef-style"
 
-const kindAlias = "alias_declaration"
+const (
+	kindAlias   = "alias_declaration"
+	kindTypedef = "type_definition"
+)
 
 // New creates the linter; nil settings mean the defaults.
 func New(settings *config.TypedefStyleSettings) *ccanalysis.Analyzer {
@@ -33,11 +51,15 @@ func New(settings *config.TypedefStyleSettings) *ccanalysis.Analyzer {
 
 	return &ccanalysis.Analyzer{
 		Name: Name,
-		Doc:  "Reports typedefs that hide a struct, union, enum or pointer.",
+		Doc:  "Reports typedefs that hide a struct, union, enum or pointer, or C types without a typedef.",
 		Load: ccanalysis.LoadSyntax,
 		Run: func(p *ccanalysis.Pass) error {
 			if len(settings.Forbid) > 0 {
 				run(p, settings.Forbid)
+			}
+
+			if p.Lang == ccsyntax.C && (len(settings.Require) > 0 || settings.SameName || settings.NoKeyword) {
+				checkTags(p, settings)
 			}
 
 			return nil
@@ -55,7 +77,7 @@ func run(p *ccanalysis.Pass, forbid []string) {
 		for _, d := range cdecl.All(n) {
 			check(p, forbid, n, "typedef", n.Field("type"), d)
 		}
-	}, "type_definition", kindAlias)
+	}, kindTypedef, kindAlias)
 }
 
 func checkAlias(p *ccanalysis.Pass, forbid []string, n ccsyntax.Node) {

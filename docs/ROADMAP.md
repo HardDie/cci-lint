@@ -207,15 +207,15 @@ Waves go from exact rules to heuristics; each one can be released alone.
 
 ### Wave 3. Structure of files and declarations
 
-- [ ] `typedef-style`: `typedef` with the name of the tag, `struct` keyword in declarations
+- [x] `typedef-style`: `typedef` with the name of the tag, `struct` keyword in declarations
   - Exists since Stage 14 for the opposite style, with the setting `forbid`; this adds settings.
   - Sees only types of the same file until Stage 13.
-- [ ] `declaration-place`: function bodies and `inline` in headers, `extern` functions in sources, file of `main()`
-- [ ] `section-order`: order of includes, constants, types, globals, macros and functions
-- [ ] `doxygen`: which functions need it, in the header or the source, not in a body
-- [ ] `comment-style`: `//` or `/* */`, language of comments
+- [x] `declaration-place`: function bodies and `inline` in headers, `extern` functions in sources, file of `main()`
+- [x] `section-order`: order of includes, constants, types, globals, macros and functions
+- [x] `doxygen`: which functions need it, in the header or the source, not in a body
+- [x] `comment-style`: `//` or `/* */`, scripts of the letters in comments
   - Exists since Stage 14 with the kernel form of block comments; this adds settings.
-- [ ] `macro-style`: `do { } while (0)`, parentheses, calls and `++` in arguments, unknown names, `#define` constants
+- [x] `macro-style`: `do { } while (0)`, parentheses, calls and `++` in arguments, unknown names, `#define` constants
   - Exists since Stage 14 with `do-while`; this adds settings.
 
 ### Wave 4. Heuristics

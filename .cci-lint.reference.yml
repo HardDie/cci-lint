@@ -135,10 +135,19 @@ linters:
       max: 30
     comment-style:
       # Form of comments that go over several lines.
-      # any: nothing is reported, so the linter needs another value to do something.
+      # any: this is not checked.
       # kernel: "/*" or "/**" and "*/" on their own lines, an aligned " *" on all lines between them.
       # Default: any
       block: kernel
+      # Allowed comment marks. any: both. line: only //. block: only /* */.
+      # Default: any
+      marks: block
+      # Unicode scripts that letters in comments may be from: [Latin] reports comments in Russian,
+      # Chinese and so on.
+      # Names are as in Unicode: Latin, Cyrillic, Han. Comments that are not in UTF-8 are skipped.
+      # Default: [], all
+      scripts:
+        - Latin
     condition-complexity:
       # Highest number of && and || in a condition.
       # Default: 3
@@ -154,6 +163,31 @@ linters:
       # Highest allowed cyclomatic complexity of a function.
       # Default: 30
       max: 30
+    declaration-place:
+      # Functions that may have a body in a header.
+      # any: all. inline: inline and static inline ones, templates and methods in a class.
+      # never: only templates, constexpr functions and methods in a class.
+      # Default: inline
+      header-bodies: inline
+      # Report functions that a source declares with extern: they belong to a header.
+      # Default: true
+      source-extern: true
+      # Regex for the name of the file with main().
+      # Default: "", any name
+      main-file: ^main\.c$
+    doxygen:
+      # Functions that need a Doxygen comment. all: also static ones. extern: those that are not static.
+      # none: no function, and the place is not checked either.
+      # Default: extern
+      functions: extern
+      # Where the comment of a function that is not static stands.
+      # header: at the declaration in a header. source: at the definition.
+      # any: not checked, and a missing comment is reported at declarations in headers only.
+      # Default: header
+      place: header
+      # Report Doxygen comments in function bodies.
+      # Default: true
+      bodies: true
     dupl:
       # Lowest number of tokens in a duplicate. A token is a name, a literal or an operator.
       # Default: 150
@@ -232,6 +266,19 @@ linters:
       # Report macros with several statements that are not in do { ... } while (0).
       # Default: true
       do-while: true
+      # Report parameters, and replacements that are expressions, without parentheses.
+      # Default: false
+      parentheses: true
+      # Report calls, assignments, ++ and -- in arguments of macros of the same file.
+      # Not reported if the macro uses the argument exactly once.
+      # Default: false
+      arguments: true
+      # Report names in a macro that are neither its parameters nor known in the file.
+      # Default: false
+      unknown-names: false
+      # Report macros that stand for a number or a string: use an enum or const.
+      # Default: false
+      constants: false
     member-order:
       # Order of the access levels. One that is not named may stand anywhere.
       # Default: [public, protected, private]
@@ -287,6 +334,18 @@ linters:
       # Also report numbers, except trivial ones: 0 to 10, 255, powers of 2 and 10 up to 1024.
       # Default: false
       numbers: false
+    section-order:
+      # Sections from the top of a file to its end: includes, constants, types, globals, macros,
+      # prototypes, functions. One that is not named may stand anywhere.
+      # constants are macros without parameters, macros are those with them.
+      # Default: [includes, constants, types, globals, macros, functions]
+      order:
+        - includes
+        - constants
+        - types
+        - globals
+        - macros
+        - functions
     switch-cases:
       # Report declarations and other code before the first case: initializers there never run.
       # Default: true
@@ -314,6 +373,16 @@ linters:
         - union
         - enum
         - pointer
+      # For the opposite style, set "forbid" to [] and use the settings below, for C only.
+      # Types that need a typedef in the same file.
+      # Default: []
+      require: []
+      # The tag and its typedef have the same name: typedef struct foo { ... } foo;
+      # Default: false
+      same-name: false
+      # Report "struct foo x" where the file has a typedef for struct foo.
+      # Default: false
+      no-keyword: false
     whitespace:
       # Spaces and tabs at the end of a line.
       # Default: true
