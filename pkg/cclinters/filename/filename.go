@@ -1,14 +1,20 @@
-// Package filename is the file-name linter: a file is named after the class in it.
+// Package filename is the file-name linter: a file is named after the class in it, or matches a pattern.
 //
-// It stays quiet unless the file is about one class. In a header that is the only class at the top
-// level; in a source it is the only class with methods. It must also be most of the code. Structs
-// are helpers: they do not make a file theirs, but a file may be named after one.
+// The class check stays quiet unless the file is about one class. In a header that is the only class
+// at the top level; in a source it is the only class with methods. It must also be most of the code.
+// Structs are helpers: they do not make a file theirs, but a file may be named after one.
+//
+// The pattern is off by default. It is for the names of all linted files, with the extension, in C
+// too; names of directories do not count. A file that does not match it gets no issue about a class.
 package filename
 
 import (
+	"fmt"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"unicode"
 	"unicode/utf8"
 
@@ -26,13 +32,33 @@ func New(settings *config.FileNameSettings) *ccanalysis.Analyzer {
 		settings = &config.NewDefault().Linters.Settings.FileName
 	}
 
+	var once sync.Once
+
+	pattern, err := regexp.Compile(settings.Pattern)
+
 	return &ccanalysis.Analyzer{
 		Name: Name,
-		Doc:  "Checks that files are named after the class in them.",
+		Doc:  "Checks that files are named after the class in them, or match a pattern.",
 		// Tokens show all classes, also those that the parser does not understand because of a macro.
 		Load: ccanalysis.LoadTokens,
 		Run: func(p *ccanalysis.Pass) error {
+			if err != nil {
+				var first error
+
+				// The same for all files, so say it once.
+				once.Do(func() { first = fmt.Errorf("pattern: %w", err) })
+
+				return first
+			}
+
+			// An empty pattern matches all names.
+			if base := filepath.Base(p.File); !pattern.MatchString(base) {
+				p.Reportf(ccsyntax.Position{Line: 1, Column: 1}, "file name '%s' does not match '%s'", base, pattern)
+				return nil
+			}
+
 			run(p, settings)
+
 			return nil
 		},
 	}

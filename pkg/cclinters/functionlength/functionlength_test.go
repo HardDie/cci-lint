@@ -92,7 +92,7 @@ func TestStatements(t *testing.T) {
 
 	for _, tt := range tests {
 		for _, lang := range []ccsyntax.Language{ccsyntax.C, ccsyntax.CPP} {
-			assert.Equal(t, tt.want, count(t, lang, tt.body), "%v: %s", lang, tt.body)
+			assert.Equal(t, tt.want, measure(t, statements, lang, tt.body), "%v: %s", lang, tt.body)
 		}
 	}
 
@@ -112,11 +112,64 @@ func TestStatements(t *testing.T) {
 		"foreach (a, b) { c(); }":                                1,
 		"for (int i = [] { a(); return 0; }(); i < 3; i++) b();": 4,
 	} {
-		assert.Equal(t, want, count(t, ccsyntax.CPP, body), body)
+		assert.Equal(t, want, measure(t, statements, ccsyntax.CPP, body), body)
 	}
 }
 
-func count(t *testing.T, lang ccsyntax.Language, body string) int {
+func TestLoops(t *testing.T) {
+	for body, want := range map[string]int{
+		"": 0,
+		"if (a) b(); switch (a) { default: ; } l: goto l;": 0,
+		"for (;;) ;":         1,
+		"while (0) ;":        1,
+		"do a(); while (b);": 1,
+		"for (;;) { while (a) { do ; while (b); } } for (;;) ;": 4,
+		"do { a(); } while (0);":                                0,
+		"do { while (a) ; } while (0);":                         1,
+		"do ; while (/* once */ 0);":                            0,
+		"do ; while ((0));":                                     0,
+		"do ; while (0L); do ; while (0x0u);":                   0,
+		"do ; while (false);":                                   0,
+		"do ; while (1); do ; while (0x10);":                    2,
+		"do ; while (true);":                                    1,
+		"do ; while (0 || a);":                                  1,
+		"do ; while (!0);":                                      1,
+		"do ; while (ONCE);":                                    1,
+		"\n#if A\n for (;;) ;\n#else\n while (a) ;\n#endif\n#define X for (;;)\n": 2,
+	} {
+		for _, lang := range []ccsyntax.Language{ccsyntax.C, ccsyntax.CPP} {
+			assert.Equal(t, want, measure(t, loops, lang, body), "%v: %s", lang, body)
+		}
+	}
+
+	for body, want := range map[string]int{
+		"for (auto x : v) a();":                                 1,
+		"for (int i = 0; auto x : v) a();":                      1,
+		"auto l = [] { for (;;) ; }; while (a) ;":               2,
+		"struct L { void m() { for (;;) ; } }; while (a) ;":     1,
+		"try { for (;;) ; } catch (...) { while (a) ; }":        2,
+		"do ; while (0'0); do ; while (0uz); do ; while (0b0);": 0,
+		"foreach (a, b) { c(); }":                               0,
+	} {
+		assert.Equal(t, want, measure(t, loops, ccsyntax.CPP, body), body)
+	}
+}
+
+func TestLoopLimit(t *testing.T) {
+	const src = "void f(void) // want \"^function 'f' has 3 loops, max is 2$\"\n" +
+		"{\n\tfor (;;) while (a) ;\n\tdo ; while (b);\n}\n" +
+		"void g(void)\n{\n\tfor (;;) while (a) ;\n\tdo ; while (0);\n}\n"
+
+	for _, src := range []string{src, strings.ReplaceAll(src, "\n", "\r\n")} {
+		assert.Len(t, check(t, "a.c", src, &config.FunctionLengthSettings{Loops: 2}), 1)
+	}
+
+	off := strings.Replace(src, "// want", "//", 1)
+	assert.Empty(t, check(t, "a.c", off, &config.FunctionLengthSettings{}), "0 is off")
+	assert.Empty(t, check(t, "a.c", off, nil), "off by default")
+}
+
+func measure(t *testing.T, of func(*cfunc.Func) int, lang ccsyntax.Language, body string) int {
 	t.Helper()
 
 	tree, err := ccsyntax.Parse(lang, []byte("void f(int p) {"+body+"}"))
@@ -127,5 +180,5 @@ func count(t *testing.T, lang ccsyntax.Language, body string) int {
 	funcs := cfunc.All(tree)
 	require.NotEmpty(t, funcs, "%s: %s", body, tree)
 
-	return statements(funcs[0])
+	return of(funcs[0])
 }

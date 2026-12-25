@@ -126,3 +126,48 @@ func TestBadRegex(t *testing.T) {
 
 	assert.Len(t, issues, 2)
 }
+
+func TestIdentifiers(t *testing.T) {
+	analysistest.Run(t, "testdata/identifiers", New(&config.BannedAPISettings{
+		UseDefault: true,
+		Identifiers: []config.BannedIdentifier{
+			{Pattern: `^UINT[124]$`, Message: "use the types of stdint.h"},
+			{Pattern: `^UINT4(_HEADER)?$`},
+			{Pattern: `^TRUE$`},
+			{Pattern: `^__FUNCTION__$`, Message: "use __func__"},
+			{Pattern: `is_not_`},
+			{Pattern: `^(goto|gets|strcpy)$`},
+		},
+	}))
+}
+
+func TestIdentifierPlaces(t *testing.T) {
+	settings := &config.BannedAPISettings{
+		Functions:   []config.BannedFunction{{Name: "ns::make"}},
+		Identifiers: []config.BannedIdentifier{{Pattern: "^make$"}, {Pattern: "BOOL"}},
+	}
+
+	issues, err := check(t, settings, map[string]string{
+		"a.cpp": "void f() { ns::make<int>(1); make(1); }\r\nMY_BO\\\r\nOL a;\r\n",
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []string{
+		"call of banned function 'ns::make'",
+		"use of banned name 'make'",
+		"use of banned name 'MY_BOOL'",
+	}, texts(issues))
+	assert.Equal(t, 30, issues[1].Pos.Column)
+	assert.Equal(t, 2, issues[2].Pos.Line)
+}
+
+func TestBadIdentifierRegex(t *testing.T) {
+	settings := &config.BannedAPISettings{
+		Includes:    []config.BannedInclude{{Path: "("}},
+		Identifiers: []config.BannedIdentifier{{Pattern: "["}, {Pattern: "BOOL"}},
+	}
+
+	issues, err := check(t, settings, map[string]string{"a.c": "BOOL a;\n"})
+	require.ErrorContains(t, err, "includes: error parsing regexp")
+	require.ErrorContains(t, err, "identifiers: error parsing regexp")
+	assert.Len(t, issues, 1)
+}

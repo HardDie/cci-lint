@@ -193,6 +193,23 @@
                       }
                     }
                   }
+                },
+                "identifiers": {
+                  "description": "Names that must not be used: types, macros, functions or variables.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["pattern"],
+                    "properties": {
+                      "pattern": { "$ref": "#/$defs/textRegex" },
+                      "message": {
+                        "description": "Why, or what to use instead.",
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -256,6 +273,10 @@
                 "ignore-case": {
                   "description": "Accept file names that differ from the class only in case.",
                   "type": "boolean"
+                },
+                "pattern": {
+                  "description": "Regex for the names of all files, with the extension. Empty allows any name.",
+                  "type": "string"
                 }
               }
             },
@@ -301,6 +322,11 @@
                 "ignore-comments": {
                   "description": "Do not count lines that have only a comment.",
                   "type": "boolean"
+                },
+                "loops": {
+                  "description": "Highest number of loops, nested ones included. 0 turns it off.",
+                  "type": "integer",
+                  "minimum": 0
                 }
               }
             },
@@ -315,6 +341,16 @@
                     "ifndef",
                     "pragma-once"
                   ]
+                },
+                "name": {
+                  "description": "Name of an #ifndef guard. {{PATH}} is the path of the header relative to the config file, {{FILE}} its last part, in upper case with _ for other characters. Empty allows any name.",
+                  "type": "string",
+                  "pattern": "^([^{}]|\\{\\{(PATH|FILE)\\}\\})*$"
+                },
+                "roots": {
+                  "description": "Directories that {{PATH}} leaves out, relative to the config file.",
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
                 }
               }
             },

@@ -122,6 +122,13 @@ linters:
       includes:
         - path: ^malloc\.h$
           message: use stdlib.h
+      # Names that must not be used: types, macros, functions or variables.
+      # The pattern is a regex; without ^ and $ it matches a part of the name.
+      # Default: []
+      identifiers:
+        - pattern: ^U?INT[124]$
+          message: use the types of stdint.h
+        - pattern: ^is_not_
     cognitive:
       # Highest allowed cognitive complexity of a function.
       # Default: 30
@@ -157,6 +164,9 @@ linters:
       # Accept file names that differ from the class only in case.
       # Default: false
       ignore-case: false
+      # Regex for the names of all files, with the extension, also in C.
+      # Default: "", any name
+      pattern: ^[a-z][a-z0-9_]*\.(c|h|cpp)$
     float-literal:
       # Report floating-point literals without a suffix, such as 1.0: they are double.
       # Default: true
@@ -178,10 +188,21 @@ linters:
       # Do not count lines that have only a comment.
       # Default: true
       ignore-comments: true
+      # Highest number of loops, nested ones included. 0 turns it off.
+      # Default: 0
+      loops: 3
     header-guard:
       # any: either form. ifndef: #ifndef, #define and #endif. pragma-once: #pragma once.
       # Default: any
       style: any
+      # Name of an #ifndef guard. {{PATH}} is the path of the header relative to this file, {{FILE}} its
+      # last part; both in upper case, with "_" for other characters: src/net/tcp.h is SRC_NET_TCP_H.
+      # Default: "", any name
+      name: "{{PATH}}_"
+      # Directories that {{PATH}} leaves out, relative to this file. The longest match counts.
+      # Default: []
+      roots:
+        - include
     local-vars:
       # Highest number of local variables in a function, nested blocks included.
       # Default: 10

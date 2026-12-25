@@ -1,0 +1,23 @@
+version: "1"
+linters:
+  default: none
+  enable:
+    - banned-api
+    - file-name
+    - function-length
+    - header-guard
+  settings:
+    banned-api:
+      identifiers:
+        - pattern: ^(TRUE|FALSE)$
+          message: use stdbool.h
+        - pattern: ^is_not_
+    file-name:
+      pattern: ^[a-z_]+\.[ch]$
+    function-length:
+      loops: 2
+    header-guard:
+      name: "DEMO_{{PATH}}"
+      roots: [include]
+issues:
+  uniq-by-line: false

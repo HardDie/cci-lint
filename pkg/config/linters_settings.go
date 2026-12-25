@@ -35,9 +35,10 @@ type LintersSettings struct {
 // BannedAPISettings configures the banned-api linter.
 type BannedAPISettings struct {
 	// UseDefault adds the built-in list of unsafe C functions to Functions.
-	UseDefault bool             `mapstructure:"use-default"`
-	Functions  []BannedFunction `mapstructure:"functions"`
-	Includes   []BannedInclude  `mapstructure:"includes"`
+	UseDefault  bool               `mapstructure:"use-default"`
+	Functions   []BannedFunction   `mapstructure:"functions"`
+	Includes    []BannedInclude    `mapstructure:"includes"`
+	Identifiers []BannedIdentifier `mapstructure:"identifiers"`
 }
 
 // BannedFunction is a function that must not be called.
@@ -82,6 +83,8 @@ type FileNameSettings struct {
 	ClassPrefix string `mapstructure:"class-prefix"`
 	// IgnoreCase accepts "winding.h" for Winding.
 	IgnoreCase bool `mapstructure:"ignore-case"`
+	// Pattern is a regex for the names of all files, with the extension; "" allows any name.
+	Pattern string `mapstructure:"pattern"`
 }
 
 // Values of CommentStyleSettings.Block.
@@ -118,6 +121,8 @@ type FunctionLengthSettings struct {
 	Statements int `mapstructure:"statements"`
 	// IgnoreComments leaves out lines that have only a comment.
 	IgnoreComments bool `mapstructure:"ignore-comments"`
+	// Loops is the highest number of loops, nested ones included.
+	Loops int `mapstructure:"loops"`
 }
 
 // Values of HeaderGuardSettings.Style.
@@ -131,6 +136,11 @@ const (
 type HeaderGuardSettings struct {
 	// Style is HeaderGuardAny, HeaderGuardIfndef or HeaderGuardPragmaOnce.
 	Style string `mapstructure:"style"`
+	// Name is the name of an #ifndef guard; "" allows any name. {{PATH}} is the path of the header
+	// relative to the config's directory and {{FILE}} its last part, in upper case with "_".
+	Name string `mapstructure:"name"`
+	// Roots are directories, relative to the config's directory, that {{PATH}} leaves out.
+	Roots []string `mapstructure:"roots"`
 }
 
 // LocalVarsSettings configures the local-vars linter.
@@ -314,4 +324,11 @@ type LineLengthSettings struct {
 	Max int `mapstructure:"max"`
 	// TabWidth is the column width of a tab stop.
 	TabWidth int `mapstructure:"tab-width"`
+}
+
+// BannedIdentifier is a pattern of names that must not be used: types, macros, functions or variables.
+type BannedIdentifier struct {
+	// Pattern is a regex on the whole or a part of the name.
+	Pattern string `mapstructure:"pattern"`
+	Message string `mapstructure:"message"`
 }

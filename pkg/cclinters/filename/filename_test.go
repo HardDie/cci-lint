@@ -11,6 +11,7 @@ import (
 
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/ccanalysis/analysistest"
+	"github.com/HardDie/cci-lint/pkg/ccsyntax"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 )
@@ -102,4 +103,71 @@ func TestNames(t *testing.T) {
 			assert.Contains(t, issues[0].Text, "expected name '"+tt.want+"'")
 		})
 	}
+}
+
+func TestPattern(t *testing.T) {
+	const (
+		lower = `^[a-z][a-z0-9_]*\.(c|h|cpp)$`
+		class = "\nclass Foo { int a; };\n"
+	)
+
+	for _, tt := range []struct {
+		name    string
+		file    string
+		pattern string
+		src     string
+		want    string // text of the issue; "" means no issue
+	}{
+		{"off", "Bad-Name.c", "", "int a;\n", ""},
+		{"C source", "g_main.c", lower, "int a;\n", ""},
+		{"wrong C source", "G_main.c", lower, "int a;\n", "file name 'G_main.c' does not match '" + lower + "'"},
+		{"wrong C header", "Main.h", lower, "int a;\n", "file name 'Main.h' does not match '" + lower + "'"},
+		{"wrong C++ source", "Main.cpp", lower, "int a;\n", "file name 'Main.cpp' does not match '" + lower + "'"},
+		{"extension counts", "main.inl", lower, "int a;\n", "file name 'main.inl' does not match '" + lower + "'"},
+		{"local", "World_local.hpp", lower, "int a;\n", "file name 'World_local.hpp' does not match '" + lower + "'"},
+		{"empty file", "Main.c", lower, "", "file name 'Main.c' does not match '" + lower + "'"},
+		{"not anchored", "my_main.c", "main", "int a;\n", ""},
+		{"directory does not count", "main.c", "testpattern", "int a;\n", "file name 'main.c' does not match 'testpattern'"},
+		{"pattern before class", "Bar.hpp", lower, class, "file name 'Bar.hpp' does not match '" + lower + "'"},
+		{"class after pattern", "bar.hpp", `\.hpp$`, class, "file 'bar.hpp' defines class 'Foo', expected name 'Foo.hpp'"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			// The directory matches "testpattern", the file does not.
+			dir := filepath.Join(t.TempDir(), "testpattern")
+			require.NoError(t, os.Mkdir(dir, 0o700))
+
+			path := filepath.Join(dir, tt.file)
+			require.NoError(t, os.WriteFile(path, []byte(tt.src), 0o600))
+
+			issues, err := ccanalysis.NewLinter(New(&config.FileNameSettings{Pattern: tt.pattern})).
+				Run(t.Context(), &linter.Context{Files: []string{path}, BaseDir: dir})
+			require.NoError(t, err)
+
+			if tt.want == "" {
+				assert.Empty(t, issues)
+				return
+			}
+
+			require.Len(t, issues, 1)
+			assert.Equal(t, tt.want, issues[0].Text)
+
+			if strings.HasPrefix(tt.want, "file name") {
+				assert.Equal(t, 1, issues[0].Pos.Line)
+				assert.Equal(t, 1, issues[0].Pos.Column)
+			}
+		})
+	}
+}
+
+func TestInvalidPattern(t *testing.T) {
+	a := New(&config.FileNameSettings{Pattern: "("})
+
+	require.ErrorContains(t, a.Run(&ccanalysis.Pass{File: "/a.c"}), "pattern: ")
+	require.NoError(t, a.Run(&ccanalysis.Pass{File: "/b.c"}))
+}
+
+func TestDefaults(t *testing.T) {
+	p := &ccanalysis.Pass{File: "/Bad-Name.c", Lang: ccsyntax.C}
+
+	require.NoError(t, New(nil).Run(p))
 }

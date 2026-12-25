@@ -1,0 +1,32 @@
+# UC-22: Check a C code style
+
+**Module:** `pkg/cclinters`
+**Status:** Implemented
+**Actors:** Developer
+**Goal:** The rules of the team's own C style are checked
+**Preconditions:** None; no compiler flags are needed
+
+## Main scenario (happy path)
+
+1. User names the linters for the rules in `linters.enable`.
+2. User sets their limits and patterns in `linters.settings`.
+3. User runs `cci-lint run`.
+4. Places that break a rule are issues.
+
+## Alternative scenarios and errors
+
+* **1a. A linter is not named:** It is off; `linters.default: all` turns it on.
+* **2a. Unknown key or value:** Exit 3 with the schema error.
+* **2b. Invalid regex:** Exit 3; the error names the setting.
+* **3a. The parser does not understand a function:** Linters that need its structure skip it.
+
+## Rules
+
+1. File names: `file-name.pattern`.
+2. Names that must not be used: `banned-api.identifiers`.
+3. Names of include guards: `header-guard.name`.
+4. Number of loops in a function: `function-length.loops`.
+
+## Postconditions
+
+* `run` changes no files.

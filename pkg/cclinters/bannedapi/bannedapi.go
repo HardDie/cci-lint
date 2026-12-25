@@ -1,4 +1,9 @@
-// Package bannedapi reports calls of functions and includes of headers that the project does not want.
+// Package bannedapi reports calls of functions, includes of headers and uses of names that the
+// project does not want.
+//
+// The setting "identifiers" looks at every identifier and keyword of a file, also in macros and in all
+// #if branches. Comments, literals, names of headers and of directives, and the texts of #error,
+// #warning and #pragma do not count.
 package bannedapi
 
 import (
@@ -23,7 +28,7 @@ func New(settings *config.BannedAPISettings) *ccanalysis.Analyzer {
 
 	return &ccanalysis.Analyzer{
 		Name: "banned-api",
-		Doc:  "Reports calls of unsafe or unwanted functions and includes of unwanted headers.",
+		Doc:  "Reports calls of unsafe or unwanted functions, includes of unwanted headers and uses of unwanted names.",
 		Load: ccanalysis.LoadSyntax,
 		Run:  c.run,
 	}
@@ -38,10 +43,11 @@ type checker struct {
 	// functions maps names without a leading "::" to messages.
 	functions map[string]string
 	// last has the last parts of the names in functions: "rand" for "std::rand".
-	last     map[string]bool
-	includes []include
-	err      error
-	errOnce  sync.Once
+	last        map[string]bool
+	includes    []include
+	identifiers []identifier
+	err         error
+	errOnce     sync.Once
 }
 
 func newChecker(settings *config.BannedAPISettings) *checker {
@@ -81,6 +87,16 @@ func newChecker(settings *config.BannedAPISettings) *checker {
 		c.includes = append(c.includes, include{path: re, message: i.Message})
 	}
 
+	for _, i := range settings.Identifiers {
+		re, err := regexp.Compile(i.Pattern)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("identifiers: %w", err))
+			continue
+		}
+
+		c.identifiers = append(c.identifiers, identifier{pattern: re, message: i.Message})
+	}
+
 	c.err = errors.Join(errs...)
 
 	return c
@@ -105,7 +121,9 @@ func (c *checker) lookup(name string) (message string, ok bool) {
 }
 
 type call struct {
-	pos  ccsyntax.Position
+	pos ccsyntax.Position
+	// last is the offset of the last part of the name.
+	last int
 	name string
 }
 
@@ -115,6 +133,7 @@ func (c *checker) run(p *ccanalysis.Pass) error {
 		directives = ccsyntax.Directives(tokens, p.Src)
 		own        = map[string]bool{}
 		calls      []call
+		reported   = map[int]bool{}
 	)
 
 	for _, d := range directives {
@@ -146,6 +165,12 @@ func (c *checker) run(p *ccanalysis.Pass) error {
 		}
 
 		p.Reportf(call.pos, "call of banned function '%s'%s", call.name, suffix(message))
+
+		reported[call.pos.Offset], reported[call.last] = true, true
+	}
+
+	if len(c.identifiers) > 0 {
+		c.checkIdentifiers(p, tokens, reported)
 	}
 
 	var err error
@@ -213,7 +238,7 @@ func (c *checker) treeCalls(tree *ccsyntax.Tree) []call {
 			return
 		}
 
-		calls = append(calls, call{pos: fn.Pos(), name: name})
+		calls = append(calls, call{pos: fn.Pos(), last: lastOffset(fn), name: name})
 	}, "call_expression")
 
 	return calls
@@ -231,6 +256,18 @@ func nodeName(n ccsyntax.Node) string {
 		return nodeName(n.Field("scope")) + "::" + nodeName(n.Field("name"))
 	default:
 		return ""
+	}
+}
+
+// lastOffset returns where the last part of a name that nodeName knows starts.
+func lastOffset(n ccsyntax.Node) int {
+	for {
+		switch n.Kind() {
+		case "template_function", "template_type", "qualified_identifier":
+			n = n.Field("name")
+		default:
+			return n.Pos().Offset
+		}
 	}
 }
 
@@ -283,7 +320,7 @@ func (c *checker) macroCalls(src []byte, d ccsyntax.Directive) []call {
 		}
 
 		if first == 1 || mayPrecedeCall(src, d.Args, first-1) {
-			calls = append(calls, call{pos: d.Args[first].Pos, name: name})
+			calls = append(calls, call{pos: d.Args[first].Pos, last: t.Pos.Offset, name: name})
 		}
 	}
 

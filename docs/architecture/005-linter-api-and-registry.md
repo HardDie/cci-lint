@@ -232,6 +232,18 @@ var Analyzer = &ccanalysis.Analyzer{
     2. C files only, one process per file.
     3. File names are quoted: the script gives them to a shell.
     4. Checks that need the tree or git do not run.
+34. Rules for C code styles: settings, or linters of item 24.
+    1. The defaults of existing linters do not change.
+    2. A wrapped tool may have a similar check.
+       1. Ours need no compiler flags, no Python and no Perl.
+35. New settings of existing linters.
+    1. `banned-api` `identifiers`: every token counts, in all `#if` branches.
+       1. The text of `#error`, `#warning` and `#pragma` does not.
+    2. `file-name` `pattern`: the name with its extension, not the directories.
+       1. It has no exceptions; `_local` files are checked too.
+    3. `header-guard` `name`: only for a guard that works.
+       1. A header outside of the config's directory has no `{{PATH}}`, only its name.
+    4. `function-length` `loops`: `do { } while (0)` is not a loop.
 
 ## Consequences
 

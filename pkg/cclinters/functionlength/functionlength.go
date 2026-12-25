@@ -1,4 +1,5 @@
-// Package functionlength is the function-length linter: functions with too many lines or statements.
+// Package functionlength is the function-length linter: functions with too many lines, statements
+// or loops.
 //
 // Lines are those between the lines of the outer braces, blank ones included.
 //
@@ -6,11 +7,16 @@
 // depth and in lambdas. Not counted are blocks, labels, case, else, catch, empty statements,
 // declarations of types, using, static_assert, and what is in the head of a for or an if.
 //
-// Functions of local classes are measured by themselves and not as a part of the function around.
+// Loops are for, range-for, while and do-while, at any depth and in lambdas. Not counted are
+// do { } while (0), which runs once, and loops that a macro hides, such as foreach (a, b) { }.
+//
+// Code in all branches of an #if counts. Functions of local classes are measured by themselves and
+// not as a part of the function around.
 package functionlength
 
 import (
 	"bytes"
+	"regexp"
 
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/cclinters/internal/cfunc"
@@ -58,6 +64,12 @@ func run(p *ccanalysis.Pass, settings *config.FunctionLengthSettings) {
 		if settings.Statements > 0 {
 			if n := statements(f); n > settings.Statements {
 				p.Reportf(f.Pos, "function '%s' has %d statements, max is %d", f.Name, n, settings.Statements)
+			}
+		}
+
+		if settings.Loops > 0 {
+			if n := loops(f); n > settings.Loops {
+				p.Reportf(f.Pos, "function '%s' has %d loops, max is %d", f.Name, n, settings.Loops)
 			}
 		}
 	}
@@ -146,7 +158,12 @@ var statementKinds = map[string]bool{
 	"seh_leave_statement":  true,
 }
 
-func statements(f *cfunc.Func) int {
+func statements(f *cfunc.Func) int { return count(f, isStatement) }
+
+func loops(f *cfunc.Func) int { return count(f, isLoop) }
+
+// count returns the number of nodes in f that match; parent is the kind of the node around n.
+func count(f *cfunc.Func, match func(f *cfunc.Func, parent string, n cfunc.Node) bool) int {
 	total := 0
 
 	var walk func(n cfunc.Node)
@@ -155,7 +172,7 @@ func statements(f *cfunc.Func) int {
 		parent := n.Kind()
 
 		for c := range f.Children(n) {
-			if isStatement(f, parent, c) {
+			if match(f, parent, c) {
 				total++
 			}
 
@@ -195,4 +212,33 @@ func isEmpty(f *cfunc.Func, n cfunc.Node) bool {
 	}
 
 	return true
+}
+
+func isLoop(f *cfunc.Func, _ string, n cfunc.Node) bool {
+	switch n.Kind() {
+	case "for_statement", "for_range_loop", "while_statement":
+		return true
+	case "do_statement":
+		return !isZero(f, n.Field("condition"))
+	default:
+		return false
+	}
+}
+
+var zero = regexp.MustCompile(`^0[xXbB]?[0']*[uUlLzZ]*$`)
+
+// isZero reports whether the condition is false or an integer 0, such as 0L or 0x0.
+func isZero(f *cfunc.Func, n cfunc.Node) bool {
+	switch n.Kind() {
+	case "parenthesized_expression":
+		for c := range f.Children(n) {
+			return isZero(f, c)
+		}
+	case "false":
+		return true
+	case "number_literal":
+		return zero.MatchString(n.Text())
+	}
+
+	return false
 }

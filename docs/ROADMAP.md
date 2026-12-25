@@ -189,11 +189,11 @@ Waves go from exact rules to heuristics; each one can be released alone.
 
 ### Wave 1. New settings of existing linters
 
-- [ ] `file-name`: one regex for file names with their extension, also in C
-- [ ] `banned-api`: regexes for identifiers, each with a message
+- [x] `file-name`: one regex for file names with their extension, also in C
+- [x] `banned-api`: regexes for identifiers, each with a message
   - Types (`UINT4`, `BOOL`), macros (`TRUE`, `__FUNCTION__`) and name patterns (`is_not_*`, `g_*`).
-- [ ] `header-guard`: guard name from the path of the header
-- [ ] `function-length`: highest number of loops
+- [x] `header-guard`: guard name from the path of the header
+- [x] `function-length`: highest number of loops
 
 ### Wave 2. Exact rules
 

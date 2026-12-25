@@ -5,7 +5,7 @@ cppcheck: Finds bugs such as null dereferences, leaks and out of bounds access w
 line-length: Reports lines longer than the limit. [standard, fast]
 
 Disabled by your configuration linters:
-banned-api: Reports calls of unsafe or unwanted functions and includes of unwanted headers. [fast]
+banned-api: Reports calls of unsafe or unwanted functions, includes of unwanted headers and uses of unwanted names. [fast]
 checkpatch: Checks C files with scripts/checkpatch.pl of the Linux kernel, which must be installed.
 class-header: Checks that classes start with the standard header comment.
 cognitive: Reports functions with a high cognitive complexity. [fast]
@@ -13,7 +13,7 @@ comment-style: Reports multi-line comments that are not in the configured form.
 cyclomatic: Reports functions with a high cyclomatic complexity. [fast]
 dupl: Reports duplicated code in functions, also across files. [fast]
 file-header: Checks that files start with a comment that matches a template. [fast]
-file-name: Checks that files are named after the class in them.
+file-name: Checks that files are named after the class in them, or match a pattern.
 float-literal: Reports floating-point literals without a suffix or a digit next to the point.
 function-header: Checks that functions start with the standard header comment.
 function-length: Reports functions that are too long. [fast]

@@ -1,0 +1,5 @@
+include/queue.h:1:1: include guard 'QUEUE_H' should be 'DEMO_QUEUE_H' (header-guard)
+src/Queue.c:1:1: file name 'Queue.c' does not match '^[a-z_]+\.[ch]$' (file-name)
+src/Queue.c:3:12: use of banned name 'is_not_empty' (banned-api)
+src/Queue.c:5:21: use of banned name 'TRUE': use stdbool.h (banned-api)
+src/Queue.c:8:5: function 'queue_sum' has 3 loops, max is 2 (function-length)

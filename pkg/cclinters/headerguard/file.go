@@ -41,6 +41,8 @@ type guard struct {
 	item int
 	// defined means that the name is defined somewhere inside.
 	defined bool
+	// value means that the name is defined as something.
+	value bool
 	// wrong is the other name that the first #define inside has.
 	wrong *ccsyntax.Token
 	// first is set until the first token inside.
@@ -194,6 +196,7 @@ func (f *file) define(d ccsyntax.Directive, depth int) {
 	switch {
 	case d.Args[0].Is(f.src, g.name):
 		g.defined = true
+		g.value = len(d.Args) > 1
 	case g.first && len(d.Args) == 1:
 		g.wrong = &d.Args[0]
 	}
