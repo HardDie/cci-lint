@@ -64,6 +64,10 @@ presets: [idtech]    # id Software style, as in Doom 3; or google
 
 A preset sets linters, their settings and the format. Your own config wins over it.
 
+Coding standards: `misra-c-2012`, `cert-c`, `cert-c-recommendations`, `linux-kernel`.
+Issues then name the rule, such as `[CERT EXP33-C]`. A clean run is not a proof of compliance:
+`cci-lint standards coverage cert-c` tells which rules are checked and which need a review.
+
 ## Reports
 
 ```sh

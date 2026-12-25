@@ -10,7 +10,7 @@ import (
 )
 
 // Presets are the names usable in "presets"; each is a file in presets/ (see ADR 010).
-var Presets = []string{"google", "idtech"}
+var Presets = []string{"cert-c", "cert-c-recommendations", "google", "idtech", "linux-kernel", "misra-c-2012"}
 
 //go:embed presets/*.yml
 var presetFiles embed.FS
@@ -18,7 +18,8 @@ var presetFiles embed.FS
 // addedLists are the lists that a config adds to instead of replacing the one of its presets.
 var addedLists = []string{
 	"linters.enable", "linters.disable", "linters.exclusions.paths", "linters.exclusions.rules",
-	"linters.settings.clang-tidy.checks", "formatters.enable", "formatters.disable",
+	"linters.settings.clang-tidy.checks", "linters.settings.compiler-warnings.flags",
+	"formatters.enable", "formatters.disable",
 }
 
 // expandPresets returns raw on top of the presets it names: a preset wins over the ones before it,

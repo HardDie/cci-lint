@@ -13,7 +13,8 @@
    5. Stage 10 done; first release is `v0.1.0`.
    6. Stage 11 done: plugins, `google` preset.
    7. Stage 12 done: result cache, scheduling, tool timeouts.
-   8. Next work: Stage 13 (optional) or Stage 14.
+   8. Stage 14 done: MISRA C, CERT C and Linux kernel presets.
+   9. Next work: Stage 15; Stage 13 is optional.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -52,6 +53,8 @@
    6. Native linters: use `pkg/ccanalysis`; test with `analysistest`.
    7. Tools run through `Context.RunTool`: name all that they read, for the cache.
    8. A native linter that reads other files names them in `Analyzer.Inputs`.
+   9. A new check for a coding standard: add it to `pkg/standards/<name>/rules.yaml`.
+   10. Titles there are our own words, never those of the standard.
 
 7. Commands
    1. `mise run ci`: everything CI runs.

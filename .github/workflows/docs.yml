@@ -11,6 +11,7 @@ on:
       - .cci-lint.reference.yml
       - pkg/lint/lintersdb/**
       - pkg/cclinters/**
+      - pkg/standards/**
       - scripts/linterdocs/**
       - .github/workflows/docs.yml
   workflow_dispatch:

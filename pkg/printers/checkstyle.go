@@ -58,7 +58,7 @@ func PrintCheckstyle(w io.Writer, issues []result.Issue) error {
 		file.Errors = append(file.Errors, checkstyleErrorXML{
 			Column:   i.Pos.Column,
 			Line:     i.Pos.Line,
-			Message:  checkstyleText(i.Text),
+			Message:  checkstyleText(i.TextWithRules()),
 			Severity: checkstyleSeverity(i.Severity),
 			Source:   checkstyleText(i.FromLinter),
 		})

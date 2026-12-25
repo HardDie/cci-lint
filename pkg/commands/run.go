@@ -17,6 +17,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/printers"
 	"github.com/HardDie/cci-lint/pkg/result/processors"
+	"github.com/HardDie/cci-lint/pkg/standards"
 	"github.com/HardDie/cci-lint/pkg/toolrun"
 )
 
@@ -164,8 +165,13 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
+	active, err := standards.ForPresets(cfg.Presets)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
 	report := &report{
-		printer: printers.NewPrinter(cfg.Output.Formats, toolInfo(o.info.Version, enabled), o.stdout, o.stderr, wd),
+		printer: printers.NewPrinter(cfg.Output.Formats, toolInfo(o.info.Version, enabled, active), o.stdout, o.stderr, wd),
 		stderr:  o.stderr, output: cfg.Output, start: start,
 	}
 	if cfg.Output.ShowTiming {
@@ -217,7 +223,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	pipeline, err := newPipeline(&pipelineOptions{
 		ctx: ctx,
 		cfg: cfg, wd: wd, context: lctx, changes: changes, enabled: enabled, log: log, fixer: fixer,
-		linters: mgr.GetAllSupportedLinterConfigs(), formatters: allFormatters,
+		linters: mgr.GetAllSupportedLinterConfigs(), formatters: allFormatters, standards: active,
 		complete: runErr == nil && ctx.Err() == nil,
 	})
 	if err != nil {

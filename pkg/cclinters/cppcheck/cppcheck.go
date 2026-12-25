@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"math"
 	"os"
@@ -45,6 +46,8 @@ type Linter struct {
 	unused       bool
 	inconclusive bool
 	suppress     []string
+	misra        bool
+	ruleTexts    string
 }
 
 // New returns the linter for the given settings.
@@ -53,7 +56,9 @@ func New(settings *config.CppcheckSettings) *Linter {
 		settings = &config.NewDefault().Linters.Settings.Cppcheck
 	}
 
-	l := &Linter{inconclusive: settings.Inconclusive}
+	l := &Linter{
+		inconclusive: settings.Inconclusive, misra: settings.Misra.Enable, ruleTexts: settings.Misra.RuleTexts,
+	}
 
 	for _, group := range settings.Enable {
 		if group == unusedFunction {
@@ -87,6 +92,11 @@ type request struct {
 	check compdb.Entry
 	stops *stopped
 	tests *macroTests
+	// misra is nil if the call is not checked against MISRA C:2012.
+	misra *misra
+	// summary is what the MISRA addon leaves for the rules about all files.
+	summary []byte
+	unknown *unknownNames
 }
 
 type job struct {
@@ -102,7 +112,11 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		seen  []compdb.Entry
 		stops stopped
 		tests macroTests
-		host  = target{os: runtime.GOOS, arch: runtime.GOARCH}
+		// for MISRA
+		misraCalls []*request
+		skipped    skipped
+		unknown    unknownNames
+		host       = target{os: runtime.GOOS, arch: runtime.GOARCH}
 	)
 
 	files := lc.MainFiles()
@@ -125,9 +139,26 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 				r.entry = &e
 			}
 
+			if l.misra && skipped.wants(&r.call) {
+				misraCalls = append(misraCalls, r)
+			}
+
 			jobs = append(jobs, job{
 				entry: &r.check, run: func(ctx context.Context) ([]result.Issue, error) { return l.checkFile(ctx, lc, r) },
 			})
+		}
+	}
+
+	var rules *misra
+
+	if len(misraCalls) > 0 {
+		var err error
+		if rules, err = l.newMisra(ctx, lc); err != nil {
+			return nil, err
+		}
+
+		for _, r := range misraCalls {
+			r.misra, r.unknown = rules, &unknown
 		}
 	}
 
@@ -153,6 +184,15 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		func(ctx context.Context, j job) ([]result.Issue, error) { return j.run(ctx) })
 
 	stops.warn(lc.Log, len(calls))
+	skipped.warn(lc)
+	unknown.warn(lc.Log, len(misraCalls))
+
+	if err == nil && len(misraCalls) > 0 {
+		var more []result.Issue
+
+		more, err = l.checkProject(lc, rules, misraCalls, &skipped)
+		issues = append(issues, more...)
+	}
 
 	return lc.Reportable(issues), err
 }
@@ -212,7 +252,7 @@ func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, r *request) 
 		return nil, err
 	}
 
-	what := input{entries: []compdb.Entry{r.check}}
+	what := input{entries: []compdb.Entry{r.check}, file: c.file, misra: r.misra}
 
 	if file != "" {
 		defer func() { _ = os.Remove(file) }()
@@ -236,9 +276,23 @@ func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, r *request) 
 		findings = again
 	}
 
+	r.summary = what.summary
+
 	var issues []result.Issue
 
 	for _, f := range findings {
+		if f.ID == misraConfig {
+			lc.Log.Debugf("%s: %s", c.file, f.text())
+			r.unknown.add(c.file)
+
+			continue
+		}
+
+		rule := f.misraRule()
+		if projectRules[rule] {
+			continue // see checkProject
+		}
+
 		if noise[f.ID] || f.isInternal() {
 			lc.Log.Debugf("%s: %s", c.file, f.text())
 			continue
@@ -255,6 +309,14 @@ func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, r *request) 
 		}
 
 		issue := f.issue()
+		if rule != "" {
+			if r.misra.filter.wrong(lc, rule, issue.Pos) {
+				continue
+			}
+
+			issue.Text, issue.Severity = r.misra.text(rule), toolrun.SeverityWarning
+		}
+
 		if critical[f.ID] && issue.Pos.Filename != c.file { // or the issue itself says it
 			r.stops.add(&issue)
 		}
@@ -395,19 +457,32 @@ type input struct {
 	content, temp []string
 	// all means that it reads the whole project.
 	all bool
+
+	// misra adds the check of file against MISRA C:2012 if it is not nil, and sets summary.
+	misra   *misra
+	file    string
+	summary []byte
 }
 
 func (*Linter) run(ctx context.Context, lc *linter.Context, what *input, args []string) ([]finding, error) {
 	call := &toolrun.Call{
 		Cmd: toolrun.Cmd{Args: args}, Entries: what.entries, Content: what.content, Temp: what.temp,
 		Usable: func(out *toolrun.Output) bool {
-			_, err := parse(out.Stderr)
-			return out.ExitCode == 0 && err == nil
+			findings, err := parse(out.Stderr)
+			return out.ExitCode == 0 && err == nil && addonFailure(findings) == nil
 		},
 	}
 
 	if what.all {
 		call.Timeout = toolrun.NoTimeout // the limit is meant for one file
+	}
+
+	if what.misra != nil {
+		remove, err := what.misra.addon(call, what.file)
+		if err != nil {
+			return nil, err
+		}
+		defer remove()
 	}
 
 	out, err := lc.RunTool(ctx, linterName, call)
@@ -423,6 +498,20 @@ func (*Linter) run(ctx context.Context, lc *linter.Context, what *input, args []
 	findings, err := parse(out.Stderr)
 	if err != nil {
 		return nil, fmt.Errorf("can't parse the output of cppcheck: %w", err)
+	}
+
+	if what.misra == nil {
+		return findings, nil
+	}
+
+	if err := addonFailure(findings); err != nil {
+		return nil, err
+	}
+
+	// It is empty after an error in the code, and then the file counts as not checked.
+	what.summary, err = os.ReadFile(call.Written)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
 	}
 
 	return findings, nil

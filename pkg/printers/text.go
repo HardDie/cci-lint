@@ -16,7 +16,7 @@ func PrintText(w io.Writer, issues []result.Issue) error {
 			pos = fmt.Sprintf("%s:%d", pos, i.Pos.Column)
 		}
 
-		if _, err := fmt.Fprintf(w, "%s: %s (%s)\n", pos, i.Text, i.FromLinter); err != nil {
+		if _, err := fmt.Fprintf(w, "%s: %s (%s)\n", pos, i.TextWithRules(), i.FromLinter); err != nil {
 			return err
 		}
 	}

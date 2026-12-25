@@ -1,0 +1,27 @@
+# MISRA C:2012, see docs/architecture/011-coding-standard-presets.md.
+# What is checked is in pkg/standards/misra-c-2012/rules.yaml.
+version: "1"
+
+run:
+  fallback:
+    c-std: c99
+
+linters:
+  enable:
+    - compiler-warnings
+    - cppcheck
+    - header-guard
+  settings:
+    compiler-warnings:
+      flags: [-Wall, -Wextra, -pedantic]
+    cppcheck:
+      # Without style there are no reports about unused labels and values, hidden names and missing const.
+      enable: [warning, style, performance, portability]
+      misra:
+        enable: true
+
+issues:
+  # Every violation needs a decision, so none is left out.
+  uniq-by-line: false
+  max-same-issues: 0
+  max-issues-per-linter: 0

@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/HardDie/cci-lint/pkg/result"
+	"github.com/HardDie/cci-lint/pkg/standards"
 )
 
 const (
@@ -35,8 +36,9 @@ type sarifLog struct {
 
 // sarifRun has no columnKind: our columns count bytes, and SARIF has no name for that.
 type sarifRun struct {
-	Tool    sarifTool     `json:"tool"`
-	Results []sarifResult `json:"results"`
+	Tool       sarifTool       `json:"tool"`
+	Taxonomies []sarifTaxonomy `json:"taxonomies,omitempty"`
+	Results    []sarifResult   `json:"results"`
 }
 
 type sarifTool struct {
@@ -48,6 +50,37 @@ type sarifDriver struct {
 	Version        string      `json:"version,omitempty"`
 	InformationURI string      `json:"informationUri"`
 	Rules          []sarifRule `json:"rules"`
+	// SupportedTaxonomies refers to the taxonomies of the run.
+	SupportedTaxonomies []sarifComponentRef `json:"supportedTaxonomies,omitempty"`
+}
+
+// sarifTaxonomy is a coding standard. It has only the rules that results name, and so is not
+// "comprehensive"; "cci-lint standards coverage" prints the whole map.
+type sarifTaxonomy struct {
+	Name             string       `json:"name"`
+	Version          string       `json:"version,omitempty"`
+	Organization     string       `json:"organization"`
+	InformationURI   string       `json:"informationUri"`
+	ShortDescription sarifMessage `json:"shortDescription"`
+	Taxa             []sarifTaxon `json:"taxa,omitempty"`
+}
+
+type sarifTaxon struct {
+	ID               string       `json:"id"`
+	ShortDescription sarifMessage `json:"shortDescription"`
+}
+
+// sarifTaxonRef refers to a taxon by its ID and its index in the taxonomy.
+type sarifTaxonRef struct {
+	ID            string            `json:"id"`
+	Index         int               `json:"index"`
+	ToolComponent sarifComponentRef `json:"toolComponent"`
+}
+
+// sarifComponentRef refers to a taxonomy by its name and its index in the run.
+type sarifComponentRef struct {
+	Name  string `json:"name"`
+	Index int    `json:"index"`
 }
 
 type sarifRule struct {
@@ -65,6 +98,7 @@ type sarifResult struct {
 	Level     string          `json:"level"`
 	Message   sarifMessage    `json:"message"`
 	Locations []sarifLocation `json:"locations,omitempty"`
+	Taxa      []sarifTaxonRef `json:"taxa,omitempty"`
 }
 
 type sarifMessage struct {
@@ -92,16 +126,28 @@ type sarifRegion struct {
 // PrintSarif writes issues as a SARIF 2.1.0 log with one run, on one line.
 func PrintSarif(w io.Writer, issues []result.Issue, info ToolInfo) error {
 	rules, index := sarifRules(issues, info.Linters)
+	taxonomies, supported, taxa := sarifTaxonomies(issues, info.Standards)
 	results := make([]sarifResult, 0, len(issues))
 
 	for i := range issues {
 		issue := &issues[i]
+
+		var refs []sarifTaxonRef
+
+		for _, r := range issue.Rules {
+			if ref, ok := taxa[sarifTaxonKey{r.Standard, r.ID}]; ok {
+				refs = append(refs, ref)
+			}
+		}
+
 		results = append(results, sarifResult{
 			RuleID:    issue.FromLinter,
 			RuleIndex: index[issue.FromLinter],
 			Level:     sarifLevel(issue.Severity),
-			Message:   sarifMessage{Text: issue.Text},
+			// GitHub ignores taxa, so the text names the rules too.
+			Message:   sarifMessage{Text: issue.TextWithRules()},
 			Locations: sarifLocations(issue.Pos, runtime.GOOS == "windows"),
+			Taxa:      refs,
 		})
 	}
 
@@ -117,8 +163,11 @@ func PrintSarif(w io.Writer, issues []result.Issue, info ToolInfo) error {
 				Version:        info.Version,
 				InformationURI: sarifToolURI,
 				Rules:          rules,
+
+				SupportedTaxonomies: supported,
 			}},
-			Results: results,
+			Taxonomies: taxonomies,
+			Results:    results,
 		}},
 	})
 }
@@ -162,6 +211,51 @@ func sarifRules(issues []result.Issue, linters []LinterInfo) ([]sarifRule, map[s
 	}
 
 	return rules, index
+}
+
+type sarifTaxonKey struct{ standard, rule string }
+
+// sarifTaxonomies returns a taxonomy per standard with the rules that issues name, in the order
+// of the coverage map, the references to the taxonomies, and those to the rules.
+func sarifTaxonomies(
+	issues []result.Issue, active []*standards.Standard,
+) ([]sarifTaxonomy, []sarifComponentRef, map[sarifTaxonKey]sarifTaxonRef) {
+	named := map[sarifTaxonKey]bool{}
+
+	for i := range issues {
+		for _, r := range issues[i].Rules {
+			named[sarifTaxonKey{r.Standard, r.ID}] = true
+		}
+	}
+
+	var (
+		taxonomies []sarifTaxonomy
+		components []sarifComponentRef
+		taxa       = map[sarifTaxonKey]sarifTaxonRef{}
+	)
+
+	for i, s := range active {
+		component := sarifComponentRef{Name: s.Name, Index: i}
+		taxonomy := sarifTaxonomy{
+			Name: s.Name, Version: s.Version, Organization: s.Organization, InformationURI: s.URL,
+			ShortDescription: sarifMessage{Text: s.Title},
+		}
+
+		for _, r := range s.Rules {
+			key := sarifTaxonKey{s.Name, r.ID}
+			if !named[key] {
+				continue
+			}
+
+			taxa[key] = sarifTaxonRef{ID: r.ID, Index: len(taxonomy.Taxa), ToolComponent: component}
+			taxonomy.Taxa = append(taxonomy.Taxa, sarifTaxon{ID: r.ID, ShortDescription: sarifMessage{Text: r.Title}})
+		}
+
+		taxonomies = append(taxonomies, taxonomy)
+		components = append(components, component)
+	}
+
+	return taxonomies, components, taxa
 }
 
 // sarifLevel maps a severity, which may be any word from the config, to a level that GitHub shows.

@@ -33,6 +33,8 @@ presets: [idtech]
 | `idtech` | id Software, as in Doom 3 |
 | `google` | Google C++ Style Guide |
 
+Presets for CERT C, MISRA C and the Linux kernel are on the page about [coding standards](standards.md).
+
 ## Editor support
 
 Editors with a YAML language server complete the keys with this first line:

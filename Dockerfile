@@ -4,9 +4,9 @@
 FROM debian:13-slim
 
 # g++: compiler-warnings runs a compiler, and clang-tidy needs the headers of the standard library.
-# git: for the diff mode. make: for "compdb wrap".
+# git: for the diff mode. make: for "compdb wrap". python3: for the MISRA addon of cppcheck.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates g++ git make \
+  && apt-get install -y --no-install-recommends ca-certificates g++ git make python3 \
   && rm -rf /var/lib/apt/lists/* \
   # The mounted project belongs to another user; git refuses to read it without this.
   && git config --system --add safe.directory '*'

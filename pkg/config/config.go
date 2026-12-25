@@ -39,11 +39,14 @@ func NewDefault() *Config {
 			Settings: LintersSettings{
 				BannedAPI:      BannedAPISettings{UseDefault: true},
 				Cognitive:      ComplexitySettings{Max: 30},
+				CommentStyle:   CommentStyleSettings{Block: CommentBlockAny},
 				Cyclomatic:     ComplexitySettings{Max: 30},
 				Dupl:           DuplSettings{Threshold: 150},
 				FloatLiteral:   FloatLiteralSettings{Suffix: true, Digits: true},
 				FunctionLength: FunctionLengthSettings{Lines: 80, Statements: 50, IgnoreComments: true},
 				HeaderGuard:    HeaderGuardSettings{Style: HeaderGuardAny},
+				LocalVars:      LocalVarsSettings{Max: 10},
+				MacroStyle:     MacroStyleSettings{DoWhile: true},
 				MemberOrder: MemberOrderSettings{
 					Access: []string{"public", "protected", "private"}, FriendsFirst: true, Variables: VariablesFirst,
 				},
@@ -52,6 +55,9 @@ func NewDefault() *Config {
 				RecursiveSuffix:  RecursiveSuffixSettings{Suffix: "_r"},
 				RepeatedLiterals: RepeatedLiteralsSettings{MinLength: 3, MinOccurrences: 3},
 				TodoComments:     TodoCommentsSettings{Keywords: []string{"TODO", "FIXME", "XXX"}},
+				TypedefStyle: TypedefStyleSettings{
+					Forbid: []string{TypedefStruct, TypedefUnion, TypedefEnum, TypedefPointer},
+				},
 				Whitespace:       WhitespaceSettings{Trailing: true, FinalNewline: true, BlockEdges: true},
 				CompilerWarnings: CompilerWarningsSettings{Flags: []string{"-Wall", "-Wextra"}},
 				Cppcheck:         CppcheckSettings{Enable: []string{"warning", "performance", "portability"}},

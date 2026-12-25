@@ -7,9 +7,13 @@ version: "1"
 
 # Bundles of settings under the ones of this file. A later one wins over an earlier one.
 # These lists are added to the ones of the preset, all others replace them:
-# enable and disable, exclusions, checks of clang-tidy.
+# enable and disable, exclusions, checks of clang-tidy, flags of compiler-warnings.
+# cert-c: rules of the SEI CERT C Coding Standard.
+# cert-c-recommendations: its recommendations, alone or together with cert-c.
 # google: Google C++ Style Guide.
 # idtech: id Software style, as in Doom 3.
+# linux-kernel: Linux kernel coding style.
+# misra-c-2012: checks for rules of MISRA C:2012. It needs Python 3.
 # Default: []
 presets: []
 
@@ -122,6 +126,12 @@ linters:
       # Highest allowed cognitive complexity of a function.
       # Default: 30
       max: 30
+    comment-style:
+      # Form of comments that go over several lines.
+      # any: nothing is reported, so the linter needs another value to do something.
+      # kernel: "/*" or "/**" and "*/" on their own lines, an aligned " *" on all lines between them.
+      # Default: any
+      block: kernel
     cyclomatic:
       # Highest allowed cyclomatic complexity of a function.
       # Default: 30
@@ -172,6 +182,14 @@ linters:
       # any: either form. ifndef: #ifndef, #define and #endif. pragma-once: #pragma once.
       # Default: any
       style: any
+    local-vars:
+      # Highest number of local variables in a function, nested blocks included.
+      # Default: 10
+      max: 10
+    macro-style:
+      # Report macros with several statements that are not in do { ... } while (0).
+      # Default: true
+      do-while: true
     member-order:
       # Order of the access levels. One that is not named may stand anywhere.
       # Default: [public, protected, private]
@@ -235,6 +253,15 @@ linters:
         - TODO
         - FIXME
         - XXX
+    typedef-style:
+      # What a typedef must not hide. struct is also a class.
+      # Pointers to functions are always fine.
+      # Default: [struct, union, enum, pointer]
+      forbid:
+        - struct
+        - union
+        - enum
+        - pointer
     whitespace:
       # Spaces and tabs at the end of a line.
       # Default: true
@@ -248,6 +275,25 @@ linters:
       # Highest number of blank lines in a row. 0 means any number.
       # Default: 0
       max-blank-lines: 2
+    checkpatch:
+      # scripts/checkpatch.pl of the Linux kernel, relative to this file. It needs perl.
+      # Default: scripts/checkpatch.pl here or above, up to the git root; else checkpatch.pl on PATH.
+      path: scripts/checkpatch.pl
+      # The only message types to report. "ignore" has no effect then.
+      # Default: [], all
+      types:
+        - SPACING
+        - TRAILING_WHITESPACE
+      # Message types that are not reported.
+      # Default: []
+      ignore:
+        - SPDX_LICENSE_TAG
+      # Also report the messages of the level CHECK.
+      # Default: false
+      strict: true
+      # Longest line; it is only checked with "strict". 0 means the default of the script.
+      # Default: 0
+      max-line-length: 80
     clang-tidy:
       # Checks, as globs; "-" in front disables.
       # They are added after the ones of .clang-tidy, or after the default ones without that file.
@@ -288,6 +334,14 @@ linters:
       # Default: []
       suppress:
         - uninitvar
+      # MISRA C:2012 for C files, with the addon of cppcheck. It needs Python 3 in PATH.
+      misra:
+        # Default: false
+        enable: false
+        # Your licensed texts of the rules, relative to this file. The format is that of the addon:
+        # "Rule 1.1 Required" and the text below it. Without it only the numbers are shown.
+        # Default: ""
+        rule-texts: ""
     include-cleaner:
       # Report includes that nothing in the file needs.
       # Default: true

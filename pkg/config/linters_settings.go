@@ -3,9 +3,11 @@ package config
 // LintersSettings holds "linters.settings": one field per linter that has settings.
 type LintersSettings struct {
 	BannedAPI        BannedAPISettings        `mapstructure:"banned-api"`
+	Checkpatch       CheckpatchSettings       `mapstructure:"checkpatch"`
 	ClangTidy        ClangTidySettings        `mapstructure:"clang-tidy"`
 	Cognitive        ComplexitySettings       `mapstructure:"cognitive"`
 	CompilerWarnings CompilerWarningsSettings `mapstructure:"compiler-warnings"`
+	CommentStyle     CommentStyleSettings     `mapstructure:"comment-style"`
 	Cppcheck         CppcheckSettings         `mapstructure:"cppcheck"`
 	Cyclomatic       ComplexitySettings       `mapstructure:"cyclomatic"`
 	Dupl             DuplSettings             `mapstructure:"dupl"`
@@ -17,6 +19,8 @@ type LintersSettings struct {
 	HeaderGuard      HeaderGuardSettings      `mapstructure:"header-guard"`
 	IncludeCleaner   IncludeCleanerSettings   `mapstructure:"include-cleaner"`
 	LineLength       LineLengthSettings       `mapstructure:"line-length"`
+	LocalVars        LocalVarsSettings        `mapstructure:"local-vars"`
+	MacroStyle       MacroStyleSettings       `mapstructure:"macro-style"`
 	MemberOrder      MemberOrderSettings      `mapstructure:"member-order"`
 	Misspell         MisspellSettings         `mapstructure:"misspell"`
 	NestingDepth     NestingDepthSettings     `mapstructure:"nesting-depth"`
@@ -24,6 +28,7 @@ type LintersSettings struct {
 	RecursiveSuffix  RecursiveSuffixSettings  `mapstructure:"recursive-suffix"`
 	RepeatedLiterals RepeatedLiteralsSettings `mapstructure:"repeated-literals"`
 	TodoComments     TodoCommentsSettings     `mapstructure:"todo-comments"`
+	TypedefStyle     TypedefStyleSettings     `mapstructure:"typedef-style"`
 	Whitespace       WhitespaceSettings       `mapstructure:"whitespace"`
 }
 
@@ -79,6 +84,18 @@ type FileNameSettings struct {
 	IgnoreCase bool `mapstructure:"ignore-case"`
 }
 
+// Values of CommentStyleSettings.Block.
+const (
+	CommentBlockAny    = "any"
+	CommentBlockKernel = "kernel"
+)
+
+// CommentStyleSettings configures the comment-style linter.
+type CommentStyleSettings struct {
+	// Block is the form of comments of several lines: CommentBlockAny or CommentBlockKernel.
+	Block string `mapstructure:"block"`
+}
+
 // FloatLiteralSettings configures the float-literal linter.
 type FloatLiteralSettings struct {
 	// Suffix reports floating-point literals without a suffix: they are double.
@@ -114,6 +131,18 @@ const (
 type HeaderGuardSettings struct {
 	// Style is HeaderGuardAny, HeaderGuardIfndef or HeaderGuardPragmaOnce.
 	Style string `mapstructure:"style"`
+}
+
+// LocalVarsSettings configures the local-vars linter.
+type LocalVarsSettings struct {
+	// Max is the highest number of local variables in a function.
+	Max int `mapstructure:"max"`
+}
+
+// MacroStyleSettings configures the macro-style linter.
+type MacroStyleSettings struct {
+	// DoWhile wants do { ... } while (0) around several statements.
+	DoWhile bool `mapstructure:"do-while"`
 }
 
 // Values of MemberOrderSettings.Variables.
@@ -189,6 +218,20 @@ type TodoCommentsSettings struct {
 	Keywords []string `mapstructure:"keywords"`
 }
 
+// Values of TypedefStyleSettings.Forbid.
+const (
+	TypedefStruct  = "struct" // also a class
+	TypedefUnion   = "union"
+	TypedefEnum    = "enum"
+	TypedefPointer = "pointer"
+)
+
+// TypedefStyleSettings configures the typedef-style linter.
+type TypedefStyleSettings struct {
+	// Forbid has what a typedef must not hide: TypedefStruct, TypedefUnion, TypedefEnum, TypedefPointer.
+	Forbid []string `mapstructure:"forbid"`
+}
+
 // WhitespaceSettings configures the whitespace linter.
 type WhitespaceSettings struct {
 	// Trailing reports spaces and tabs at the end of a line.
@@ -199,6 +242,21 @@ type WhitespaceSettings struct {
 	BlockEdges bool `mapstructure:"block-edges"`
 	// MaxBlankLines is the highest number of blank lines in a row; 0 means any number.
 	MaxBlankLines int `mapstructure:"max-blank-lines"`
+}
+
+// CheckpatchSettings configures the checkpatch linter.
+type CheckpatchSettings struct {
+	// Path is the script, relative to the config's directory. Without it, it is scripts/checkpatch.pl
+	// there or above it up to the git root, or checkpatch.pl on PATH.
+	Path string `mapstructure:"path"`
+	// Types are the only message types to report, such as "SPACING". Ignore has no effect then.
+	Types []string `mapstructure:"types"`
+	// Ignore has message types that are not reported.
+	Ignore []string `mapstructure:"ignore"`
+	// Strict also reports the messages of the level CHECK.
+	Strict bool `mapstructure:"strict"`
+	// MaxLineLength needs Strict; 0 means the default of the script.
+	MaxLineLength int `mapstructure:"max-line-length"`
 }
 
 // ClangTidySettings configures the clang-tidy linter.
@@ -228,6 +286,16 @@ type CppcheckSettings struct {
 	Inconclusive bool `mapstructure:"inconclusive"`
 	// Suppress has message ids that are not reported.
 	Suppress []string `mapstructure:"suppress"`
+	// Misra configures the check of C files against MISRA C:2012.
+	Misra CppcheckMisra `mapstructure:"misra"`
+}
+
+// CppcheckMisra holds the "misra" section of the cppcheck linter.
+type CppcheckMisra struct {
+	// Enable runs the MISRA addon of cppcheck, which needs Python.
+	Enable bool `mapstructure:"enable"`
+	// RuleTexts is a file with the texts of the rules, relative to Config.BaseDir; "" shows only their numbers.
+	RuleTexts string `mapstructure:"rule-texts"`
 }
 
 // IncludeCleanerSettings configures the include-cleaner linter.

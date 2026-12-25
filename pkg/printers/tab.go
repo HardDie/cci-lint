@@ -23,7 +23,7 @@ func PrintTab(w io.Writer, issues []result.Issue) error {
 			pos = fmt.Sprintf("%s:%d", pos, i.Pos.Column)
 		}
 
-		_, err := fmt.Fprintf(tw, "%s\t%s\t%s\n", pos, tabCell.Replace(i.FromLinter), tabCell.Replace(i.Text))
+		_, err := fmt.Fprintf(tw, "%s\t%s\t%s\n", pos, tabCell.Replace(i.FromLinter), tabCell.Replace(i.TextWithRules()))
 		if err != nil {
 			return err
 		}

@@ -8,7 +8,7 @@
 | UC-04 | Suppress an issue inline | `pkg/result/processors` | Implemented | [uc-04-suppress-issue.md](lint/uc-04-suppress-issue.md) |
 | UC-05 | Lint only new code | `pkg/result/processors` | Implemented | [uc-05-lint-new-code.md](lint/uc-05-lint-new-code.md) |
 | UC-06 | Add a new linter | `pkg/cclinters` | Implemented | [uc-06-add-linter.md](contrib/uc-06-add-linter.md) |
-| UC-07 | Check a project against a coding standard | `pkg/standards` | Planned | [uc-07-standard-coverage.md](standards/uc-07-standard-coverage.md) |
+| UC-07 | Check a project against a coding standard | `pkg/standards` | Implemented | [uc-07-standard-coverage.md](standards/uc-07-standard-coverage.md) |
 | UC-08 | Verify the configuration | `pkg/config` | Implemented | [uc-08-verify-config.md](config/uc-08-verify-config.md) |
 | UC-09 | List linters | `pkg/lint/lintersdb` | Implemented | [uc-09-list-linters.md](lint/uc-09-list-linters.md) |
 | UC-10 | Select files to lint | `pkg/fsutils` | Implemented | [uc-10-select-files.md](lint/uc-10-select-files.md) |

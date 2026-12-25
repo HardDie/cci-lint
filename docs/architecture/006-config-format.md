@@ -159,6 +159,7 @@ tools:
        1. `enable` and `disable` of linters and formatters.
        2. `linters.exclusions.paths` and `rules`.
        3. `checks` of clang-tidy.
+       4. `flags` of `compiler-warnings`.
     5. `disable` in the config beats `enable` in a preset, and the reverse.
 15. `-E` and `-D` beat `enable` and `disable` of the config.
 16. `formatters.disable` exists for formatters that a preset enables.

@@ -82,6 +82,7 @@ func newRootCommand(o *rootOptions) *cobra.Command {
 		newFmtCommand(o),
 		newLintersCommand(o),
 		newFormattersCommand(o),
+		newStandardsCommand(o),
 		newDoctorCommand(o),
 		newConfigCommand(o),
 		newCompdbCommand(o),

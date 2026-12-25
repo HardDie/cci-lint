@@ -62,7 +62,7 @@ func PrintJUnitXML(w io.Writer, issues []result.Issue, extended bool) error {
 		suite.Tests++
 		suite.Failures++
 
-		linter, text, pos := checkstyleText(i.FromLinter), checkstyleText(i.Text), junitPosition(file, i.Pos)
+		linter, text, pos := checkstyleText(i.FromLinter), checkstyleText(i.TextWithRules()), junitPosition(file, i.Pos)
 		severity := cmp.Or(checkstyleText(i.Severity), checkstyleError)
 
 		tc := junitCaseXML{

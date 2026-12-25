@@ -48,6 +48,7 @@ type finding struct {
 	ID       string `xml:"id,attr"`
 	Severity string `xml:"severity,attr"`
 	Msg      string `xml:"msg,attr"`
+	Verbose  string `xml:"verbose,attr"`
 	// Locations start with the main one.
 	Locations []struct {
 		File   string `xml:"file,attr"`

@@ -1,0 +1,1224 @@
+# Coverage map, see docs/architecture/011-coding-standard-presets.md. Titles are our own words.
+# The edition of 2012 with the amendments 1 and 2, which is what the misra addon of cppcheck 2.23 knows.
+# "full" is only for rules where the addon needs no types and no other files. The compiler flags are
+# those of gcc and clang; some of them are not a part of the preset.
+name: misra-c-2012
+title: "MISRA C:2012"
+label: MISRA C:2012
+organization: The MISRA Consortium
+version: "2012"
+url: https://misra.org.uk/
+presets: [misra-c-2012]
+rules:
+  - id: "Dir 1.1"
+    title: "Document compiler-specific behaviour the program relies on"
+    category: required
+    coverage: none
+    note: "Needs the manual of the compiler."
+  - id: "Dir 2.1"
+    title: "Sources build with no errors"
+    category: required
+    coverage: partial
+    checks:
+      - "typecheck"
+    note: "Only the calls that cci-lint knows, and no linking."
+  - id: "Dir 3.1"
+    title: "Code can be traced back to requirements"
+    category: required
+    coverage: none
+  - id: "Dir 4.1"
+    title: "Prevent crashes and faults at run time"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:nullPointer"
+      - "cppcheck:zerodiv"
+      - "cppcheck:arrayIndexOutOfBounds"
+      - "cppcheck:integerOverflow"
+      - "cppcheck:floatConversionOverflow"
+    note: "Only faults that cppcheck can prove."
+  - id: "Dir 4.2"
+    title: "Explain every use of assembler"
+    category: advisory
+    coverage: none
+  - id: "Dir 4.3"
+    title: "Keep assembler apart from C code"
+    category: required
+    coverage: none
+  - id: "Dir 4.4"
+    title: "No disabled code left in comments"
+    category: advisory
+    coverage: none
+  - id: "Dir 4.5"
+    title: "Avoid names that look alike"
+    category: advisory
+    coverage: none
+    note: "Such as l and 1, or O and 0."
+  - id: "Dir 4.6"
+    title: "Prefer types that show width and sign"
+    category: advisory
+    coverage: none
+  - id: "Dir 4.7"
+    title: "Check error results of called functions"
+    category: required
+    coverage: none
+    note: "Rule 17.7 finds results that are dropped."
+  - id: "Dir 4.8"
+    title: "Hide struct contents nobody outside needs"
+    category: advisory
+    coverage: none
+  - id: "Dir 4.9"
+    title: "Choose functions over macros with parameters"
+    category: advisory
+    coverage: none
+  - id: "Dir 4.10"
+    title: "Guard headers against repeated inclusion"
+    category: required
+    coverage: full
+    checks:
+      - "header-guard"
+  - id: "Dir 4.11"
+    title: "Pass only valid arguments to library functions"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:invalidFunctionArg"
+      - "cppcheck:invalidFunctionArgBool"
+      - "cppcheck:invalidFunctionArgStr"
+      - "cppcheck:wrongmathcall"
+    note: "Only values that cppcheck can prove."
+  - id: "Dir 4.12"
+    title: "Allocate no memory at run time"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.3"
+    note: "Only the allocator of the standard library."
+  - id: "Dir 4.13"
+    title: "Call resource functions in a sensible order"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:memleak"
+      - "cppcheck:resourceLeak"
+      - "cppcheck:doubleFree"
+      - "cppcheck:deallocuse"
+      - "cppcheck:useClosedFile"
+    note: "Only memory and files."
+  - id: "Dir 4.14"
+    title: "Validate data that comes from outside"
+    category: required
+    coverage: none
+  - id: "1.1"
+    title: "Stay within standard C and compiler limits"
+    category: required
+    coverage: partial
+    checks:
+      - "typecheck"
+      - "compiler-warnings:-Wpedantic"
+      - "compiler-warnings:-Woverlength-strings"
+      - "compiler-warnings:-Wempty-translation-unit"
+      - "compiler-warnings:-Wextra-semi"
+      - "compiler-warnings:-Wnewline-eof"
+      - "compiler-warnings:-Wexcess-initializers"
+    note: "Depends on the compiler and its -std flag."
+  - id: "1.2"
+    title: "Keep away from compiler extensions"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-1.2"
+      - "compiler-warnings:-Wpedantic"
+      - "compiler-warnings:-Wgnu-*"
+      - "compiler-warnings:-W*-extension"
+      - "compiler-warnings:-W*-extensions"
+      - "compiler-warnings:-Wzero-length-array"
+      - "compiler-warnings:-Wvariadic-macros"
+      - "compiler-warnings:-Wlong-long"
+      - "compiler-warnings:-Wvla"
+      - "compiler-warnings:-Wpointer-arith"
+    note: "Depends on the compiler and its -std flag."
+  - id: "1.3"
+    title: "Nothing with undefined or critical unspecified results"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:nullPointer"
+      - "cppcheck:zerodiv"
+      - "cppcheck:integerOverflow"
+      - "cppcheck:shiftTooManyBits"
+      - "cppcheck:shiftTooManyBitsSigned"
+      - "cppcheck:shiftNegative"
+      - "cppcheck:floatConversionOverflow"
+      - "cppcheck:stringLiteralWrite"
+      - "cppcheck:va_end_missing"
+      - "cppcheck:va_list_usedBeforeStarted"
+      - "cppcheck:va_start_subsequentCalls"
+    note: "Only some kinds of undefined behaviour."
+  - id: "1.4"
+    title: "Avoid the newer features of C11"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-1.4"
+    note: "Knows keywords and bounds-checked functions, not all headers."
+  - id: "2.1"
+    title: "Every statement can be reached"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:duplicateBreak"
+      - "cppcheck:unreachableCode"
+      - "cppcheck:unreachableSwitchCase"
+  - id: "2.2"
+    title: "Remove operations that change nothing"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-2.2"
+      - "cppcheck:unreadVariable"
+      - "cppcheck:redundantAssignment"
+      - "cppcheck:redundantAssignInSwitch"
+      - "cppcheck:redundantInitialization"
+      - "cppcheck:constStatement"
+      - "compiler-warnings:-Wunused-value"
+      - "compiler-warnings:-Wunused-but-set-variable"
+  - id: "2.3"
+    title: "Delete typedefs nobody uses"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-2.3"
+      - "compiler-warnings:-Wunused-local-typedef"
+      - "compiler-warnings:-Wunused-local-typedefs"
+    note: "Needs a run on the whole project."
+  - id: "2.4"
+    title: "Delete struct and enum tags nobody uses"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-2.4"
+    note: "Needs a run on the whole project."
+  - id: "2.5"
+    title: "Delete macros nobody uses"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-2.5"
+    note: "Needs a run on the whole project."
+  - id: "2.6"
+    title: "Delete labels without a jump to them"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:unusedLabel"
+      - "cppcheck:unusedLabelSwitch"
+      - "compiler-warnings:-Wunused-label"
+  - id: "2.7"
+    title: "Delete parameters the function ignores"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-2.7"
+      - "compiler-warnings:-Wunused-parameter"
+  - id: "3.1"
+    title: "No comment openers within a comment"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-3.1"
+      - "compiler-warnings:-Wcomment"
+  - id: "3.2"
+    title: "No backslash at the end of // comments"
+    category: required
+    coverage: full
+    checks:
+      - "compiler-warnings:-Wcomment"
+  - id: "4.1"
+    title: "End octal and hex escapes clearly"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-4.1"
+  - id: "4.2"
+    title: "Do not write trigraphs"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-4.2"
+      - "compiler-warnings:-Wtrigraphs"
+    note: "The addon looks only into strings."
+  - id: "5.1"
+    title: "Long exported names differ early enough"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-5.1"
+    note: "Only variables of one file."
+  - id: "5.2"
+    title: "Long names of one scope differ early enough"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-5.2"
+  - id: "5.3"
+    title: "Inner names never cover outer ones"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:shadowVariable"
+      - "cppcheck:shadowArgument"
+      - "cppcheck:shadowFunction"
+  - id: "5.4"
+    title: "Long macro names differ early enough"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-5.4"
+  - id: "5.5"
+    title: "Macros share no names with other code"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-5.5"
+    note: "Not for functions and typedefs."
+  - id: "5.6"
+    title: "Use each typedef name only once"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-5.6"
+    note: "Compares typedefs only with each other."
+  - id: "5.7"
+    title: "Use each tag name only once"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-5.7"
+    note: "Compares tags only with each other."
+  - id: "5.8"
+    title: "Exported names have no second meaning"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-5.8"
+  - id: "5.9"
+    title: "File-local names do not repeat elsewhere"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-5.9"
+  - id: "6.1"
+    title: "Bit-fields have a suitable integer type"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-6.1"
+  - id: "6.2"
+    title: "Single-bit fields are never signed"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-6.2"
+  - id: "7.1"
+    title: "No integers in octal notation"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-7.1"
+  - id: "7.2"
+    title: "Mark unsigned constants with a U"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-7.2"
+  - id: "7.3"
+    title: "Write the long suffix in upper case"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-7.3"
+  - id: "7.4"
+    title: "Point to string literals only through const"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-7.4"
+      - "compiler-warnings:-Wwrite-strings"
+  - id: "8.1"
+    title: "Spell out the type in declarations"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.1"
+      - "compiler-warnings:-Wimplicit-int"
+  - id: "8.2"
+    title: "Prototypes list and name all parameters"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.2"
+      - "compiler-warnings:-Wstrict-prototypes"
+      - "compiler-warnings:-Wdeprecated-non-prototype"
+  - id: "8.3"
+    title: "Repeated declarations match exactly"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:funcArgOrderDifferent"
+      - "cppcheck:funcArgNamesDifferent"
+    note: "Different names only with inconclusive; see also the compile errors."
+  - id: "8.4"
+    title: "Declare exported things before defining them"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.4"
+      - "compiler-warnings:-Wmissing-prototypes"
+    note: "Only definitions in .c files."
+  - id: "8.5"
+    title: "Declare external names in one place"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.5"
+  - id: "8.6"
+    title: "Define external names exactly once"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.6"
+    note: "Several programs in one project look like one; the linker knows better."
+  - id: "8.7"
+    title: "Make static what one file alone uses"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.7"
+    note: "Needs a run on the whole project."
+  - id: "8.8"
+    title: "Repeat static on all internal declarations"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.8"
+    note: "Only variables."
+  - id: "8.9"
+    title: "Move data into its only user function"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.9"
+  - id: "8.10"
+    title: "Combine inline with static"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-8.10"
+  - id: "8.11"
+    title: "State the size of extern arrays"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-8.11"
+  - id: "8.12"
+    title: "Automatic enum values do not collide"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-8.12"
+  - id: "8.13"
+    title: "Add const to pointers used for reading"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:constParameterPointer"
+      - "cppcheck:constVariablePointer"
+      - "cppcheck:constParameterCallback"
+  - id: "8.14"
+    title: "Do without restrict"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-8.14"
+  - id: "9.1"
+    title: "Never read a variable before setting it"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:uninitvar"
+      - "cppcheck:legacyUninitvar"
+      - "cppcheck:uninitdata"
+      - "cppcheck:uninitStructMember"
+      - "compiler-warnings:-Wuninitialized"
+      - "compiler-warnings:-Wsometimes-uninitialized"
+      - "compiler-warnings:-Wmaybe-uninitialized"
+      - "compiler-warnings:-Wconditional-uninitialized"
+  - id: "9.2"
+    title: "Nest initializer braces like the data"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-9.2"
+      - "compiler-warnings:-Wmissing-braces"
+  - id: "9.3"
+    title: "Initialize all array elements or none"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-9.3"
+  - id: "9.4"
+    title: "Initialize each element a single time"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-9.4"
+      - "compiler-warnings:-Winitializer-overrides"
+      - "compiler-warnings:-Woverride-init"
+  - id: "9.5"
+    title: "Give the size with designated array initializers"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-9.5"
+  - id: "10.1"
+    title: "Operands have a kind the operator suits"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-10.1"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "10.2"
+    title: "Do only sensible arithmetic with characters"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-10.2"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "10.3"
+    title: "Assignments do not narrow or change kind"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-10.3"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "10.4"
+    title: "Both operands are of one kind"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-10.4"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "10.5"
+    title: "Casts go to a fitting kind"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-10.5"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "10.6"
+    title: "Do not widen the result of an expression"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-10.6"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "10.7"
+    title: "Do not mix wide operands with composite ones"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-10.7"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "10.8"
+    title: "No widening casts of composite expressions"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-10.8"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.1"
+    title: "Leave function pointers unconverted"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.1"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.2"
+    title: "Leave pointers to opaque structs unconverted"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.2"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.3"
+    title: "No casts between unrelated object pointers"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.3"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.4"
+    title: "Keep integers and object pointers apart"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.4"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.5"
+    title: "No way back from void pointers"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.5"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.6"
+    title: "No casts between void pointers and numbers"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.6"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.7"
+    title: "Keep object pointers away from other scalars"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.7"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.8"
+    title: "Never cast const or volatile away"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.8"
+      - "compiler-warnings:-Wincompatible-pointer-types-discards-qualifiers"
+      - "compiler-warnings:-Wdiscarded-qualifiers"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "11.9"
+    title: "Write null pointers as NULL"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-11.9"
+  - id: "12.1"
+    title: "Use parentheses to show operator order"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-12.1"
+      - "compiler-warnings:-Wparentheses"
+  - id: "12.2"
+    title: "Shift distance fits the shifted type"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-12.2"
+      - "cppcheck:shiftTooManyBits"
+      - "cppcheck:shiftNegative"
+      - "compiler-warnings:-Wshift-count-overflow"
+      - "compiler-warnings:-Wshift-count-negative"
+    note: "Only distances that are known."
+  - id: "12.3"
+    title: "Do without the comma operator"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-12.3"
+    note: "Not in parentheses, as in (a, b)."
+  - id: "12.4"
+    title: "Unsigned constant arithmetic stays in range"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-12.4"
+  - id: "12.5"
+    title: "No sizeof on array-style parameters"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:sizeofwithsilentarraypointer"
+      - "compiler-warnings:-Wsizeof-array-argument"
+  - id: "13.1"
+    title: "Initializer lists change nothing else"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-13.1"
+    note: "Calls of functions are not followed."
+  - id: "13.2"
+    title: "Results do not depend on evaluation order"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:unknownEvaluationOrder"
+      - "compiler-warnings:-Wunsequenced"
+      - "compiler-warnings:-Wsequence-point"
+  - id: "13.3"
+    title: "Keep ++ and -- away from other effects"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-13.3"
+  - id: "13.4"
+    title: "Do not reuse the value of assignments"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-13.4"
+  - id: "13.5"
+    title: "No effects right of && and logical or"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-13.5"
+    note: "Calls of functions are not followed."
+  - id: "13.6"
+    title: "Give sizeof only operands without effects"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-13.6"
+      - "compiler-warnings:-Wunevaluated-expression"
+  - id: "14.1"
+    title: "Do not count loops in floating point"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-14.1"
+  - id: "14.2"
+    title: "Keep for loops in their simple form"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-14.2"
+  - id: "14.3"
+    title: "Conditions are not always the same"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:knownConditionTrueFalse"
+      - "cppcheck:compareValueOutOfTypeRangeError"
+      - "cppcheck:unsignedLessThanZero"
+      - "cppcheck:unsignedPositive"
+      - "compiler-warnings:-Wtautological-*"
+      - "compiler-warnings:-Wtype-limits"
+  - id: "14.4"
+    title: "Test only truth values in conditions"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-14.4"
+  - id: "15.1"
+    title: "Do without goto"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-15.1"
+  - id: "15.2"
+    title: "Jump only downwards"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-15.2"
+  - id: "15.3"
+    title: "Never jump into a foreign block"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-15.3"
+  - id: "15.4"
+    title: "Leave loops early in one place only"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-15.4"
+  - id: "15.5"
+    title: "Return once, as the last statement"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-15.5"
+  - id: "15.6"
+    title: "Put braces around every body"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-15.6"
+  - id: "15.7"
+    title: "Close if-else chains with an else"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-15.7"
+  - id: "16.1"
+    title: "Keep switch statements in standard shape"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-16.1"
+  - id: "16.2"
+    title: "Place case labels directly in the switch"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-16.2"
+  - id: "16.3"
+    title: "No falling through to the next case"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-16.3"
+      - "compiler-warnings:-Wimplicit-fallthrough"
+    note: "A comment with \"fallthrough\" is accepted."
+  - id: "16.4"
+    title: "Give each switch a default"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-16.4"
+  - id: "16.5"
+    title: "Put default at either end"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-16.5"
+  - id: "16.6"
+    title: "No switch with fewer than two branches"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-16.6"
+  - id: "16.7"
+    title: "Never switch on a truth value"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-16.7"
+      - "compiler-warnings:-Wswitch-bool"
+  - id: "17.1"
+    title: "Do without variable argument lists"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-17.1"
+  - id: "17.2"
+    title: "Functions do not recurse"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-17.2"
+    note: "Not through function pointers or other files."
+  - id: "17.3"
+    title: "Declare functions before calling them"
+    category: mandatory
+    coverage: full
+    checks:
+      - "compiler-warnings:-Wimplicit-function-declaration"
+      - "typecheck:-Wimplicit-function-declaration"
+    note: "From the compiler: cppcheck does not read system headers."
+  - id: "17.4"
+    title: "All paths of non-void functions return values"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:missingReturn"
+      - "compiler-warnings:-Wreturn-type"
+  - id: "17.5"
+    title: "Passed arrays are as long as declared"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:argumentSize"
+  - id: "17.6"
+    title: "No static in array parameter brackets"
+    category: mandatory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-17.6"
+  - id: "17.7"
+    title: "Do not drop results of functions"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-17.7"
+    note: "Types from system headers are unknown to cppcheck."
+  - id: "17.8"
+    title: "Treat parameters as read-only"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-17.8"
+    note: "Not through pointers to them."
+  - id: "18.1"
+    title: "Calculated pointers stay within their array"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:arrayIndexOutOfBounds"
+      - "cppcheck:arrayIndexOutOfBoundsCond"
+      - "cppcheck:pointerOutOfBounds"
+      - "cppcheck:pointerOutOfBoundsCond"
+      - "cppcheck:negativeIndex"
+      - "compiler-warnings:-Warray-bounds"
+  - id: "18.2"
+    title: "Subtract only pointers into one array"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:subtractPointers"
+  - id: "18.3"
+    title: "Order only pointers into one object"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:comparePointers"
+  - id: "18.4"
+    title: "Index arrays instead of adding to pointers"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-18.4"
+  - id: "18.5"
+    title: "At most two levels of pointers"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-18.5"
+    note: "Only variables; typedefs are not resolved."
+  - id: "18.6"
+    title: "No address outlives its variable"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:danglingLifetime"
+      - "cppcheck:returnDanglingLifetime"
+      - "cppcheck:invalidLifetime"
+      - "cppcheck:autoVariables"
+      - "compiler-warnings:-Wreturn-stack-address"
+      - "compiler-warnings:-Wreturn-local-addr"
+      - "compiler-warnings:-Wdangling-pointer"
+  - id: "18.7"
+    title: "No structs with an open-ended array"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-18.7"
+  - id: "18.8"
+    title: "Array sizes are known when compiling"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-18.8"
+      - "compiler-warnings:-Wvla"
+      - "compiler-warnings:-Wvla-extension"
+  - id: "19.1"
+    title: "Never copy between overlapping objects"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:overlappingWriteUnion"
+      - "cppcheck:overlappingWriteFunction"
+  - id: "19.2"
+    title: "Do without unions"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-19.2"
+  - id: "20.1"
+    title: "Includes come first in a file"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.1"
+  - id: "20.2"
+    title: "No odd characters in header names"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.2"
+  - id: "20.3"
+    title: "Includes name a header in proper quotes"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.3"
+  - id: "20.4"
+    title: "Never redefine keywords as macros"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.4"
+      - "compiler-warnings:-Wkeyword-macro"
+  - id: "20.5"
+    title: "Do without undef"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-20.5"
+  - id: "20.6"
+    title: "No directives inside of macro arguments"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:directiveAsMacroParameter"
+      - "compiler-warnings:-Wembedded-directive"
+  - id: "20.7"
+    title: "Put parentheses around macro parameters"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.7"
+  - id: "20.8"
+    title: "Preprocessor conditions are zero or one"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.8"
+  - id: "20.9"
+    title: "Preprocessor conditions use only defined names"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.9"
+      - "compiler-warnings:-Wundef"
+  - id: "20.10"
+    title: "No stringizing or pasting in macros"
+    category: advisory
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-20.10"
+  - id: "20.11"
+    title: "Never paste right after stringizing"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.11"
+  - id: "20.12"
+    title: "Do not mix pasting with plain parameter use"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.12"
+  - id: "20.13"
+    title: "Lines with a leading # are real directives"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.13"
+  - id: "20.14"
+    title: "Conditional blocks end where they began"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-20.14"
+    note: "Means the same file."
+  - id: "21.1"
+    title: "Leave reserved names to the implementation"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.1"
+  - id: "21.2"
+    title: "Do not declare names of the library"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.2"
+  - id: "21.3"
+    title: "Do without malloc and its relatives"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.3"
+    note: "Only direct calls, not pointers to these functions."
+  - id: "21.4"
+    title: "Do without long jumps"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-21.4"
+  - id: "21.5"
+    title: "Do without signals"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-21.5"
+  - id: "21.6"
+    title: "No input or output through the library"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.6"
+    note: "Only direct calls, not pointers to these functions."
+  - id: "21.7"
+    title: "Convert text without the ato functions"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.7"
+    note: "Only direct calls, not pointers to these functions."
+  - id: "21.8"
+    title: "Do not end or query the process environment"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.8"
+    note: "Only direct calls, not pointers to these functions."
+  - id: "21.9"
+    title: "No sorting or searching by the library"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-21.9"
+  - id: "21.10"
+    title: "Do without library clocks and dates"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-21.10"
+  - id: "21.11"
+    title: "Do without type-generic math"
+    category: required
+    coverage: full
+    checks:
+      - "cppcheck:misra-c2012-21.11"
+  - id: "21.12"
+    title: "Leave floating-point exception flags alone"
+    category: advisory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.12"
+  - id: "21.13"
+    title: "Classify only values that ctype functions accept"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:invalidFunctionArg"
+    note: "Only values that cppcheck can prove."
+  - id: "21.14"
+    title: "Do not memcmp text"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.14"
+  - id: "21.15"
+    title: "Memory functions get matching pointer types"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.15"
+  - id: "21.16"
+    title: "Use memcmp only on plain integer data"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.16"
+  - id: "21.17"
+    title: "String functions stay inside their buffers"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:bufferAccessOutOfBounds"
+      - "compiler-warnings:-Wfortify-source"
+      - "compiler-warnings:-Wstringop-overflow"
+    note: "Only sizes that cppcheck can prove."
+  - id: "21.18"
+    title: "Length arguments fit the buffers"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:bufferAccessOutOfBounds"
+      - "cppcheck:negativeMemoryAllocationSize"
+      - "compiler-warnings:-Wfortify-source"
+      - "compiler-warnings:-Wstringop-overflow"
+    note: "Only sizes that cppcheck can prove."
+  - id: "21.19"
+    title: "Library-owned strings are read-only"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.19"
+  - id: "21.20"
+    title: "Library-owned results expire at the next call"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.20"
+    note: "Only within one block."
+  - id: "21.21"
+    title: "Start no commands through the shell"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-21.21"
+    note: "Only direct calls, not pointers to these functions."
+  - id: "22.1"
+    title: "Release what the library handed out"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:memleak"
+      - "cppcheck:resourceLeak"
+      - "cppcheck:memleakOnRealloc"
+      - "cppcheck:leakReturnValNotUsed"
+      - "cppcheck:leakNoVarFunctionCall"
+  - id: "22.2"
+    title: "Free only memory that was allocated"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:autovarInvalidDeallocation"
+      - "cppcheck:invalidFree"
+      - "cppcheck:doubleFree"
+      - "cppcheck:mismatchAllocDealloc"
+      - "compiler-warnings:-Wfree-nonheap-object"
+  - id: "22.3"
+    title: "Do not open a file twice for writing"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:incompatibleFileOpen"
+  - id: "22.4"
+    title: "Never write to files opened for reading"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:writeReadOnlyFile"
+  - id: "22.5"
+    title: "Never look inside a FILE object"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-22.5"
+    note: "The addon also takes a FILE ** for a FILE *."
+  - id: "22.6"
+    title: "Forget file handles after closing"
+    category: mandatory
+    coverage: partial
+    checks:
+      - "cppcheck:useClosedFile"
+  - id: "22.7"
+    title: "Test for EOF before narrowing the value"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-22.7"
+  - id: "22.8"
+    title: "Clear errno ahead of functions that set it"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-22.8"
+  - id: "22.9"
+    title: "Look at errno after functions that set it"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-22.9"
+  - id: "22.10"
+    title: "Look at errno only after such functions"
+    category: required
+    coverage: partial
+    checks:
+      - "cppcheck:misra-c2012-22.10"

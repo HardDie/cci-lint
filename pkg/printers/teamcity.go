@@ -48,7 +48,7 @@ func PrintTeamCity(w io.Writer, issues []result.Issue, info ToolInfo) error {
 		}
 
 		_, err := fmt.Fprintf(w, "##teamcity[inspection typeId='%s' message='%s' file='%s'%s SEVERITY='%s']\n",
-			id, teamCityValue(i.Text, teamCityLargeLimit), teamCityValue(checkstylePath(i.Pos.Filename), teamCityLargeLimit),
+			id, teamCityValue(i.TextWithRules(), teamCityLargeLimit), teamCityValue(checkstylePath(i.Pos.Filename), teamCityLargeLimit),
 			line, teamCitySeverity(i.Severity))
 		if err != nil {
 			return err

@@ -1,0 +1,120 @@
+# Linux kernel coding style, see docs/architecture/011-coding-standard-presets.md.
+# https://www.kernel.org/doc/html/latest/process/coding-style.html
+#
+# clang-tidy needs the flags of the kernel build: "make LLVM=1 defconfig all compile_commands.json".
+# The checkpatch linter runs scripts/checkpatch.pl of a kernel tree. It is off here, because it needs
+# Perl and the script; add it to linters.enable.
+version: "1"
+
+run:
+  macros:
+    # The parser ignores attributes such as __init and __user by itself, but not these.
+    known:
+      - ____cacheline_aligned
+      - ____cacheline_aligned_in_smp
+      - ____cacheline_internodealigned_in_smp
+  fallback:
+    c-std: gnu11
+
+linters:
+  enable:
+    - clang-tidy
+    - comment-style
+    - function-length
+    - line-length
+    - local-vars
+    - macro-style
+    - nesting-depth
+    - typedef-style
+    - whitespace
+  settings:
+    clang-tidy:
+      checks:
+        - readability-identifier-naming
+      check-options:
+        # Without mixed case there is no Hungarian notation either. Names may start with "_".
+        readability-identifier-naming.FunctionCase: lower_case
+        readability-identifier-naming.FunctionIgnoredRegexp: &lower ^_+[a-z0-9_]*$
+        readability-identifier-naming.VariableCase: lower_case
+        readability-identifier-naming.VariableIgnoredRegexp: *lower
+        readability-identifier-naming.ParameterCase: lower_case
+        readability-identifier-naming.ParameterIgnoredRegexp: *lower
+        readability-identifier-naming.MemberCase: lower_case
+        readability-identifier-naming.MemberIgnoredRegexp: *lower
+        readability-identifier-naming.StructCase: lower_case
+        readability-identifier-naming.StructIgnoredRegexp: *lower
+        readability-identifier-naming.UnionCase: lower_case
+        readability-identifier-naming.UnionIgnoredRegexp: *lower
+        readability-identifier-naming.EnumCase: lower_case
+        readability-identifier-naming.EnumIgnoredRegexp: *lower
+        readability-identifier-naming.TypedefCase: lower_case
+        readability-identifier-naming.TypedefIgnoredRegexp: *lower
+        # The kernel has many enum constants in lower case.
+        readability-identifier-naming.EnumConstantCase: UPPER_CASE
+        readability-identifier-naming.EnumConstantIgnoredRegexp: &any ^(_+[A-Z0-9_]*|_*[a-z][a-z0-9_]*)$
+        # Macros like functions may be in lower case; the check does not know which ones these are.
+        readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+        readability-identifier-naming.MacroDefinitionIgnoredRegexp: *any
+    comment-style:
+      block: kernel
+    function-length:
+      # Two screens of 24 lines.
+      lines: 48
+      statements: 0
+    line-length:
+      max: 80
+      tab-width: 8
+    local-vars:
+      max: 10
+    macro-style:
+      do-while: true
+    nesting-depth:
+      # Three levels of indentation: the function body is the first one.
+      max: 2
+    typedef-style:
+      forbid: [struct, union, enum, pointer]
+    whitespace:
+      # The guide says nothing about blank lines at braces.
+      block-edges: false
+  exclusions:
+    rules:
+      # Strings that the user sees are never split, so that grep finds them.
+      - linters: [line-length]
+        source: '"[;,)]*\s*\\?$'
+      # Includes, URLs and single words can't be split.
+      - linters: [line-length]
+        source: ^\s*#\s*include\b|://|^\s*(/?\*+\s*|//+\s*)?\S+$
+      # Many files line up comments and assignments with tabs, which clang-format does not keep.
+      - linters: [clang-format]
+        source: \S\t+(/\*.*\*/$|[-+|&]?=\s)
+
+formatters:
+  enable: [clang-format]
+  settings:
+    clang-format:
+      # Written from the text of the guide. The .clang-format of the kernel wins where it exists.
+      fallback-style: >-
+        {
+        BasedOnStyle: LLVM,
+        UseTab: Always, TabWidth: 8, IndentWidth: 8, ContinuationIndentWidth: 8, ColumnLimit: 80,
+        IndentCaseLabels: false, IndentGotoLabels: false,
+        BreakBeforeBraces: Linux, Cpp11BracedListStyle: false,
+        AllowShortFunctionsOnASingleLine: None, AllowShortIfStatementsOnASingleLine: Never,
+        AllowShortLoopsOnASingleLine: false, AllowShortBlocksOnASingleLine: Never,
+        AllowShortCaseLabelsOnASingleLine: false, AllowShortEnumsOnASingleLine: false,
+        PointerAlignment: Right, SpaceAfterCStyleCast: false, BitFieldColonSpacing: None,
+        SpaceBeforeParens: ControlStatementsExceptControlMacros,
+        ForEachMacros: [
+        list_for_each, list_for_each_safe, list_for_each_entry, list_for_each_entry_safe,
+        list_for_each_entry_reverse, list_for_each_entry_continue, list_for_each_entry_rcu,
+        hlist_for_each_entry, hlist_for_each_entry_safe, hlist_for_each_entry_rcu,
+        llist_for_each_entry, llist_for_each_entry_safe, hash_for_each, hash_for_each_possible,
+        rbtree_postorder_for_each_entry_safe, xa_for_each, idr_for_each_entry,
+        for_each_cpu, for_each_possible_cpu, for_each_online_cpu, for_each_present_cpu,
+        for_each_node, for_each_online_node, for_each_set_bit, for_each_clear_bit, for_each_sg,
+        for_each_process, for_each_thread, for_each_child_of_node, for_each_available_child_of_node,
+        for_each_compatible_node, for_each_pci_dev, for_each_netdev, for_each_netdev_rcu
+        ],
+        BreakStringLiterals: false, SkipMacroDefinitionBody: true, MaxEmptyLinesToKeep: 1,
+        AlignTrailingComments: {Kind: Leave}, PenaltyBreakAssignment: 60, SortIncludes: Never, ReflowComments: Never
+        }

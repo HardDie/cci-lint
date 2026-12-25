@@ -9,6 +9,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/printers"
 	"github.com/HardDie/cci-lint/pkg/result"
+	"github.com/HardDie/cci-lint/pkg/standards"
 )
 
 // report writes what "run" found, and its statistics.
@@ -39,8 +40,8 @@ func (r *report) print(issues []result.Issue) error {
 	return nil
 }
 
-func toolInfo(version string, enabled []*linter.Config) printers.ToolInfo {
-	info := printers.ToolInfo{Version: version}
+func toolInfo(version string, enabled []*linter.Config, active []*standards.Standard) printers.ToolInfo {
+	info := printers.ToolInfo{Version: version, Standards: active}
 	for _, lc := range enabled {
 		info.Linters = append(info.Linters, printers.LinterInfo{Name: lc.Name(), Desc: lc.Linter.Desc(), URL: lc.URL})
 	}

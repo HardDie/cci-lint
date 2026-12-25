@@ -47,7 +47,7 @@ func TestPresets_Unknown(t *testing.T) {
 	require.ErrorContains(t, err, "/presets/0")
 
 	_, err = expandPresets(map[string]any{"presets": []any{"nope"}})
-	require.ErrorContains(t, err, `unknown preset "nope", want one of google, idtech`)
+	require.ErrorContains(t, err, `unknown preset "nope", want one of cert-c, cert-c-recommendations, google`)
 }
 
 func TestPresets_Alone(t *testing.T) {
@@ -78,6 +78,36 @@ func TestPresets_Google(t *testing.T) {
 	assert.True(t, cfg.Linters.Settings.FloatLiteral.Digits)
 	assert.Equal(t, "Google", cfg.Formatters.Settings.ClangFormat.FallbackStyle)
 	assert.Equal(t, []string{"windows"}, cfg.Run.Macros.Sets)
+}
+
+func TestPresets_LinuxKernel(t *testing.T) {
+	const naming = "readability-identifier-naming."
+
+	cfg := load(t, ".cci-lint.yml", "version: \"1\"\npresets: [linux-kernel]\n")
+	settings := cfg.Linters.Settings
+
+	assert.Equal(t, "gnu11", cfg.Run.Fallback.CStd)
+	assert.Contains(t, cfg.Run.Macros.Known, "____cacheline_aligned")
+	assert.NotContains(t, cfg.Linters.Enable, "checkpatch")
+	assert.Equal(t, 80, settings.LineLength.Max)
+	assert.Equal(t, 8, settings.LineLength.TabWidth)
+	assert.Equal(t, 10, settings.LocalVars.Max)
+	assert.Equal(t, 2, settings.NestingDepth.Max)
+	assert.Equal(t, 48, settings.FunctionLength.Lines)
+	assert.Zero(t, settings.FunctionLength.Statements)
+	assert.Equal(t, []string{"struct", "union", "enum", "pointer"}, settings.TypedefStyle.Forbid)
+	assert.True(t, settings.MacroStyle.DoWhile)
+	assert.Equal(t, "kernel", settings.CommentStyle.Block)
+	assert.False(t, settings.Whitespace.BlockEdges)
+	assert.True(t, settings.Whitespace.Trailing)
+
+	// Only the naming check comes on top of the default ones.
+	assert.Equal(t, []string{"readability-identifier-naming"}, settings.ClangTidy.Checks)
+	assert.Equal(t, "lower_case", settings.ClangTidy.CheckOptions[naming+"FunctionCase"])
+	assert.Equal(t, "UPPER_CASE", settings.ClangTidy.CheckOptions[naming+"MacroDefinitionCase"])
+
+	assert.Equal(t, "file", cfg.Formatters.Settings.ClangFormat.Style)
+	assert.Contains(t, cfg.Formatters.Settings.ClangFormat.FallbackStyle, "BreakBeforeBraces: Linux")
 }
 
 func TestPresets_Several(t *testing.T) {

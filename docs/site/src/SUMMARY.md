@@ -8,6 +8,8 @@
 - [Linters](linters.md)
 - [Configuration](configuration.md)
   - [Reference](reference.md)
+- [Coding standards](standards.md)
+  - [Rules](standards-coverage.md)
 - [Plugins](plugins.md)
 - [Silence issues](silence-issues.md)
 - [Only new code](new-code.md)

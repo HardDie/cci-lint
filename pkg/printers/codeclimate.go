@@ -33,6 +33,7 @@ type codeClimateLines struct {
 
 // codeClimateKey is what makes an issue the same one in two reports.
 // The line is not part of it: it moves with every edit above.
+// Nor are the rules of standards: they change with the presets and the coverage maps.
 type codeClimateKey struct {
 	linter, path, text string
 }
@@ -53,7 +54,7 @@ func PrintCodeClimate(w io.Writer, issues []result.Issue) error {
 
 		entries = append(entries, codeClimateIssue{
 			// GitLab shows only the description, so it has the linter too, as in golangci-lint.
-			Description: issue.FromLinter + ": " + issue.Text,
+			Description: issue.FromLinter + ": " + issue.TextWithRules(),
 			CheckName:   issue.FromLinter,
 			Severity:    codeClimateSeverity(issue.Severity),
 			Fingerprint: codeClimateFingerprint(key, seen[key]),

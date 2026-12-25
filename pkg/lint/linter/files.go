@@ -54,7 +54,7 @@ func (lc *Context) Reportable(issues []result.Issue) []result.Issue {
 
 	var (
 		res   []result.Issue
-		seen  = map[result.Issue]bool{}
+		seen  = map[issueKey]bool{}
 		known = map[string]location{} // by reported name
 	)
 
@@ -78,8 +78,7 @@ func (lc *Context) Reportable(issues []result.Issue) []result.Issue {
 
 		issue.Pos.Filename = file
 
-		key := issue
-		key.Fix = nil // the same fix again is another pointer
+		key := issueKey{issue.FromLinter, issue.Text, issue.Severity, issue.Pos}
 
 		if !seen[key] {
 			seen[key] = true
@@ -88,6 +87,12 @@ func (lc *Context) Reportable(issues []result.Issue) []result.Issue {
 	}
 
 	return res
+}
+
+// issueKey leaves out the fix: the same one again is another pointer.
+type issueKey struct {
+	linter, text, severity string
+	pos                    result.Position
 }
 
 // location is the name of a reported file in lc.Files and in lc.Mains, "" if it is not there.

@@ -18,7 +18,7 @@
 | Package | Role |
 |---|---|
 | `cmd/cci-lint` | `main` with the ldflags variables; calls `commands.Main`, which hands over to `ccwrap.RunShim` when called under a compiler name and fills version info |
-| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `custom`, `cache status`, `cache clean`, `version`, `doctor`, `fmt`, `formatters`, `compdb detect`, `merge`, `synth`, `wrap`; hidden `debug parse` |
+| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `custom`, `cache status`, `cache clean`, `standards list`, `standards coverage`, `version`, `doctor`, `fmt`, `formatters`, `compdb detect`, `merge`, `synth`, `wrap`; hidden `debug parse` |
 | `pkg/config` | config structs, loader, schema validation |
 | `jsonschema` | embedded `cci-lint.jsonschema.json` |
 | `pkg/lint/linter` | `Linter` interface, `Context`, registry entry `Config` |
@@ -42,6 +42,7 @@
 | `pkg/ccflags` | the compiler calls of a file: `Resolver.ForFile` (database, then includer, then fallback), `Fallback.Entry` (a complete `compdb.Entry` from `run.fallback`) |
 | `pkg/compdb` | reads `compile_commands.json`: `Find` (auto-discovery), `Load`, `Database.Lookup` (entries of a file), `Database.Includer` (an entry whose file includes a header), `Entry.ForHeader` (that entry rewritten for the header), `Entry.ForCheck` (without flags that write files), `DepScanner` (all files that a call reads, for the cache); writes it: `Merge`, `ReadFragments` (clang `-MJ` output), `Write` (atomic) |
 | `pkg/tools` | external tools: `Manifest` (embedded `manifest.json`), `Store` (cache, download, verify, unpack), `FindSystem`/`FindPath` (tools on the machine), `Resolver` (config to a usable `Program`; used by `doctor` and `run`) |
+| `pkg/standards` | coverage maps of coding standards, and which rules an issue is about |
 | `pkg/plugin` | where Go modules register linters: `Register`, `DecodeSettings` |
 | `pkg/cclinters/processplugin` | linters that are programs: JSON on stdin and stdout; see [Process Plugins](Process-Plugins) |
 | `pkg/customcci` | `cci-lint custom`: reads `.custom-cci.yml`, generates a module and builds it; see [Module Plugins](Module-Plugins) |

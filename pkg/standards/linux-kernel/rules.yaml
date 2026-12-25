@@ -1,0 +1,267 @@
+# Coverage map, see docs/architecture/011-coding-standard-presets.md. Titles are our own words.
+#
+# The guide does not number its rules. An ID is the number of the chapter or section, such as 3.1,
+# and a letter in the order of the text. Letters stay as they are: append new rules of a chapter.
+#
+# clang-format does not say which rule a line breaks. Its issues name only rule 9, about such tools.
+# In the same way issues of names have only rule 4a.
+#
+# The preset does not enable checkpatch, so it does not count as coverage: its message types label the
+# rules that other linters check too, and the notes name the ones for the rest.
+name: linux-kernel
+title: Linux kernel coding style
+label: Linux
+organization: The Linux kernel project
+version: ""
+url: https://www.kernel.org/doc/html/latest/process/coding-style.html
+presets: [linux-kernel]
+rules:
+  - id: 1a
+    title: Indent with tabs of 8 columns, case labels level with their switch, one statement per line
+    category: style
+    coverage: partial
+    checks: [clang-format, "checkpatch:CODE_INDENT", "checkpatch:SWITCH_CASE_INDENT_LEVEL", "checkpatch:TRAILING_STATEMENTS"]
+    unlabelled: [clang-format]
+    note: Bodies of macros are not checked.
+  - id: 1b
+    title: At most three levels of indentation
+    category: style
+    coverage: partial
+    checks: [nesting-depth, "checkpatch:DEEP_INDENTATION"]
+    note: Counts control statements, not tabs.
+  - id: 1c
+    title: No comma operator in place of braces, one assignment per statement
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (SUSPECT_COMMA_SEMICOLON, MULTIPLE_ASSIGNMENTS).
+  - id: 2a
+    title: Lines of at most 80 columns, broken into sensible parts
+    category: style
+    coverage: partial
+    checks: [line-length, clang-format, "checkpatch:LONG_LINE*"]
+    unlabelled: [clang-format]
+    note: Lines that end with a string or can't be split may be longer.
+  - id: 2b
+    title: Messages for the user stay on one line
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (SPLIT_STRING).
+  - id: 3a
+    title: Opening brace at the end of the line, for functions on a line of its own
+    category: style
+    coverage: partial
+    checks: [clang-format, "checkpatch:OPEN_BRACE", "checkpatch:ELSE_AFTER_BRACE", "checkpatch:WHILE_AFTER_BRACE"]
+    unlabelled: [clang-format]
+    note: Bodies of macros are not checked.
+  - id: 3b
+    title: Braces only where a branch or a loop has more than one simple statement
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (BRACES).
+  - id: 3.1a
+    title: Spaces after keywords and around binary operators, none inside of parentheses; "*" next to the name
+    category: style
+    coverage: partial
+    checks: [clang-format, "checkpatch:SPACING", "checkpatch:POINTER_LOCATION", "checkpatch:BRACKET_SPACE"]
+    unlabelled: [clang-format]
+    note: Bodies of macros are not checked.
+  - id: 3.1b
+    title: No white space at the end of a line
+    category: style
+    coverage: full
+    checks: [whitespace, "checkpatch:TRAILING_WHITESPACE"]
+  - id: 4a
+    title: Names in lower case with underscores, no type in the name
+    category: style
+    coverage: partial
+    checks: ["clang-tidy:readability-identifier-naming", "checkpatch:CAMELCASE"]
+    note: Finds capital letters. A type in lower case, as in "psz_name", needs a review.
+  - id: 4b
+    title: Global names describe what they stand for, local names are short
+    category: style
+    coverage: none
+  - id: 4c
+    title: Inclusive words for roles and for lists that allow or deny
+    category: style
+    coverage: none
+  - id: 5a
+    title: No typedef for structures and pointers
+    category: style
+    coverage: partial
+    checks: [typedef-style, "checkpatch:NEW_TYPEDEFS"]
+    note: Whether a type is opaque, and so an exception, needs a review.
+  - id: 5b
+    title: A typedef for an integer needs a reason
+    category: style
+    coverage: none
+    note: The checkpatch linter finds new typedefs (NEW_TYPEDEFS).
+  - id: 6a
+    title: Short functions that do one thing
+    category: style
+    coverage: partial
+    checks: [function-length]
+    note: Counts lines. Simple long functions, such as one big switch, are allowed by the guide.
+  - id: 6b
+    title: At most 10 local variables
+    category: style
+    coverage: partial
+    checks: [local-vars]
+  - id: 6c
+    title: One blank line between functions, the export right after the function
+    category: style
+    coverage: partial
+    checks: [clang-format, "checkpatch:LINE_SPACING", "checkpatch:EXPORT_SYMBOL"]
+    unlabelled: [clang-format]
+    note: Finds only too many blank lines.
+  - id: 6.1a
+    title: Prototypes name their parameters
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (FUNCTION_ARGUMENTS).
+  - id: 6.1b
+    title: No extern in declarations of functions
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (AVOID_EXTERNS).
+  - id: 6.1c
+    title: Regular order of attributes, return type, name and parameters
+    category: style
+    coverage: none
+  - id: 7a
+    title: One exit with goto where there is something to clean up, a direct return elsewhere
+    category: style
+    coverage: none
+  - id: 7b
+    title: Labels say what the code after them does
+    category: style
+    coverage: none
+  - id: 8a
+    title: Form of comments with several lines
+    category: style
+    coverage: partial
+    checks: [comment-style, "checkpatch:BLOCK_COMMENT_STYLE"]
+  - id: 8b
+    title: Comments say what the code does and why, not how
+    category: style
+    coverage: none
+  - id: 8c
+    title: One declaration of data per line, with room for a comment
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (MULTIPLE_DECLARATION).
+  - id: 8d
+    title: Comments of API functions in the kernel-doc format
+    category: style
+    coverage: none
+    note: The kernel-doc script of the kernel checks them.
+  - id: "9"
+    title: Layout as a tool such as clang-format makes it
+    category: style
+    coverage: partial
+    checks: [clang-format]
+    note: Bodies of macros are not checked. The style file of the project wins over the one of the preset.
+  - id: "10"
+    title: Form of Kconfig files
+    category: style
+    coverage: none
+    note: cci-lint reads only C and C++ files.
+  - id: "11"
+    title: Reference counts for data that other threads can find
+    category: style
+    coverage: none
+  - id: 12a
+    title: Constants in macros and enums are in upper case
+    category: style
+    coverage: partial
+    checks: ["clang-tidy:readability-identifier-naming"]
+    unlabelled: ["clang-tidy:readability-identifier-naming"]
+    note: Finds mixed case. Names all in lower case are accepted, as macros like functions may have them.
+  - id: 12b
+    title: Enums for related constants
+    category: style
+    coverage: none
+  - id: 12c
+    title: Inline functions rather than macros like functions
+    category: style
+    coverage: none
+    note: The checkpatch linter finds unused parameters (MACRO_ARG_UNUSED).
+  - id: 12d
+    title: Macros with several statements have a do-while block
+    category: style
+    coverage: partial
+    checks: [macro-style, "checkpatch:MULTISTATEMENT_MACRO_USE_DO_WHILE"]
+  - id: 12e
+    title: Macros do not leave the function that uses them
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (MACRO_WITH_FLOW_CONTROL).
+  - id: 12f
+    title: Macros use no outer local variables, are not assigned to, and avoid clashes of names
+    category: style
+    coverage: none
+  - id: 12g
+    title: Parentheses around expressions in macros and their parameters
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (COMPLEX_MACRO, MACRO_ARG_PRECEDENCE).
+  - id: 13a
+    title: Clear kernel messages without spelling mistakes
+    category: style
+    coverage: none
+  - id: 13b
+    title: Messages through the helpers for devices and log levels
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (PREFER_DEV_LEVEL, PREFER_PR_LEVEL).
+  - id: 14a
+    title: Allocation sizes come from the variable, arrays through the helpers for arrays
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (ALLOC_SIZEOF_STRUCT, ALLOC_WITH_MULTIPLY).
+  - id: 14b
+    title: No cast of the result of an allocation, no message of its own when it fails
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (UNNECESSARY_CASTS, OOM_MESSAGE).
+  - id: "15"
+    title: Inline only for functions of about three lines
+    category: style
+    coverage: none
+  - id: "16"
+    title: Actions return an error code, predicates a boolean
+    category: style
+    coverage: none
+  - id: "17"
+    title: Values of bool are true and false; no bool where the layout of a structure matters
+    category: style
+    coverage: none
+  - id: "18"
+    title: Macros of the kernel headers rather than own ones
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (ARRAY_SIZE, MINMAX).
+  - id: "19"
+    title: No settings of editors in source files
+    category: style
+    coverage: none
+  - id: "20"
+    title: Inline assembly only where C can't do it, one instruction per line
+    category: style
+    coverage: none
+  - id: 21a
+    title: Conditional compilation in headers rather than in sources, and around whole functions
+    category: style
+    coverage: none
+  - id: 21b
+    title: A comment with the condition after the end of a long conditional block
+    category: style
+    coverage: none
+  - id: 22a
+    title: No new code that stops the kernel
+    category: style
+    coverage: none
+    note: The checkpatch linter finds some (AVOID_BUG).
+  - id: 22b
+    title: Warnings that fire once, and only for what should never happen
+    category: style
+    coverage: none

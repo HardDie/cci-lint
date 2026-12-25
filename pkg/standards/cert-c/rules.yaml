@@ -1,0 +1,1834 @@
+# Coverage map, see docs/architecture/011-coding-standard-presets.md. Titles are our own words.
+#
+# The rules and recommendations are those of the site, with the POSIX and Windows sections.
+# clang-tidy: both the cert-* alias and the check behind it are named. Where the check reports more
+# than the rule wants, only the alias counts: cert-arr39-c, cert-dcl16-c, cert-err33-c, cert-int09-c, cert-msc33-c.
+# A flag stands under compiler-warnings, and also under typecheck if new compilers make it an error.
+name: cert-c
+title: SEI CERT C Coding Standard, 2016 Edition
+label: CERT
+organization: Software Engineering Institute, Carnegie Mellon University
+version: "2016"
+url: https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/
+presets: [cert-c, cert-c-recommendations]
+rules:
+  - id: ARR30-C
+    title: Pointers and indexes stay inside their array
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.ArrayBound
+      - cppcheck:arrayIndexOutOfBounds*
+      - cppcheck:arrayIndexThenCheck
+      - cppcheck:negativeIndex
+      - cppcheck:pointerOutOfBounds*
+      - compiler-warnings:-Warray-bounds*
+  - id: ARR32-C
+    title: The size of a variable length array is positive and not too big
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-core.VLASize
+      - cppcheck:negativeArraySize
+  - id: ARR36-C
+    title: Only pointers into the same array are subtracted or ordered
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.PointerSub
+      - cppcheck:comparePointers
+      - cppcheck:subtractPointers
+  - id: ARR37-C
+    title: No pointer arithmetic on a single object
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:objectIndex
+    note: Only an access past the object is found, not the arithmetic itself.
+  - id: ARR38-C
+    title: Sizes and pointers given to library functions fit the buffers
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.StdCLibraryFunctions
+      - cppcheck:argumentSize
+      - cppcheck:bufferAccessOutOfBounds
+      - compiler-warnings:-Wbuiltin-memcpy-chk-size
+      - compiler-warnings:-Wfortify-source
+      - compiler-warnings:-Wsizeof-pointer-memaccess
+      - compiler-warnings:-Wstringop-overflow*
+      - compiler-warnings:-Wstringop-overread
+  - id: ARR39-C
+    title: Offsets in bytes are not added to typed pointers
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-arr39-c
+    note: bugprone-sizeof-expression is wider, so it does not count.
+  - id: CON30-C
+    title: Thread-specific storage is freed
+    category: rule
+    coverage: none
+  - id: CON31-C
+    title: A locked mutex is not destroyed
+    category: rule
+    coverage: none
+  - id: CON32-C
+    title: Neighboring bit-fields are not shared between threads without a lock
+    category: rule
+    coverage: none
+  - id: CON33-C
+    title: Threads do not call library functions that share hidden state
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:concurrency-mt-unsafe
+      - cppcheck:localtimeCalled
+      - cppcheck:strtokCalled
+    note: Every call is reported, also in programs with one thread.
+  - id: CON34-C
+    title: Threads only share objects that live long enough
+    category: rule
+    coverage: none
+  - id: CON35-C
+    title: Several mutexes are always locked in the same order
+    category: rule
+    coverage: none
+  - id: CON36-C
+    title: Waits on condition variables are in a loop that tests the condition
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-con36-c
+      - clang-tidy:bugprone-spuriously-wake-up-functions
+  - id: CON37-C
+    title: Programs with threads do not use signal()
+    category: rule
+    coverage: none
+    note: To find the calls, name signal in the settings of banned-api.
+  - id: CON38-C
+    title: The right waiting threads are woken up
+    category: rule
+    coverage: none
+  - id: CON39-C
+    title: A thread is joined or detached only once
+    category: rule
+    coverage: none
+  - id: CON40-C
+    title: An atomic variable occurs once per expression
+    category: rule
+    coverage: none
+  - id: CON41-C
+    title: Weak compare-and-exchange is in a loop
+    category: rule
+    coverage: none
+  - id: CON43-C
+    title: No data races
+    category: rule
+    coverage: none
+    note: Needs ThreadSanitizer or a review.
+  - id: DCL30-C
+    title: No pointer outlives the object that it points to
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-core.StackAddressEscape
+      - cppcheck:autoVariables
+      - cppcheck:danglingLifetime
+      - cppcheck:danglingTemporaryLifetime
+      - cppcheck:invalidLifetime
+      - cppcheck:returnDanglingLifetime
+      - compiler-warnings:-Wdangling-pointer*
+      - compiler-warnings:-Wreturn-local-addr
+      - compiler-warnings:-Wreturn-stack-address
+  - id: DCL31-C
+    title: Functions and types are declared before use
+    category: rule
+    coverage: full
+    checks:
+      - compiler-warnings:-Wimplicit-function-declaration
+      - typecheck:-Wimplicit-function-declaration
+      - compiler-warnings:-Wimplicit-int
+      - typecheck:-Wimplicit-int
+  - id: DCL36-C
+    title: All declarations of a name agree on its linkage
+    category: rule
+    coverage: none
+    note: Compilers refuse most violations; the error has no ID.
+  - id: DCL37-C
+    title: Names reserved for the implementation are not declared
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-dcl37-c
+      - clang-tidy:bugprone-reserved-identifier
+    note: Names of library functions and macros are not found.
+  - id: DCL38-C
+    title: Flexible array members are written as []
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wzero-length-array
+    note: gcc reports arrays of size 0 with -Wpedantic. Arrays of size 1 are not found.
+  - id: DCL39-C
+    title: Padding does not leak data to less trusted code
+    category: rule
+    coverage: none
+  - id: DCL40-C
+    title: Declarations in different files are compatible
+    category: rule
+    coverage: none
+    note: Compilers refuse conflicts inside of one translation unit.
+  - id: DCL41-C
+    title: No variables before the first case of a switch
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wswitch-unreachable
+    note: Only with gcc.
+  - id: DCL42-C
+    title: Functions with the unsequenced and reproducible attributes keep that promise
+    category: rule
+    coverage: none
+  - id: ENV30-C
+    title: Objects returned by getenv(), setlocale() and similar functions are not changed
+    category: rule
+    coverage: none
+  - id: ENV31-C
+    title: envp is not used after the environment has changed
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.cert.env.InvalidPtr
+  - id: ENV32-C
+    title: Exit handlers return
+    category: rule
+    coverage: none
+  - id: ENV33-C
+    title: No command processor is started
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-env33-c
+      - clang-tidy:bugprone-command-processor
+  - id: ENV34-C
+    title: Pointers from getenv() and similar functions are not kept over the next call
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.cert.env.InvalidPtr
+  - id: ERR30-C
+    title: errno is cleared before the call and read only after a failure
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.Errno
+  - id: ERR32-C
+    title: errno is not trusted where its value is indeterminate
+    category: rule
+    coverage: none
+  - id: ERR33-C
+    title: Failures of standard library functions are handled
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-err33-c
+      - compiler-warnings:-Wunused-result
+      - cppcheck:nullPointerOutOfMemory
+      - cppcheck:nullPointerOutOfResources
+    note: An ignored result is found, a wrong test of it is not.
+  - id: ERR34-C
+    title: Conversions of text to numbers report errors
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-err34-c
+      - clang-tidy:bugprone-unchecked-string-to-number-conversion
+  - id: EXP30-C
+    title: The result does not depend on an unspecified order of side effects
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:unknownEvaluationOrder
+      - compiler-warnings:-Wsequence-point
+      - compiler-warnings:-Wunsequenced
+  - id: EXP32-C
+    title: Volatile objects are only accessed as volatile
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wcast-qual
+      - compiler-warnings:-Wdiscarded-qualifiers
+      - compiler-warnings:-Wincompatible-pointer-types-discards-qualifiers
+      - typecheck:-Wincompatible-pointer-types-discards-qualifiers
+  - id: EXP33-C
+    title: Memory is initialized before it is read
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-core.CallAndMessage
+      - clang-tidy:clang-analyzer-core.UndefinedBinaryOperatorResult
+      - clang-tidy:clang-analyzer-core.uninitialized.*
+      - clang-tidy:clang-analyzer-unix.cstring.UninitializedRead
+      - cppcheck:legacyUninitvar
+      - cppcheck:uninitStructMember
+      - cppcheck:uninitdata
+      - cppcheck:uninitvar
+      - compiler-warnings:-Wmaybe-uninitialized
+      - compiler-warnings:-Wsometimes-uninitialized
+      - compiler-warnings:-Wuninitialized
+  - id: EXP34-C
+    title: Null pointers are not dereferenced
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-core.NonNullParamChecker
+      - clang-tidy:clang-analyzer-core.NullDereference
+      - clang-tidy:clang-analyzer-unix.cstring.NullArg
+      - cppcheck:nullPointer*
+      - compiler-warnings:-Wnonnull*
+      - compiler-warnings:-Wnull-dereference
+  - id: EXP35-C
+    title: Objects with temporary lifetime are not changed
+    category: rule
+    coverage: none
+  - id: EXP36-C
+    title: A cast does not raise the alignment of a pointer
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wcast-align*
+    note: gcc says nothing on targets that allow such an access.
+  - id: EXP37-C
+    title: Arguments match the parameters of the function
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wimplicit-function-declaration
+      - typecheck:-Wimplicit-function-declaration
+      - compiler-warnings:-Wincompatible-function-pointer-types
+      - typecheck:-Wincompatible-function-pointer-types
+      - compiler-warnings:-Wcast-function-type*
+      - compiler-warnings:-Wdeprecated-non-prototype
+      - compiler-warnings:-Wstrict-prototypes
+  - id: EXP39-C
+    title: Objects are not accessed through pointers of another type
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:dangerousTypeCast
+      - cppcheck:invalidPointerCast
+      - compiler-warnings:-Wstrict-aliasing*
+  - id: EXP40-C
+    title: Constant objects are not changed
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wcast-qual
+      - compiler-warnings:-Wdiscarded-qualifiers
+      - compiler-warnings:-Wincompatible-pointer-types-discards-qualifiers
+      - typecheck:-Wincompatible-pointer-types-discards-qualifiers
+  - id: EXP42-C
+    title: Structures with padding are not compared byte by byte
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-exp42-c
+      - clang-tidy:bugprone-suspicious-memory-comparison
+  - id: EXP43-C
+    title: Objects behind restrict pointers do not overlap
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:overlappingWriteFunction
+      - cppcheck:sprintfOverlappingData
+      - compiler-warnings:-Wrestrict
+  - id: EXP44-C
+    title: No side effects in operands that are not evaluated
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:sizeofCalculation
+      - compiler-warnings:-Wunevaluated-expression
+  - id: EXP45-C
+    title: Conditions do not assign
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-exp45-c
+      - clang-tidy:bugprone-assignment-in-selection-statement
+      - compiler-warnings:-Wparentheses
+  - id: EXP46-C
+    title: Bitwise operators are not used on truth values
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wbool-operation
+      - compiler-warnings:-Wlogical-not-parentheses
+  - id: EXP47-C
+    title: va_arg() reads the type that the caller passed
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-optin.core.UnconditionalVAArg
+      - compiler-warnings:-Wvarargs
+  - id: FIO30-C
+    title: Input does not become a format string
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-optin.taint.GenericTaint
+      - compiler-warnings:-Wformat-nonliteral
+      - compiler-warnings:-Wformat-security
+  - id: FIO32-C
+    title: File operations are not used on devices
+    category: rule
+    coverage: none
+  - id: FIO34-C
+    title: Characters from a file are told apart from EOF
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:checkCastIntToCharAndBack
+  - id: FIO37-C
+    title: An empty string from fgets() is expected
+    category: rule
+    coverage: none
+  - id: FIO38-C
+    title: FILE objects are not copied
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-fio38-c
+      - clang-tidy:misc-non-copyable-objects
+  - id: FIO39-C
+    title: Reads and writes of a stream have a flush or a seek between them
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.Stream
+      - cppcheck:IOWithoutPositioning
+  - id: FIO40-C
+    title: The buffer is reset after fgets() has failed
+    category: rule
+    coverage: none
+  - id: FIO41-C
+    title: The stream argument of getc() and putc() has no side effects
+    category: rule
+    coverage: none
+  - id: FIO42-C
+    title: Files are closed
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.Stream
+      - cppcheck:resourceLeak
+    note: Descriptors of open() are only followed by cppcheck.
+  - id: FIO44-C
+    title: fsetpos() only gets positions from fgetpos()
+    category: rule
+    coverage: none
+  - id: FIO45-C
+    title: No gap between the check of a file and its use
+    category: rule
+    coverage: none
+  - id: FIO46-C
+    title: Closed files are not used
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.Stream
+      - cppcheck:deallocuse
+      - cppcheck:useClosedFile
+  - id: FIO47-C
+    title: Format strings are valid and match the arguments
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:invalidLengthModifierError
+      - cppcheck:invalidPrintfArgType*
+      - cppcheck:invalidScanfArgType*
+      - cppcheck:invalidScanfFormatWidth*
+      - cppcheck:invalidscanf
+      - cppcheck:wrongPrintfScanf*
+      - compiler-warnings:-Wformat*
+    note: Formats that are not literals need a review.
+  - id: FLP30-C
+    title: Loops do not count with floating-point variables
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-flp30-c
+      - clang-tidy:bugprone-float-loop-counter
+      - clang-tidy:clang-analyzer-security.FloatLoopCounter
+  - id: FLP32-C
+    title: Math functions get arguments of their domain
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:invalidFunctionArg
+      - cppcheck:wrongmathcall
+  - id: FLP34-C
+    title: Floating-point values fit the type that they are converted to
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-narrowing-conversions
+      - cppcheck:floatConversionOverflow
+      - compiler-warnings:-Wfloat-conversion
+      - compiler-warnings:-Wfloat-overflow-conversion
+      - compiler-warnings:-Wimplicit-float-conversion
+      - compiler-warnings:-Wliteral-conversion
+    note: Explicit casts are only checked if the value is known.
+  - id: FLP36-C
+    title: Integers keep their precision as floating-point values
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-narrowing-conversions
+      - compiler-warnings:-Wimplicit-const-int-float-conversion
+      - compiler-warnings:-Wimplicit-int-float-conversion
+  - id: FLP37-C
+    title: Floating-point values are not compared byte by byte
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-flp37-c
+      - clang-tidy:bugprone-suspicious-memory-comparison
+  - id: FLP38-C
+    title: Type-generic math macros get suitable arguments
+    category: rule
+    coverage: none
+  - id: INT30-C
+    title: Unsigned arithmetic does not wrap
+    category: rule
+    coverage: none
+    note: Needs the unsigned-integer-overflow sanitizer or a review.
+  - id: INT31-C
+    title: Integer conversions keep the value
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-narrowing-conversions
+      - cppcheck:memsetValueOutOfRange
+      - cppcheck:signConversion
+      - compiler-warnings:-Wbitfield-constant-conversion
+      - compiler-warnings:-Wconstant-conversion
+      - compiler-warnings:-Wconversion
+      - compiler-warnings:-Wimplicit-int-conversion*
+      - compiler-warnings:-Wshorten-64-to-32
+      - compiler-warnings:-Wsign-conversion
+    note: Explicit casts are not checked.
+  - id: INT32-C
+    title: Signed arithmetic does not overflow
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:integerOverflow
+      - cppcheck:invalidTestForOverflow
+      - compiler-warnings:-Winteger-overflow
+      - compiler-warnings:-Woverflow
+    note: Only overflows of known values are found.
+  - id: INT33-C
+    title: No division by zero
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-core.DivideZero
+      - clang-tidy:clang-analyzer-optin.taint.TaintedDiv
+      - cppcheck:zerodiv
+      - cppcheck:zerodivcond
+      - compiler-warnings:-Wdiv-by-zero
+      - compiler-warnings:-Wdivision-by-zero
+  - id: INT34-C
+    title: Shift counts are not negative and less than the width
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-core.BitwiseShift
+      - cppcheck:shiftNegative
+      - cppcheck:shiftTooManyBits*
+      - compiler-warnings:-Wshift-count-negative
+      - compiler-warnings:-Wshift-count-overflow
+      - compiler-warnings:-Wshift-negative-value
+      - compiler-warnings:-Wshift-overflow*
+  - id: INT35-C
+    title: The width of integers is not computed from their size
+    category: rule
+    coverage: none
+  - id: INT36-C
+    title: Pointers and integers are not mixed
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:performance-no-int-to-ptr
+      - cppcheck:AssignmentAddressToInteger
+      - cppcheck:AssignmentIntegerToAddress
+      - cppcheck:CastAddressToIntegerAtReturn
+      - cppcheck:CastIntegerToAddressAtReturn
+      - cppcheck:intToPointerCast
+      - compiler-warnings:-Wint-conversion
+      - typecheck:-Wint-conversion
+      - compiler-warnings:-Wint-to-pointer-cast
+      - compiler-warnings:-Wpointer-to-int-cast
+      - compiler-warnings:-Wvoid-pointer-to-int-cast
+  - id: MEM30-C
+    title: Freed memory is not used
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.Malloc
+      - cppcheck:deallocret
+      - cppcheck:deallocuse
+      - cppcheck:doubleFree
+      - compiler-warnings:-Wuse-after-free*
+  - id: MEM31-C
+    title: Allocated memory is freed
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.Malloc
+      - clang-tidy:bugprone-suspicious-realloc-usage
+      - cppcheck:leakNoVarFunctionCall
+      - cppcheck:leakReturnValNotUsed
+      - cppcheck:memleak
+      - cppcheck:memleakOnRealloc
+  - id: MEM33-C
+    title: Structures with a flexible array member are allocated and copied as a whole
+    category: rule
+    coverage: none
+  - id: MEM34-C
+    title: Only memory from an allocation is freed
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.Malloc
+      - clang-tidy:clang-analyzer-unix.MismatchedDeallocator
+      - cppcheck:autovarInvalidDeallocation
+      - cppcheck:invalidFree
+      - cppcheck:mismatchAllocDealloc
+      - compiler-warnings:-Wfree-nonheap-object
+  - id: MEM35-C
+    title: Allocations are big enough for the object
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.MallocSizeof
+      - clang-tidy:bugprone-misplaced-operator-in-strlen-in-alloc
+      - clang-tidy:bugprone-misplaced-pointer-arithmetic-in-alloc
+      - cppcheck:pointerSize
+      - compiler-warnings:-Walloc-size
+  - id: MEM36-C
+    title: realloc() is not used on memory with a special alignment
+    category: rule
+    coverage: none
+  - id: MSC30-C
+    title: rand() is not a source of random numbers
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-msc30-c
+      - clang-tidy:misc-predictable-rand
+      - clang-tidy:clang-analyzer-security.insecureAPI.rand
+  - id: MSC32-C
+    title: Random number generators get an unpredictable seed
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-msc32-c
+      - clang-tidy:bugprone-random-generator-seed
+  - id: MSC33-C
+    title: asctime() only gets valid times
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-msc33-c
+      - cppcheck:asctimeCalled
+    note: Every call is reported, since asctime() can't check its argument.
+  - id: MSC37-C
+    title: Functions with a result return one on every path
+    category: rule
+    coverage: full
+    checks:
+      - cppcheck:missingReturn
+      - compiler-warnings:-Wreturn-type
+  - id: MSC38-C
+    title: Library macros such as errno and assert are not used as objects
+    category: rule
+    coverage: none
+  - id: MSC39-C
+    title: A va_list is not used after its value became indeterminate
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.VAList
+      - cppcheck:va_list_usedBeforeStarted
+  - id: MSC40-C
+    title: The code meets the constraints of the C standard
+    category: rule
+    coverage: partial
+    checks:
+      - typecheck
+      - compiler-warnings:-Wpedantic
+    note: Errors of the compiler. Extensions that it accepts are found with -Wpedantic.
+  - id: MSC41-C
+    title: No passwords or keys in the code
+    category: rule
+    coverage: none
+  - id: POS30-C
+    title: The result of readlink() is terminated by hand
+    category: rule
+    coverage: none
+  - id: POS34-C
+    title: putenv() does not get a local array
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.PutenvStackArray
+  - id: POS35-C
+    title: No gap between the check for a symbolic link and the use of the file
+    category: rule
+    coverage: none
+  - id: POS36-C
+    title: Group privileges are given up before user privileges
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.SetgidSetuidOrder
+  - id: POS37-C
+    title: Giving up privileges is verified
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.insecureAPI.UncheckedReturn
+    note: An ignored result is found, a missing attempt to get them back is not.
+  - id: POS38-C
+    title: Processes do not race for inherited descriptors
+    category: rule
+    coverage: none
+  - id: POS39-C
+    title: Data from the network is converted to the byte order of the host
+    category: rule
+    coverage: none
+  - id: POS44-C
+    title: Threads are not ended with signals
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-pos44-c
+      - clang-tidy:bugprone-bad-signal-to-kill-thread
+    note: Only SIGTERM is found.
+  - id: POS47-C
+    title: Threads can't be canceled asynchronously
+    category: rule
+    coverage: full
+    checks:
+      - clang-tidy:cert-pos47-c
+      - clang-tidy:concurrency-thread-canceltype-asynchronous
+  - id: POS48-C
+    title: Threads only unlock and destroy their own mutexes
+    category: rule
+    coverage: none
+  - id: POS49-C
+    title: Shared data has a mutex, also against writes to its neighbors
+    category: rule
+    coverage: none
+  - id: POS50-C
+    title: POSIX threads only share objects that live long enough
+    category: rule
+    coverage: none
+  - id: POS51-C
+    title: POSIX mutexes are always locked in the same order
+    category: rule
+    coverage: none
+  - id: POS52-C
+    title: No blocking calls while a POSIX lock is held
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.BlockInCriticalSection
+  - id: POS53-C
+    title: All waits on a condition variable use the same mutex
+    category: rule
+    coverage: none
+  - id: POS54-C
+    title: Failures of POSIX functions are handled
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-posix-return
+      - clang-tidy:bugprone-unused-return-value
+  - id: PRE30-C
+    title: Universal character names are not pasted together
+    category: rule
+    coverage: none
+  - id: PRE31-C
+    title: Arguments of unsafe macros have no side effects
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-assert-side-effect
+      - clang-tidy:bugprone-macro-repeated-side-effects
+      - cppcheck:assertWithSideEffect
+      - cppcheck:assignmentInAssert
+  - id: PRE32-C
+    title: No directives inside of macro arguments
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wembedded-directive
+    note: gcc reports them with -Wpedantic.
+  - id: SIG30-C
+    title: Signal handlers only call functions that are safe there
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-sig30-c
+      - clang-tidy:bugprone-signal-handler
+  - id: SIG31-C
+    title: Signal handlers do not touch shared objects
+    category: rule
+    coverage: none
+  - id: SIG34-C
+    title: Handlers that can be interrupted do not call signal()
+    category: rule
+    coverage: none
+  - id: SIG35-C
+    title: Handlers of computational exceptions do not return
+    category: rule
+    coverage: none
+  - id: STR30-C
+    title: String literals are not changed
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:stringLiteralWrite
+  - id: STR31-C
+    title: Buffers have space for the string and its terminator
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.insecureAPI.gets
+      - clang-tidy:clang-analyzer-unix.cstring.BadSizeArg
+      - clang-tidy:bugprone-misplaced-operator-in-strlen-in-alloc
+      - cppcheck:bufferAccessOutOfBounds
+      - cppcheck:getsCalled
+      - cppcheck:invalidScanfFormatWidth
+      - cppcheck:invalidscanf
+      - compiler-warnings:-Wformat-overflow*
+      - compiler-warnings:-Wfortify-source
+      - compiler-warnings:-Wstringop-overflow*
+  - id: STR32-C
+    title: String functions only get terminated strings
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.cstring.NotNullTerminated
+      - clang-tidy:bugprone-not-null-terminated-result
+      - cppcheck:invalidFunctionArgStr
+      - compiler-warnings:-Wstringop-overread
+  - id: STR34-C
+    title: A char is made unsigned before it becomes a wider integer
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:cert-str34-c
+      - clang-tidy:bugprone-signed-char-misuse
+      - cppcheck:charBitOp
+      - cppcheck:signedCharArrayIndex
+      - cppcheck:unknownSignCharArrayIndex
+      - compiler-warnings:-Wchar-subscripts
+  - id: STR37-C
+    title: Functions of ctype.h get values of unsigned char or EOF
+    category: rule
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.StdCLibraryFunctions
+      - cppcheck:invalidFunctionArg
+  - id: STR38-C
+    title: Narrow and wide strings are not mixed up
+    category: rule
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wincompatible-pointer-types
+      - typecheck:-Wincompatible-pointer-types
+  - id: WIN30-C
+    title: Windows memory is freed by the function that belongs to its allocation
+    category: rule
+    coverage: partial
+    checks:
+      - cppcheck:mismatchAllocDealloc
+  - id: API00-C
+    title: Functions check their parameters
+    category: recommendation
+    coverage: none
+  - id: API01-C
+    title: No strings right before sensitive data in memory
+    category: recommendation
+    coverage: none
+  - id: API02-C
+    title: Functions that work on arrays also get the size
+    category: recommendation
+    coverage: none
+  - id: API03-C
+    title: Related functions have similar interfaces
+    category: recommendation
+    coverage: none
+  - id: API04-C
+    title: Errors are reported in one convenient way
+    category: recommendation
+    coverage: none
+  - id: API05-C
+    title: Array parameters name their size
+    category: recommendation
+    coverage: none
+  - id: API07-C
+    title: Interfaces keep types safe
+    category: recommendation
+    coverage: none
+  - id: API09-C
+    title: Values that belong together have one type
+    category: recommendation
+    coverage: none
+  - id: API10-C
+    title: Security options are on by default
+    category: recommendation
+    coverage: none
+  - id: ARR00-C
+    title: Developers know how arrays behave
+    category: recommendation
+    coverage: none
+  - id: ARR01-C
+    title: The size of an array is not taken from a pointer
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-sizeof-expression
+      - cppcheck:pointerSize
+      - cppcheck:sizeofwithsilentarraypointer
+      - compiler-warnings:-Wsizeof-array-argument
+      - compiler-warnings:-Wsizeof-pointer-div
+  - id: ARR02-C
+    title: Array bounds are written out
+    category: recommendation
+    coverage: none
+  - id: CON01-C
+    title: Locks are taken and released in the same module
+    category: recommendation
+    coverage: none
+  - id: CON02-C
+    title: volatile does not synchronize threads
+    category: recommendation
+    coverage: none
+  - id: CON03-C
+    title: Threads see the changes of shared variables
+    category: recommendation
+    coverage: none
+  - id: CON04-C
+    title: Every thread is joined or detached
+    category: recommendation
+    coverage: none
+  - id: CON05-C
+    title: No blocking calls while a lock is held
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.BlockInCriticalSection
+  - id: CON06-C
+    title: A mutex lives longer than the data it guards
+    category: recommendation
+    coverage: none
+  - id: CON07-C
+    title: Compound operations on shared variables are atomic
+    category: recommendation
+    coverage: none
+  - id: CON08-C
+    title: Several atomic calls are not taken for one
+    category: recommendation
+    coverage: none
+  - id: CON09-C
+    title: Lock-free code avoids the ABA problem
+    category: recommendation
+    coverage: none
+  - id: DCL00-C
+    title: Objects that never change are const
+    category: recommendation
+    coverage: partial
+    checks:
+      - cppcheck:constVariable*
+  - id: DCL01-C
+    title: Inner scopes do not hide outer names
+    category: recommendation
+    coverage: full
+    checks:
+      - cppcheck:shadowArgument
+      - cppcheck:shadowVariable
+      - compiler-warnings:-Wshadow*
+  - id: DCL02-C
+    title: Names look different from each other
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:misc-confusable-identifiers
+  - id: DCL03-C
+    title: Constant conditions are tested at compile time
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:cert-dcl03-c
+      - clang-tidy:misc-static-assert
+  - id: DCL04-C
+    title: One variable per declaration
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:readability-isolate-declaration
+  - id: DCL05-C
+    title: Pointers are not hidden in a typedef
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:misc-misplaced-const
+    note: Only a const that misses the pointed-to type is found. For all pointers, enable typedef-style.
+  - id: DCL06-C
+    title: Literal values have names
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:readability-magic-numbers
+  - id: DCL07-C
+    title: Function declarators have full type information
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wimplicit-function-declaration
+      - typecheck:-Wimplicit-function-declaration
+      - compiler-warnings:-Wimplicit-int
+      - typecheck:-Wimplicit-int
+      - compiler-warnings:-Wdeprecated-non-prototype
+      - compiler-warnings:-Wold-style-definition
+      - compiler-warnings:-Wstrict-prototypes
+  - id: DCL08-C
+    title: Constants that depend on each other are defined that way
+    category: recommendation
+    coverage: none
+  - id: DCL09-C
+    title: Functions that return errno say so with errno_t
+    category: recommendation
+    coverage: none
+  - id: DCL10-C
+    title: Callers and authors of variadic functions agree on the arguments
+    category: recommendation
+    coverage: none
+  - id: DCL11-C
+    title: Arguments of variadic functions have the expected type
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wformat
+      - compiler-warnings:-Wformat=*
+      - compiler-warnings:-Wvarargs
+  - id: DCL12-C
+    title: Abstract types are opaque
+    category: recommendation
+    coverage: none
+  - id: DCL13-C
+    title: Pointer parameters are const if the function does not write through them
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:readability-non-const-parameter
+      - cppcheck:constParameter*
+  - id: DCL15-C
+    title: Names used in one file only are static
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:misc-use-internal-linkage
+  - id: DCL16-C
+    title: Long literals end with L, not l
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:cert-dcl16-c
+    note: readability-uppercase-literal-suffix is wider, so it does not count.
+  - id: DCL17-C
+    title: volatile is checked in the compiled code
+    category: recommendation
+    coverage: none
+  - id: DCL18-C
+    title: Decimal constants do not start with 0
+    category: recommendation
+    coverage: none
+  - id: DCL19-C
+    title: Variables and functions have the smallest scope
+    category: recommendation
+    coverage: partial
+    checks:
+      - cppcheck:variableScope
+  - id: DCL20-C
+    title: Functions without parameters are declared with (void)
+    category: recommendation
+    coverage: full
+    checks:
+      - compiler-warnings:-Wdeprecated-non-prototype
+      - compiler-warnings:-Wstrict-prototypes
+  - id: DCL21-C
+    title: The lifetime of compound literals is respected
+    category: recommendation
+    coverage: none
+  - id: DCL22-C
+    title: Data that must not be cached is volatile
+    category: recommendation
+    coverage: none
+  - id: DCL23-C
+    title: Names that are visible together are unique
+    category: recommendation
+    coverage: none
+  - id: ENV01-C
+    title: The size of an environment variable is not assumed
+    category: recommendation
+    coverage: none
+  - id: ENV02-C
+    title: Variables that differ only in case are expected
+    category: recommendation
+    coverage: none
+  - id: ENV03-C
+    title: The environment is cleaned before other programs start
+    category: recommendation
+    coverage: none
+  - id: ENV04-C
+    title: Environment variables can't take control of the program
+    category: recommendation
+    coverage: none
+  - id: ERR00-C
+    title: The program has one policy for errors
+    category: recommendation
+    coverage: none
+  - id: ERR01-C
+    title: Stream errors are tested with ferror(), not errno
+    category: recommendation
+    coverage: none
+  - id: ERR02-C
+    title: Results and error codes are kept apart
+    category: recommendation
+    coverage: none
+  - id: ERR04-C
+    title: The program ends in a suitable way
+    category: recommendation
+    coverage: none
+  - id: ERR05-C
+    title: Libraries report errors and leave the reaction to the caller
+    category: recommendation
+    coverage: none
+  - id: ERR06-C
+    title: assert() and abort() end the program without cleanup
+    category: recommendation
+    coverage: none
+  - id: ERR07-C
+    title: Functions that report errors are preferred
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:cert-err34-c
+      - clang-tidy:bugprone-unchecked-string-to-number-conversion
+    note: rewind() and setbuf() are reported for MSC24-C.
+  - id: EXP00-C
+    title: Parentheses show the precedence
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:readability-math-missing-parentheses
+      - cppcheck:clarifyCalculation
+      - cppcheck:clarifyCondition
+      - compiler-warnings:-Wbitwise-op-parentheses
+      - compiler-warnings:-Wlogical-op-parentheses
+      - compiler-warnings:-Wparentheses
+      - compiler-warnings:-Wshift-op-parentheses
+  - id: EXP02-C
+    title: The right side of && and || may not run
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-inc-dec-in-conditions
+  - id: EXP03-C
+    title: Structures may have padding
+    category: recommendation
+    coverage: none
+  - id: EXP05-C
+    title: Casts keep const
+    category: recommendation
+    coverage: full
+    checks:
+      - compiler-warnings:-Wcast-qual
+      - compiler-warnings:-Wdiscarded-qualifiers
+      - compiler-warnings:-Wincompatible-pointer-types-discards-qualifiers
+      - typecheck:-Wincompatible-pointer-types-discards-qualifiers
+  - id: EXP07-C
+    title: Code does not rely on the value of a named constant
+    category: recommendation
+    coverage: none
+  - id: EXP08-C
+    title: Pointer arithmetic counts in elements
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-sizeof-expression
+      - cppcheck:arithOperationsOnVoidPointer
+      - compiler-warnings:-Wgnu-pointer-arith
+      - compiler-warnings:-Wpointer-arith
+  - id: EXP09-C
+    title: Sizes of types come from sizeof
+    category: recommendation
+    coverage: none
+  - id: EXP10-C
+    title: The order in which operands are evaluated does not matter
+    category: recommendation
+    coverage: partial
+    checks:
+      - cppcheck:unknownEvaluationOrder
+      - compiler-warnings:-Wsequence-point
+      - compiler-warnings:-Wunsequenced
+  - id: EXP11-C
+    title: The layout of bit-fields is not assumed
+    category: recommendation
+    coverage: none
+  - id: EXP12-C
+    title: Results of functions are used
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-unused-return-value
+      - cppcheck:ignoredReturnValue
+      - compiler-warnings:-Wunused-result
+  - id: EXP13-C
+    title: Comparisons are not chained
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:bugprone-chained-comparison
+      - compiler-warnings:-Wparentheses
+      - typecheck:-Wparentheses
+  - id: EXP14-C
+    title: Integer promotion is considered in bitwise operations on small types
+    category: recommendation
+    coverage: none
+  - id: EXP15-C
+    title: No semicolon right after if, for or while
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:bugprone-suspicious-semicolon
+      - cppcheck:suspiciousSemicolon
+      - compiler-warnings:-Wempty-body
+  - id: EXP16-C
+    title: Functions are called, not compared with constants
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings:-Waddress
+      - compiler-warnings:-Wpointer-bool-conversion
+      - compiler-warnings:-Wtautological-pointer-compare
+  - id: EXP19-C
+    title: Bodies of if, for and while have braces
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:readability-braces-around-statements
+  - id: EXP20-C
+    title: Conditions compare explicitly
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-suspicious-string-compare
+  - id: FIO01-C
+    title: Files are identified by descriptors, not by names
+    category: recommendation
+    coverage: none
+  - id: FIO02-C
+    title: Paths from outside are made canonical
+    category: recommendation
+    coverage: none
+  - id: FIO03-C
+    title: fopen() does not tell whether it created the file
+    category: recommendation
+    coverage: none
+  - id: FIO05-C
+    title: Files are identified by several attributes
+    category: recommendation
+    coverage: none
+  - id: FIO06-C
+    title: New files get suitable permissions
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.API
+    note: Only a missing mode of open() is found.
+  - id: FIO08-C
+    title: Open files are not removed
+    category: recommendation
+    coverage: none
+  - id: FIO09-C
+    title: Binary data in files is portable
+    category: recommendation
+    coverage: none
+  - id: FIO10-C
+    title: rename() may meet an existing file
+    category: recommendation
+    coverage: none
+  - id: FIO11-C
+    title: The mode of fopen() is valid
+    category: recommendation
+    coverage: none
+  - id: FIO13-C
+    title: At most one character is pushed back
+    category: recommendation
+    coverage: none
+  - id: FIO14-C
+    title: Text and binary streams differ
+    category: recommendation
+    coverage: none
+  - id: FIO15-C
+    title: Files are only used in secure directories
+    category: recommendation
+    coverage: none
+  - id: FIO17-C
+    title: fread() does not terminate strings
+    category: recommendation
+    coverage: none
+  - id: FIO18-C
+    title: fwrite() does not stop at a null character
+    category: recommendation
+    coverage: none
+  - id: FIO19-C
+    title: The size of a file is not measured with fseek() and ftell()
+    category: recommendation
+    coverage: none
+  - id: FIO20-C
+    title: Lines cut by fgets() are noticed
+    category: recommendation
+    coverage: none
+  - id: FIO21-C
+    title: No temporary files in shared directories
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-security.insecureAPI.mkstemp
+      - clang-tidy:clang-analyzer-security.insecureAPI.mktemp
+      - cppcheck:mktempCalled
+      - cppcheck:tmpnamCalled
+  - id: FIO22-C
+    title: Child processes do not inherit open files
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:android-cloexec-dup
+      - clang-tidy:android-cloexec-open
+  - id: FIO23-C
+    title: Output is flushed and checked before the program ends
+    category: recommendation
+    coverage: none
+  - id: FIO24-C
+    title: A file is not opened twice at the same time
+    category: recommendation
+    coverage: partial
+    checks:
+      - cppcheck:incompatibleFileOpen
+  - id: FLP00-C
+    title: Floating-point numbers have limits
+    category: recommendation
+    coverage: none
+  - id: FLP01-C
+    title: Floating-point expressions are not rearranged carelessly
+    category: recommendation
+    coverage: none
+  - id: FLP02-C
+    title: Exact results do not come from floating-point numbers
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wfloat-equal
+    note: Only comparisons are found.
+  - id: FLP03-C
+    title: Floating-point errors are detected
+    category: recommendation
+    coverage: none
+  - id: FLP04-C
+    title: Floating-point input is checked for NaN and infinity
+    category: recommendation
+    coverage: none
+  - id: FLP05-C
+    title: No denormalized numbers
+    category: recommendation
+    coverage: none
+  - id: FLP06-C
+    title: Integers are converted before a floating-point calculation
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-integer-division
+  - id: FLP07-C
+    title: Floating-point results are cast to drop extra precision
+    category: recommendation
+    coverage: none
+  - id: INT00-C
+    title: The sizes of the types on the target are known
+    category: recommendation
+    coverage: none
+  - id: INT01-C
+    title: Sizes of objects are size_t
+    category: recommendation
+    coverage: none
+  - id: INT02-C
+    title: The rules of integer conversion are considered
+    category: recommendation
+    coverage: partial
+    checks:
+      - cppcheck:signConversion
+      - compiler-warnings:-Wsign-compare
+  - id: INT04-C
+    title: Numbers from outside are limited
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-optin.taint.TaintedAlloc
+      - clang-tidy:clang-analyzer-optin.taint.TaintedDiv
+  - id: INT05-C
+    title: Numbers are not read by functions that can't report bad input
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:cert-err34-c
+      - clang-tidy:bugprone-unchecked-string-to-number-conversion
+  - id: INT07-C
+    title: Small numbers are signed char or unsigned char, not char
+    category: recommendation
+    coverage: none
+  - id: INT08-C
+    title: Integers stay in their range
+    category: recommendation
+    coverage: none
+  - id: INT09-C
+    title: Enumeration constants have different values
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:cert-int09-c
+    note: readability-enum-initial-value is wider, so it does not count.
+  - id: INT10-C
+    title: The remainder may be negative
+    category: recommendation
+    coverage: none
+  - id: INT12-C
+    title: The sign of plain int bit-fields is not assumed
+    category: recommendation
+    coverage: none
+  - id: INT13-C
+    title: Bitwise operators get unsigned operands
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:bugprone-signed-bitwise
+  - id: INT14-C
+    title: A value is used for bits or for arithmetic, not both
+    category: recommendation
+    coverage: none
+  - id: INT15-C
+    title: Integers of unknown width are printed as intmax_t
+    category: recommendation
+    coverage: none
+  - id: INT16-C
+    title: The representation of negative numbers is not assumed
+    category: recommendation
+    coverage: none
+  - id: INT17-C
+    title: Integer constants fit every implementation
+    category: recommendation
+    coverage: none
+  - id: INT18-C
+    title: Expressions are widened before they are calculated
+    category: recommendation
+    coverage: full
+    checks:
+      - clang-tidy:bugprone-implicit-widening-of-multiplication-result
+      - clang-tidy:bugprone-misplaced-widening-cast
+      - cppcheck:truncLongCast*
+  - id: MEM00-C
+    title: Memory is allocated and freed in the same module
+    category: recommendation
+    coverage: none
+  - id: MEM01-C
+    title: Pointers get a new value after free()
+    category: recommendation
+    coverage: none
+  - id: MEM02-C
+    title: The result of an allocation is cast to the allocated type
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.MallocSizeof
+    note: Only a size that does not match the pointer is found.
+  - id: MEM03-C
+    title: Secrets are erased before memory is reused
+    category: recommendation
+    coverage: none
+  - id: MEM04-C
+    title: No allocations of 0 bytes
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-optin.portability.UnixAPI
+  - id: MEM05-C
+    title: No big allocations on the stack
+    category: recommendation
+    coverage: partial
+    checks:
+      - cppcheck:allocaCalled
+      - compiler-warnings:-Walloca*
+      - compiler-warnings:-Wvla*
+  - id: MEM06-C
+    title: Secrets do not get to the disk
+    category: recommendation
+    coverage: none
+  - id: MEM07-C
+    title: The product of the arguments of calloc() does not wrap
+    category: recommendation
+    coverage: none
+  - id: MEM10-C
+    title: Pointers are checked by one function
+    category: recommendation
+    coverage: none
+  - id: MEM11-C
+    title: The heap is not endless
+    category: recommendation
+    coverage: partial
+    checks:
+      - cppcheck:nullPointerOutOfMemory
+  - id: MEM12-C
+    title: Errors release resources through a chain of goto
+    category: recommendation
+    coverage: none
+  - id: MSC00-C
+    title: The code compiles without warnings at a high level
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings
+    note: The label is on every warning of the compiler. More flags can be set.
+  - id: MSC01-C
+    title: All cases are handled
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-unhandled-code-paths
+      - compiler-warnings:-Wswitch
+  - id: MSC04-C
+    title: Comments are readable and not nested
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wcomment
+  - id: MSC05-C
+    title: time_t is only used through its functions
+    category: recommendation
+    coverage: none
+  - id: MSC06-C
+    title: The optimizer may remove security code
+    category: recommendation
+    coverage: none
+  - id: MSC07-C
+    title: No dead code
+    category: recommendation
+    coverage: partial
+    checks:
+      - cppcheck:duplicateBreak
+      - cppcheck:unreachableCode
+      - compiler-warnings:-Wunreachable-code*
+  - id: MSC09-C
+    title: File names and code stick to safe ASCII characters
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:misc-misleading-bidirectional
+      - clang-tidy:misc-misleading-identifier
+  - id: MSC10-C
+    title: UTF-8 input is decoded strictly
+    category: recommendation
+    coverage: none
+  - id: MSC11-C
+    title: Assertions test the assumptions
+    category: recommendation
+    coverage: none
+  - id: MSC12-C
+    title: No code without effect
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-redundant-branch-condition
+      - clang-tidy:misc-redundant-expression
+      - cppcheck:constStatement
+      - cppcheck:duplicateExpression*
+      - cppcheck:knownConditionTrueFalse
+      - cppcheck:oppositeExpression
+      - cppcheck:redundantAssignment
+      - cppcheck:selfAssignment
+      - cppcheck:unusedLabel*
+      - compiler-warnings:-Wtautological-compare
+      - compiler-warnings:-Wunused-comparison
+      - compiler-warnings:-Wunused-function
+      - compiler-warnings:-Wunused-label
+      - compiler-warnings:-Wunused-parameter
+      - compiler-warnings:-Wunused-value
+  - id: MSC13-C
+    title: No values that nobody uses
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-deadcode.DeadStores
+      - cppcheck:redundantInitialization
+      - cppcheck:unassignedVariable
+      - cppcheck:unreadVariable
+      - cppcheck:unusedAllocatedMemory
+      - cppcheck:unusedStructMember
+      - cppcheck:unusedVariable
+      - cppcheck:uselessAssignment*
+      - compiler-warnings:-Wunused-but-set*
+      - compiler-warnings:-Wunused-const-variable*
+      - compiler-warnings:-Wunused-variable
+  - id: MSC14-C
+    title: Code does not depend on a platform without need
+    category: recommendation
+    coverage: none
+  - id: MSC15-C
+    title: Code does not rely on undefined behavior
+    category: recommendation
+    coverage: none
+  - id: MSC17-C
+    title: Every case ends with a break
+    category: recommendation
+    coverage: full
+    checks:
+      - compiler-warnings:-Wimplicit-fallthrough*
+  - id: MSC18-C
+    title: Passwords and other secrets are handled with care
+    category: recommendation
+    coverage: none
+  - id: MSC19-C
+    title: Functions return empty arrays instead of null
+    category: recommendation
+    coverage: none
+  - id: MSC20-C
+    title: A switch does not jump into a nested block
+    category: recommendation
+    coverage: none
+  - id: MSC21-C
+    title: Loops end for certain
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-infinite-loop
+      - clang-tidy:bugprone-too-small-loop-variable
+  - id: MSC22-C
+    title: setjmp() and longjmp() are used safely
+    category: recommendation
+    coverage: none
+  - id: MSC23-C
+    title: Compiler extensions and library differences are known
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wpedantic
+    note: clang reports many extensions under names of their own, such as -Wgnu-*.
+  - id: MSC24-C
+    title: No deprecated or obsolete functions
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:cert-msc24-c
+      - clang-tidy:bugprone-unsafe-functions
+      - clang-tidy:clang-analyzer-security.insecureAPI.getpw
+      - clang-tidy:clang-analyzer-security.insecureAPI.gets
+      - clang-tidy:clang-analyzer-security.insecureAPI.mktemp
+      - banned-api
+      - cppcheck:asctimeCalled
+      - cppcheck:getsCalled
+      - cppcheck:mktempCalled
+      - cppcheck:tmpnamCalled
+      - compiler-warnings:-Wdeprecated-declarations
+  - id: MSC25-C
+    title: No weak cryptography
+    category: recommendation
+    coverage: none
+  - id: POS01-C
+    title: Links are expected when files are opened
+    category: recommendation
+    coverage: none
+  - id: POS02-C
+    title: Programs run with the least privileges
+    category: recommendation
+    coverage: none
+  - id: POS04-C
+    title: Mutexes are not of the type PTHREAD_MUTEX_NORMAL
+    category: recommendation
+    coverage: none
+  - id: POS05-C
+    title: A jail limits the access to files
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.Chroot
+    note: Only a wrong use of chroot() is found.
+  - id: PRE00-C
+    title: Functions are preferred to macros with arguments
+    category: recommendation
+    coverage: none
+  - id: PRE01-C
+    title: Macro parameters are in parentheses
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-macro-parentheses
+  - id: PRE02-C
+    title: The whole expression of a macro is in parentheses
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-macro-parentheses
+  - id: PRE04-C
+    title: Headers are not named like standard ones
+    category: recommendation
+    coverage: none
+  - id: PRE05-C
+    title: 'Macros are expanded before # and ##, if that is wanted'
+    category: recommendation
+    coverage: none
+  - id: PRE06-C
+    title: Headers have an include guard
+    category: recommendation
+    coverage: full
+    checks:
+      - header-guard
+  - id: PRE07-C
+    title: No trigraphs
+    category: recommendation
+    coverage: full
+    checks:
+      - compiler-warnings:-Wtrigraphs
+  - id: PRE08-C
+    title: Names of headers are unique
+    category: recommendation
+    coverage: none
+  - id: PRE09-C
+    title: Macros do not replace secure functions with weaker ones
+    category: recommendation
+    coverage: none
+  - id: PRE10-C
+    title: Macros with several statements use do and while (0)
+    category: recommendation
+    coverage: full
+    checks:
+      - macro-style
+      - clang-tidy:bugprone-multiple-statement-macro
+  - id: PRE11-C
+    title: Macros do not end with a semicolon
+    category: recommendation
+    coverage: none
+  - id: PRE12-C
+    title: Macros evaluate each argument once
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:bugprone-macro-repeated-side-effects
+    note: Only calls that go wrong are found, not the macros.
+  - id: PRE13-C
+    title: Versions and features are tested with the standard macros
+    category: recommendation
+    coverage: none
+  - id: SIG00-C
+    title: Signals are masked while their handler runs
+    category: recommendation
+    coverage: none
+  - id: SIG01-C
+    title: It is known whether signal handlers stay installed
+    category: recommendation
+    coverage: none
+  - id: SIG02-C
+    title: Signals are not used for normal control flow
+    category: recommendation
+    coverage: none
+  - id: STR00-C
+    title: Every kind of character has its fitting type
+    category: recommendation
+    coverage: none
+  - id: STR01-C
+    title: Strings are managed in one way
+    category: recommendation
+    coverage: none
+  - id: STR02-C
+    title: Data is cleaned before other systems get it
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-optin.taint.GenericTaint
+  - id: STR03-C
+    title: Strings are not cut by accident
+    category: recommendation
+    coverage: partial
+    checks:
+      - clang-tidy:clang-analyzer-unix.cstring.BadSizeArg
+      - compiler-warnings:-Wformat-truncation*
+      - compiler-warnings:-Wstringop-truncation
+  - id: STR04-C
+    title: Text of the basic character set is plain char
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wpointer-sign
+  - id: STR05-C
+    title: Pointers to string literals are const
+    category: recommendation
+    coverage: full
+    checks:
+      - compiler-warnings:-Wdiscarded-qualifiers
+      - compiler-warnings:-Wincompatible-pointer-types-discards-qualifiers
+      - typecheck:-Wincompatible-pointer-types-discards-qualifiers
+      - compiler-warnings:-Wwrite-strings
+  - id: STR06-C
+    title: strtok() changes the string that it splits
+    category: recommendation
+    coverage: none
+  - id: STR09-C
+    title: The order of character codes is not assumed
+    category: recommendation
+    coverage: none
+  - id: STR10-C
+    title: Literals of different string types are not joined
+    category: recommendation
+    coverage: none
+  - id: STR11-C
+    title: Arrays initialized with a string literal have no size
+    category: recommendation
+    coverage: partial
+    checks:
+      - compiler-warnings:-Wunterminated-string-initialization
+    note: Only a size without space for the terminator is found.
+  - id: WIN00-C
+    title: Libraries are loaded by a full and safe path
+    category: recommendation
+    coverage: none
+  - id: WIN01-C
+    title: Threads and processes are not killed
+    category: recommendation
+    coverage: none
+  - id: WIN02-C
+    title: Child processes get fewer privileges
+    category: recommendation
+    coverage: none
+  - id: WIN03-C
+    title: The inheritance of handles is considered
+    category: recommendation
+    coverage: none
+  - id: WIN04-C
+    title: Stored function pointers are encrypted
+    category: recommendation
+    coverage: none

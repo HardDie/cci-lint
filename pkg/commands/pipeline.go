@@ -10,6 +10,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/logutils"
 	"github.com/HardDie/cci-lint/pkg/nolint"
 	"github.com/HardDie/cci-lint/pkg/result/processors"
+	"github.com/HardDie/cci-lint/pkg/standards"
 )
 
 // loadChanges returns the changes of the diff mode in the config, or nil without one.
@@ -36,6 +37,7 @@ type pipelineOptions struct {
 	linters    []*linter.Config // all of them
 	formatters []ccformatters.Formatter
 	enabled    []*linter.Config // linters and formatters
+	standards  []*standards.Standard
 	// complete is false if a linter failed or the time was up.
 	complete bool
 }
@@ -90,6 +92,7 @@ func newPipeline(o *pipelineOptions) ([]processors.Processor, error) {
 		processors.NewMaxSame(issues.MaxSame, o.log),
 		processors.NewMaxPerLinter(issues.MaxPerLinter, o.log),
 		severity,
+		processors.NewStandards(o.standards),
 		processors.NewPathPrettifier(o.wd),
 	), nil
 }

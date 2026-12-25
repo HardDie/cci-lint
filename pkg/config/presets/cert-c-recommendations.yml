@@ -1,0 +1,94 @@
+# SEI CERT C Coding Standard, only the recommendations, see docs/architecture/011-coding-standard-presets.md.
+# What is checked is in pkg/standards/cert-c/rules.yaml. The rules are in cert-c; both may be active.
+version: "1"
+
+linters:
+  enable:
+    - banned-api
+    - clang-tidy
+    - compiler-warnings
+    - cppcheck
+    - header-guard
+    - macro-style
+  settings:
+    clang-tidy:
+      checks:
+        - android-cloexec-dup
+        - android-cloexec-open
+        - bugprone-chained-comparison
+        - bugprone-implicit-widening-of-multiplication-result
+        - bugprone-inc-dec-in-conditions
+        - bugprone-infinite-loop
+        - bugprone-integer-division
+        - bugprone-macro-parentheses
+        - bugprone-macro-repeated-side-effects
+        - bugprone-misplaced-widening-cast
+        - bugprone-multiple-statement-macro
+        - bugprone-redundant-branch-condition
+        - bugprone-signed-bitwise
+        - bugprone-sizeof-expression
+        - bugprone-suspicious-semicolon
+        - bugprone-suspicious-string-compare
+        - bugprone-too-small-loop-variable
+        - bugprone-unchecked-string-to-number-conversion
+        - bugprone-unhandled-code-paths
+        - bugprone-unsafe-functions
+        - bugprone-unused-return-value
+        - cert-dcl03-c
+        - cert-dcl16-c
+        - cert-err34-c
+        - cert-int09-c
+        - cert-msc24-c
+        - clang-analyzer-deadcode.DeadStores
+        - clang-analyzer-optin.portability.UnixAPI
+        - clang-analyzer-optin.taint.GenericTaint
+        - clang-analyzer-optin.taint.TaintedAlloc
+        - clang-analyzer-optin.taint.TaintedDiv
+        - clang-analyzer-security.insecureAPI.getpw
+        - clang-analyzer-security.insecureAPI.gets
+        - clang-analyzer-security.insecureAPI.mkstemp
+        - clang-analyzer-security.insecureAPI.mktemp
+        - clang-analyzer-unix.API
+        - clang-analyzer-unix.BlockInCriticalSection
+        - clang-analyzer-unix.Chroot
+        - clang-analyzer-unix.MallocSizeof
+        - clang-analyzer-unix.cstring.BadSizeArg
+        - misc-confusable-identifiers
+        - misc-misleading-bidirectional
+        - misc-misleading-identifier
+        - misc-misplaced-const
+        - misc-redundant-expression
+        - misc-static-assert
+        - misc-use-internal-linkage
+        - readability-braces-around-statements
+        - readability-isolate-declaration
+        - readability-magic-numbers
+        - readability-math-missing-parentheses
+        - readability-non-const-parameter
+      check-options:
+        # MSC01-C also wants an else after "else if".
+        bugprone-unhandled-code-paths.WarnOnMissingElse: true
+    compiler-warnings:
+      flags:
+        - -Wall
+        - -Wextra
+        - -Wpedantic
+        - -Walloca
+        - -Wcast-qual
+        - -Wfloat-equal
+        - -Wimplicit-fallthrough
+        - -Wpointer-arith
+        - -Wshadow
+        - -Wstrict-prototypes
+        - -Wunreachable-code
+        - -Wvla
+        - -Wwrite-strings
+    cppcheck:
+      # Without style there are no reports about unused values, hidden names and missing const.
+      enable: [warning, style, performance, portability]
+
+issues:
+  # Every violation needs a decision, so none is left out.
+  uniq-by-line: false
+  max-same-issues: 0
+  max-issues-per-linter: 0

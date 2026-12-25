@@ -1,10 +1,10 @@
 # UC-07: Check a project against a coding standard
 
 **Module:** `pkg/standards`
-**Status:** Planned
+**Status:** Implemented
 **Actors:** Safety or security engineer
 **Goal:** Issues are mapped to standard rule IDs, and unchecked rules are listed
-**Preconditions:** UC-02 done; for MISRA, a licensed rule texts file
+**Preconditions:** UC-02 done; for MISRA, Python 3
 
 ## Main scenario (happy path)
 
@@ -18,9 +18,16 @@
 ## Alternative scenarios and errors
 
 * **3a. No rule texts file:** Issues show rule IDs only, without rule text.
-* **1a. `presets: [cert-c]`:** IDs like `[CERT EXP33-C]`; recommendations off unless enabled.
-* **1b. `presets: [linux-kernel]`:** Style preset; `checkpatch` runs only if Perl and the script exist.
+* **1a. `presets: [cert-c]`:** IDs like `[CERT EXP33-C]`; recommendations need `cert-c-recommendations`.
+* **1b. `presets: [linux-kernel]`:** Style preset; `checkpatch` runs only if `enable` names it.
 * **4a. Unknown standard name:** Exit 3 with the list of known names.
+* **2a. MISRA without Python:** Exit 3 with a hint.
+* **2b. `checkpatch` without Perl or its script:** Exit 3 with a hint.
+* **3b. `rule-texts` is set:** Issues show the texts of the user's file.
+* **3c. SARIF output:** Rules are also written as taxa.
+* **4b. `--status`, `--category`:** Only some rules are printed.
+* **4c. `--format json` or `markdown`:** For scripts and audit documents.
+* **4d. `cci-lint standards list`:** Prints the standards and their presets.
 
 ## Postconditions
 

@@ -109,7 +109,7 @@ func newHTMLPage(
 			Linter:   htmlLinter(i.FromLinter, known),
 			Severity: htmlText(i.Severity),
 			Class:    htmlSeverityClass(i.Severity),
-			Text:     htmlText(i.Text),
+			Text:     htmlText(i.TextWithRules()),
 			Source:   htmlSourceLine(i.Pos, readLine),
 		})
 	}

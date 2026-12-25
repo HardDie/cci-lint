@@ -217,6 +217,21 @@ var Analyzer = &ccanalysis.Analyzer{
 30. `repeated-literals` counts strings per file.
     1. Formats, messages, tables, attributes and directives don't count.
     2. Numbers are off by default: equal ones are often chance.
+31. More linters of item 24, for `linux-kernel` ([011](011-coding-standard-presets.md)).
+    1. `checkpatch`, `comment-style`, `local-vars`.
+    2. `macro-style`, `typedef-style`.
+32. What they check.
+    1. `typedef-style` judges what the new name is.
+       1. `typedef struct a *b` is a pointer.
+       2. Function pointers are never reported.
+    2. `local-vars` counts names in all `#if` branches and lambdas.
+    3. `macro-style` reports only what is surely several statements.
+    4. `comment-style --fix` moves only `/*` and `*/`.
+33. `checkpatch`.
+    1. Needs Perl and the script of a kernel tree.
+    2. C files only, one process per file.
+    3. File names are quoted: the script gives them to a shell.
+    4. Checks that need the tree or git do not run.
 
 ## Consequences
 

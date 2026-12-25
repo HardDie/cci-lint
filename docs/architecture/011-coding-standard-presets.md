@@ -79,22 +79,56 @@ Use option 1.
    2. clang static analyzer checks.
    3. No cppcheck addon: `cert` was removed upstream.
    4. Rules and recommendations can be turned on separately.
+      1. Recommendations are a preset of their own: `cert-c-recommendations`.
+   5. cppcheck and compiler warnings are used too, without an addon.
+   6. If a check is wider than the rule, only its `cert-*` alias is mapped.
 7. `linux-kernel` contents.
    1. clang-format settings written from the documented rules.
       1. Not a copy of the kernel's `.clang-format`, to keep licenses apart.
       2. `style: file` still uses a project's own kernel `.clang-format`.
    2. clang-tidy naming: `lower_case` everywhere, macros `UPPER_CASE`.
    3. Native rules.
-      1. `no-typedef-struct`: no `typedef` of structs or pointers (syntax).
+      1. `typedef-style`: no `typedef` of structs or pointers (syntax).
       2. `local-vars`: max local variables per function, default 10 (syntax).
-      3. `macro-do-while`: multi-statement macros wrapped in `do { } while (0)` (tokens).
+      3. `macro-style`: multi-statement macros wrapped in `do { } while (0)` (tokens).
       4. `comment-style`: kernel multi-line comment form (tokens).
       5. `line-length` with tab width 8, limit 80, strings exempt (tokens).
    4. Optional `checkpatch` linter.
       1. Runs `scripts/checkpatch.pl` when Perl and the script exist.
-      2. Tool source `system` or `path` only; doctor does not download it.
+      2. `linters.settings.checkpatch.path`; doctor does not download it.
+      3. The preset does not turn it on.
+      4. Its license, GPL-2.0-only, keeps it out of this repo.
 8. cci-lint never claims certification.
    1. Output and docs say "checked rules", not "compliant".
+9. How issues get their rules.
+   1. `pkg/standards` compares the linter and the check at the end of the text.
+   2. It happens only if a preset of the standard is active.
+   3. One issue may be about several rules.
+   4. `unlabelled` in a map: the check covers the rule, but gives no label.
+      1. For checks that are about many rules, such as clang-format.
+10. Where the rules are shown.
+    1. Behind the text in all formats but JSON, which has `Rules`.
+    2. SARIF: also one taxonomy per active standard.
+       1. It has only the rules that results name.
+       2. GitHub does not show taxa, so the labels stay in the message.
+    3. Fingerprints of Code Climate ignore the labels.
+11. The presets of MISRA and CERT show all issues.
+    1. No limit per linter or text; several issues per line.
+12. IDs of `linux-kernel` rules are ours: section number and a letter.
+    1. Example: `3.1a`.
+    2. Limits: 48 lines and 10 variables per function, nesting 2.
+13. The MISRA addon: `linters.settings.cppcheck.misra`.
+    1. Keys: `enable`, `rule-texts`.
+    2. Python 3.7 or newer must be on `PATH`; it is not downloaded.
+    3. Each process has a temp build dir: nothing is written to the sources.
+    4. Rules about several files are computed in Go: 2.3 to 2.5, 5.6 to 5.9, 8.5 to 8.7.
+       1. Some of them need all files, so diff mode skips these.
+    5. cppcheck starts the addon through a shell.
+       1. Files with unsafe names are skipped with a warning.
+    6. C++ files are skipped.
+    7. Known wrong reports of 7.3, 12.3 and 19.2 are dropped.
+14. Categories of MISRA rules were compared with public tables of tool vendors.
+15. `standards list` and `standards coverage` print text, JSON or Markdown.
 
 ## Consequences
 
@@ -109,6 +143,10 @@ Use option 1.
 2. Coverage maps must be updated when tool versions change.
 3. Heuristic syntax rules can misreport against semantic standards.
    1. Map entries for them are `partial`, never `full`.
+4. The MISRA addon is slow: 56 s for the 72 files of DOOM.
+   1. The cache helps from the second run on.
+5. Linting a part of a project gives false 2.x and 8.7 reports.
+6. Several programs in one project give false 8.6 reports.
 
 ### Neutral
 

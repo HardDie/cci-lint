@@ -1,0 +1,10 @@
+These texts are made up for the tests of cci-lint. They are not the ones of MISRA.
+
+Appendix A Summary of guidelines
+Rule 7.1 Required
+Zero in front of a number
+makes it octal
+Rule 15.1 Advisory
+Structured code has no jumps
+Rule 2.5 Advisory
+Somebody forgot this macro

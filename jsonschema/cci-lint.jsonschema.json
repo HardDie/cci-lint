@@ -16,7 +16,7 @@
       "description": "Bundles of settings. A later one wins over an earlier one, and this file over all of them.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["google", "idtech"] }
+      "items": { "enum": ["cert-c", "cert-c-recommendations", "google", "idtech", "linux-kernel", "misra-c-2012"] }
     },
     "run": {
       "type": "object",
@@ -318,6 +318,27 @@
                 }
               }
             },
+            "local-vars": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": {
+                  "description": "Highest number of local variables in a function.",
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "macro-style": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "do-while": {
+                  "description": "Report macros with several statements that are not in do { ... } while (0).",
+                  "type": "boolean"
+                }
+              }
+            },
             "member-order": {
               "type": "object",
               "additionalProperties": false,
@@ -457,6 +478,18 @@
                 }
               }
             },
+            "typedef-style": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "forbid": {
+                  "description": "What a typedef must not hide. struct is also a class. Pointers to functions are always fine.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["struct", "union", "enum", "pointer"] }
+                }
+              }
+            },
             "whitespace": {
               "type": "object",
               "additionalProperties": false,
@@ -475,6 +508,36 @@
                 },
                 "max-blank-lines": {
                   "description": "Highest number of blank lines in a row. 0 means any number.",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "checkpatch": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "description": "scripts/checkpatch.pl of the Linux kernel, relative to the config file. Without it, the script is looked for in the project and on PATH.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "types": {
+                  "description": "The only message types to report, such as SPACING. ignore has no effect then.",
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" }
+                },
+                "ignore": {
+                  "description": "Message types that are not reported.",
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" }
+                },
+                "strict": {
+                  "description": "Also report the messages of the level CHECK.",
+                  "type": "boolean"
+                },
+                "max-line-length": {
+                  "description": "Longest line; it is only checked with strict. 0 means the default of the script.",
                   "type": "integer",
                   "minimum": 0
                 }
@@ -499,6 +562,16 @@
                   "type": "object",
                   "propertyNames": { "pattern": "^[^\\s.]+(\\.[^\\s.]+)+$" },
                   "additionalProperties": { "type": ["string", "number", "boolean"] }
+                }
+              }
+            },
+            "comment-style": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "block": {
+                  "description": "Form of comments that go over several lines. With any the linter reports nothing.",
+                  "enum": ["any", "kernel"]
                 }
               }
             },
@@ -535,7 +608,22 @@
                 "suppress": {
                   "description": "Message ids that are not reported, e.g. uninitvar.",
                   "type": "array",
-                  "items": { "type": "string", "pattern": "^[A-Za-z0-9_*?-]+$" }
+                  "items": { "type": "string", "pattern": "^[A-Za-z0-9_.*?-]+$" }
+                },
+                "misra": {
+                  "description": "Check of C files against MISRA C:2012 with the addon of cppcheck. It needs Python 3.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "enable": {
+                      "description": "Run the addon.",
+                      "type": "boolean"
+                    },
+                    "rule-texts": {
+                      "description": "File with your licensed rule texts, relative to the config file. Without it only the numbers of the rules are shown.",
+                      "type": "string"
+                    }
+                  }
                 }
               }
             },
@@ -812,9 +900,11 @@
       "description": "Name of a built-in linter.",
       "enum": [
         "banned-api",
+        "checkpatch",
         "class-header",
         "clang-tidy",
         "cognitive",
+        "comment-style",
         "compiler-warnings",
         "cppcheck",
         "cyclomatic",
@@ -827,6 +917,8 @@
         "header-guard",
         "include-cleaner",
         "line-length",
+        "local-vars",
+        "macro-style",
         "member-order",
         "misspell",
         "nesting-depth",
@@ -834,6 +926,7 @@
         "recursive-suffix",
         "repeated-literals",
         "todo-comments",
+        "typedef-style",
         "void-params",
         "whitespace",
         "nolintlint"

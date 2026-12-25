@@ -6,3 +6,4 @@ cci-lint-report.json
 /docs/site/book/
 # Written by scripts/linterdocs.
 /docs/site/src/linters.md
+/docs/site/src/standards-coverage.md

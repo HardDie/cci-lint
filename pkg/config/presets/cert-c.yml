@@ -1,0 +1,112 @@
+# SEI CERT C Coding Standard, the rules, see docs/architecture/011-coding-standard-presets.md.
+# What is checked is in pkg/standards/cert-c/rules.yaml. The recommendations are in cert-c-recommendations.
+version: "1"
+
+linters:
+  enable:
+    - clang-tidy
+    - compiler-warnings
+    - cppcheck
+  settings:
+    clang-tidy:
+      checks:
+        - bugprone-assert-side-effect
+        - bugprone-assignment-in-selection-statement
+        - bugprone-bad-signal-to-kill-thread
+        - bugprone-command-processor
+        - bugprone-float-loop-counter
+        - bugprone-macro-repeated-side-effects
+        - bugprone-misplaced-operator-in-strlen-in-alloc
+        - bugprone-misplaced-pointer-arithmetic-in-alloc
+        - bugprone-narrowing-conversions
+        - bugprone-not-null-terminated-result
+        - bugprone-posix-return
+        - bugprone-random-generator-seed
+        - bugprone-reserved-identifier
+        - bugprone-signal-handler
+        - bugprone-signed-char-misuse
+        - bugprone-spuriously-wake-up-functions
+        - bugprone-suspicious-memory-comparison
+        - bugprone-suspicious-realloc-usage
+        - bugprone-unchecked-string-to-number-conversion
+        - bugprone-unused-return-value
+        - cert-arr39-c
+        - cert-con36-c
+        - cert-dcl37-c
+        - cert-env33-c
+        - cert-err33-c
+        - cert-err34-c
+        - cert-exp42-c
+        - cert-exp45-c
+        - cert-fio38-c
+        - cert-flp30-c
+        - cert-flp37-c
+        - cert-msc30-c
+        - cert-msc32-c
+        - cert-msc33-c
+        - cert-pos44-c
+        - cert-pos47-c
+        - cert-sig30-c
+        - cert-str34-c
+        - clang-analyzer-core.BitwiseShift
+        - clang-analyzer-core.CallAndMessage
+        - clang-analyzer-core.DivideZero
+        - clang-analyzer-core.NonNullParamChecker
+        - clang-analyzer-core.NullDereference
+        - clang-analyzer-core.StackAddressEscape
+        - clang-analyzer-core.UndefinedBinaryOperatorResult
+        - clang-analyzer-core.VLASize
+        - clang-analyzer-core.uninitialized.*
+        - clang-analyzer-optin.core.UnconditionalVAArg
+        - clang-analyzer-optin.taint.GenericTaint
+        - clang-analyzer-optin.taint.TaintedDiv
+        - clang-analyzer-security.ArrayBound
+        - clang-analyzer-security.FloatLoopCounter
+        - clang-analyzer-security.PointerSub
+        - clang-analyzer-security.PutenvStackArray
+        - clang-analyzer-security.SetgidSetuidOrder
+        - clang-analyzer-security.VAList
+        - clang-analyzer-security.cert.env.InvalidPtr
+        - clang-analyzer-security.insecureAPI.UncheckedReturn
+        - clang-analyzer-security.insecureAPI.gets
+        - clang-analyzer-security.insecureAPI.rand
+        - clang-analyzer-unix.BlockInCriticalSection
+        - clang-analyzer-unix.Errno
+        - clang-analyzer-unix.Malloc
+        - clang-analyzer-unix.MallocSizeof
+        - clang-analyzer-unix.MismatchedDeallocator
+        - clang-analyzer-unix.StdCLibraryFunctions
+        - clang-analyzer-unix.Stream
+        - clang-analyzer-unix.cstring.BadSizeArg
+        - clang-analyzer-unix.cstring.NotNullTerminated
+        - clang-analyzer-unix.cstring.NullArg
+        - clang-analyzer-unix.cstring.UninitializedRead
+        - concurrency-mt-unsafe
+        - concurrency-thread-canceltype-asynchronous
+        - misc-non-copyable-objects
+        - misc-predictable-rand
+        - performance-no-int-to-ptr
+      check-options:
+        # ENV34-C: also getenv() may overwrite its earlier results.
+        clang-analyzer-security.cert.env.InvalidPtr:InvalidatingGetEnv: true
+        # MSC33-C is about asctime(). The other functions of the check belong to MSC24-C.
+        cert-msc33-c.ReportDefaultFunctions: false
+        cert-msc33-c.CustomFunctions: ^::asctime$,strftime,is not bounds-checking and non-reentrant
+    compiler-warnings:
+      flags:
+        - -Wall
+        - -Wextra
+        - -Wpedantic
+        - -Wcast-align
+        - -Wcast-qual
+        - -Wconversion
+        - -Wformat=2
+        - -Wnull-dereference
+        - -Wsign-conversion
+        - -Wstrict-prototypes
+
+issues:
+  # Every violation needs a decision, so none is left out.
+  uniq-by-line: false
+  max-same-issues: 0
+  max-issues-per-linter: 0

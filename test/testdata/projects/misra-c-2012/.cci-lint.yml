@@ -1,0 +1,8 @@
+version: "1"
+presets: [misra-c-2012]
+linters:
+  default: none
+  settings:
+    cppcheck:
+      misra:
+        rule-texts: docs/rules.txt

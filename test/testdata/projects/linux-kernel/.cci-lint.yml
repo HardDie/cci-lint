@@ -1,0 +1,4 @@
+version: "1"
+presets: [linux-kernel]
+linters:
+  default: none

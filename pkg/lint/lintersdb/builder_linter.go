@@ -3,9 +3,11 @@ package lintersdb
 import (
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/cclinters/bannedapi"
+	"github.com/HardDie/cci-lint/pkg/cclinters/checkpatch"
 	"github.com/HardDie/cci-lint/pkg/cclinters/clangtidy"
 	"github.com/HardDie/cci-lint/pkg/cclinters/classheader"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cognitive"
+	"github.com/HardDie/cci-lint/pkg/cclinters/commentstyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/compilerwarnings"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cppcheck"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cyclomatic"
@@ -18,6 +20,8 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/headerguard"
 	"github.com/HardDie/cci-lint/pkg/cclinters/includecleaner"
 	"github.com/HardDie/cci-lint/pkg/cclinters/linelength"
+	"github.com/HardDie/cci-lint/pkg/cclinters/localvars"
+	"github.com/HardDie/cci-lint/pkg/cclinters/macrostyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/memberorder"
 	"github.com/HardDie/cci-lint/pkg/cclinters/misspell"
 	"github.com/HardDie/cci-lint/pkg/cclinters/nestingdepth"
@@ -26,6 +30,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/cclinters/recursivesuffix"
 	"github.com/HardDie/cci-lint/pkg/cclinters/repeatedliterals"
 	"github.com/HardDie/cci-lint/pkg/cclinters/todocomments"
+	"github.com/HardDie/cci-lint/pkg/cclinters/typedefstyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/voidparams"
 	"github.com/HardDie/cci-lint/pkg/cclinters/whitespace"
 	"github.com/HardDie/cci-lint/pkg/config"
@@ -57,6 +62,10 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(bannedapi.New(&settings.BannedAPI), "bannedapi").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		// It runs a script of the user, which is not a managed tool: see ADR 011.
+		linter.NewConfig(checkpatch.New(&settings.Checkpatch)).
+			WithSince("v0.2.0").
+			WithURL("https://docs.kernel.org/dev-tools/checkpatch.html"),
 		linter.NewConfig(clangtidy.New(&settings.ClangTidy)).
 			WithSince("v0.1.0").
 			WithGroups(config.GroupStandard).
@@ -68,6 +77,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(cognitive.New(&settings.Cognitive), "cognitive").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(commentstyle.New(&settings.CommentStyle), "commentstyle").
+			WithSince("v0.2.0"),
 		// It runs the compiler of the user, which is not a managed tool.
 		linter.NewConfig(compilerwarnings.New(&settings.CompilerWarnings)).
 			WithSince("v0.1.0").
@@ -112,6 +123,10 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(linelength.New(&settings.LineLength), "linelength").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupStandard, config.GroupFast),
+		native(localvars.New(&settings.LocalVars), "localvars").
+			WithSince("v0.2.0"),
+		native(macrostyle.New(&settings.MacroStyle), "macrostyle").
+			WithSince("v0.2.0"),
 		native(memberorder.New(&settings.MemberOrder), "memberorder").
 			WithSince("v0.1.0"),
 		native(misspell.New(&settings.Misspell), "misspell").
@@ -130,6 +145,8 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(todocomments.New(&settings.TodoComments), "todocomments").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
+		native(typedefstyle.New(&settings.TypedefStyle), "typedefstyle").
+			WithSince("v0.2.0"),
 		native(voidparams.New(), "voidparams").
 			WithSince("v0.1.0"),
 		native(whitespace.New(&settings.Whitespace), "whitespace").

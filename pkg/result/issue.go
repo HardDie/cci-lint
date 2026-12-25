@@ -17,6 +17,29 @@ type Issue struct {
 	Pos        Position
 	// Fix changes the code so that the issue goes away; nil if there is no safe change.
 	Fix *Fix `json:"-"`
+	// Rules are the rules of coding standards that the issue is about, see pkg/standards.
+	Rules []Rule `json:",omitempty"`
+}
+
+// Rule is a rule of a coding standard.
+type Rule struct {
+	// Standard is the name of the standard, such as "cert-c".
+	Standard string
+	// ID is the rule in its standard, such as "EXP33-C".
+	ID string
+	// Label is the rule for people, such as "CERT EXP33-C".
+	Label string
+}
+
+// TextWithRules returns the text with the rules behind it, for formats that have no other place
+// for them: "text [CERT EXP33-C]".
+func (i *Issue) TextWithRules() string {
+	text := i.Text
+	for _, r := range i.Rules {
+		text += " [" + r.Label + "]"
+	}
+
+	return text
 }
 
 // Fix is a set of edits that belong together: all of them are made, or none.

@@ -164,8 +164,8 @@ Planned native and wrapped linters, by analogy.
 | goconst | repeated-literals | tokens | 11 |
 | — | recursive-suffix, float-literal, void-params | syntax / tokens | 8 |
 | — | function-header, class-header, member-order, overloads, file-name | syntax / tokens | 8 |
-| — | no-typedef-struct, local-vars | syntax | 14 |
-| — | macro-do-while, comment-style | tokens | 14 |
+| — | typedef-style, local-vars | syntax | 14 |
+| — | macro-style, comment-style | tokens | 14 |
 | — | checkpatch | `checkpatch.pl` (system) | 14 |
 | — | cppcheck `misra` addon | cppcheck | 14 |
 
@@ -173,13 +173,13 @@ Planned native and wrapped linters, by analogy.
 
 See [ADR 011](architecture/011-coding-standard-presets.md).
 
-- [ ] Rule ID mapping on issues; SARIF taxa
-- [ ] Coverage maps in `pkg/standards/<name>/rules.yaml`
-- [ ] `cci-lint standards coverage <name>` ([UC-07](use-cases/standards/uc-07-standard-coverage.md))
-- [ ] `cert-c` preset: clang-tidy `cert-*`, analyzer
-- [ ] `misra-c-2012` preset: cppcheck `misra` addon, user rule texts, strict compiler flags
-- [ ] `linux-kernel` preset: clang-format settings, naming, native rules, optional `checkpatch`
-- [ ] E2E fixtures per standard
+- [x] Rule ID mapping on issues; SARIF taxa
+- [x] Coverage maps in `pkg/standards/<name>/rules.yaml`
+- [x] `cci-lint standards coverage <name>` ([UC-07](use-cases/standards/uc-07-standard-coverage.md))
+- [x] `cert-c` preset: clang-tidy `cert-*`, analyzer
+- [x] `misra-c-2012` preset: cppcheck `misra` addon, user rule texts, strict compiler flags
+- [x] `linux-kernel` preset: clang-format settings, naming, native rules, optional `checkpatch`
+- [x] E2E fixtures per standard
 
 ## Stage 15. C style linters
 
@@ -208,15 +208,15 @@ Waves go from exact rules to heuristics; each one can be released alone.
 ### Wave 3. Structure of files and declarations
 
 - [ ] `typedef-style`: `typedef` with the name of the tag, `struct` keyword in declarations
-  - The opposite style is `no-typedef-struct` of Stage 14: one linter for both, then update ADR 011.
+  - Exists since Stage 14 for the opposite style, with the setting `forbid`; this adds settings.
   - Sees only types of the same file until Stage 13.
 - [ ] `declaration-place`: function bodies and `inline` in headers, `extern` functions in sources, file of `main()`
 - [ ] `section-order`: order of includes, constants, types, globals, macros and functions
 - [ ] `doxygen`: which functions need it, in the header or the source, not in a body
 - [ ] `comment-style`: `//` or `/* */`, language of comments
-  - Shared with Stage 14, which needs the kernel form.
+  - Exists since Stage 14 with the kernel form of block comments; this adds settings.
 - [ ] `macro-style`: `do { } while (0)`, parentheses, calls and `++` in arguments, unknown names, `#define` constants
-  - Includes `macro-do-while` of Stage 14, then update ADR 011.
+  - Exists since Stage 14 with `do-while`; this adds settings.
 
 ### Wave 4. Heuristics
 
