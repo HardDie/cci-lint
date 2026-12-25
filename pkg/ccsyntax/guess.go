@@ -60,6 +60,8 @@ type guesser struct {
 	lang Language
 	code []Token
 	out  []byte
+	// parens has for each token how many "(" are open before it; nil until it is needed.
+	parens []int
 }
 
 func (g *guesser) is(i int, texts ...string) bool {
@@ -431,19 +433,25 @@ func (g *guesser) allowed(begin, next, start int) int {
 	}
 }
 
+// inParens reports whether more "(" than ")" stand from start up to i. The counts are kept, because
+// a table of data is one statement with very many names.
 func (g *guesser) inParens(start, i int) bool {
-	depth := 0
+	if g.parens == nil {
+		g.parens = make([]int, len(g.code)+1)
 
-	for ; start < i; start++ {
-		switch {
-		case g.is(start, "("):
-			depth++
-		case g.is(start, ")"):
-			depth--
+		for k := range g.code {
+			g.parens[k+1] = g.parens[k]
+
+			switch {
+			case g.is(k, "("):
+				g.parens[k+1]++
+			case g.is(k, ")"):
+				g.parens[k+1]--
+			}
 		}
 	}
 
-	return depth > 0
+	return g.parens[i] > g.parens[start]
 }
 
 // dropExtra blanks the words that a declaration has no place for.

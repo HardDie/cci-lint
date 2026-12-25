@@ -99,3 +99,24 @@ func TestGuess_ValidCode(t *testing.T) {
 
 	assert.Equal(t, plain.String(), guessed.String())
 }
+
+func TestInParens(t *testing.T) {
+	src := []byte("a) ( b, (c), d) e")
+	g := &guesser{src: src, code: codeTokens(Lex(C, src))}
+
+	for start := range g.code {
+		for i := start; i <= len(g.code); i++ {
+			depth := 0
+
+			for k := start; k < i; k++ {
+				if g.is(k, "(") {
+					depth++
+				} else if g.is(k, ")") {
+					depth--
+				}
+			}
+
+			assert.Equal(t, depth > 0, g.inParens(start, i), "%d to %d", start, i)
+		}
+	}
+}
