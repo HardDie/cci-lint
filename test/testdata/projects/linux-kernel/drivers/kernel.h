@@ -19,7 +19,7 @@
 #define pr_err(fmt, ...) printk(fmt, ##__VA_ARGS__)
 
 typedef unsigned int u32;
-typedef unsigned long size_t;
+typedef __SIZE_TYPE__ size_t;
 
 struct list_head {
 	struct list_head *next, *prev;

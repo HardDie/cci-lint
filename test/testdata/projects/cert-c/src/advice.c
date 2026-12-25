@@ -27,9 +27,9 @@ int cases(int value)
 	return result & 3;
 }
 
-long widened(int a, int b)
+long long widened(int a, int b)
 {
-	long area = a * b;
+	long long area = a * b;
 
 	return area;
 }
