@@ -5,4 +5,5 @@ Notes on the current code. Decisions live in the ADRs (`docs/architecture/`); th
 * [Packages](Packages) — what each package does and how a run flows through them.
 * [Adding a Linter](Adding-a-Linter) — the step-by-step recipe.
 * [Testing](Testing) — unit tests, e2e tests and golden files.
+* [Releasing](Releasing) — how a release is made, and what to set up once.
 * [Parse Spike](Parse-Spike) — the Stage 2 tree-sitter corpus run and `cci-lint debug parse`.

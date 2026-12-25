@@ -3,3 +3,4 @@
 * [Adding a Linter](Adding-a-Linter)
 * [Testing](Testing)
 * [Parse Spike](Parse-Spike)
+* [Releasing](Releasing)

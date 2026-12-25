@@ -10,7 +10,7 @@
    2. Stage 2 (tree-sitter spike) done.
    3. cgo CI on 3 OS is green on GitHub.
    4. Stages 3 to 9 done.
-   5. Next work: Stage 10, releases.
+   5. Stage 10 is written; it waits for the first release.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -18,6 +18,7 @@
    3. `docs/use-cases/`: user scenarios; index in `INDEX.md`.
    4. `docs/wiki/`: package notes for developers.
    5. `docs/spikes/`: spike reports, e.g. the Stage 2 tree-sitter report.
+   6. `docs/site/`: the user guide on GitHub Pages: ADR 014.
 
 4. Key decisions
    1. Layout mirrors golangci-lint: ADR 001.
@@ -28,6 +29,7 @@
    6. Config `.cci-lint.yml`, golangci-lint v2 shape: ADR 006.
    7. Presets `idtech` (ADR 010); MISRA C, CERT C, Linux kernel (ADR 011).
    8. Order of issue processing: ADR 013.
+   9. Install script, Homebrew, Scoop, Docker, docs site: ADR 014.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).
@@ -53,6 +55,8 @@
    7. `mise run spike:parse`: parse it with hidden `cci-lint debug parse`.
    8. `mise run generate:tools`: pin the newest tool releases; needs network.
    9. `mise run test:integration`: linters with the real tools; may download them.
+   10. `mise run release:snapshot`: a release archive in `dist/`; Linux needs Docker.
+   11. `mise run docs:serve`: the docs site on localhost.
 
 8. Config rules
    1. The JSON Schema is strict: unknown keys fail.
@@ -66,3 +70,9 @@
    3. A C compiler must be on `PATH`.
    4. Windows CI gets gcc from MSYS2 UCRT64.
    5. Analyzers import `pkg/ccsyntax`, never tree-sitter: ADR 002.
+
+10. Releases
+   1. How to: `docs/wiki/Releasing.md`.
+   2. A new Go version: change `mise.toml`, `go.mod` and `linuxImage` in `scripts/release/build.go`.
+   3. Never edit `Formula/` and `bucket/`; the release writes them.
+   4. License: GPL-3.0-only; new dependencies must be compatible.

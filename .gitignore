@@ -3,3 +3,6 @@
 coverage.out
 cci-lint-report.json
 /.cache/
+/docs/site/book/
+# Written by scripts/linterdocs.
+/docs/site/src/linters.md

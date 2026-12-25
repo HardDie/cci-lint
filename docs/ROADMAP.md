@@ -110,9 +110,13 @@ Tick a box only when the code, tests and docs for it are merged.
 ## Stage 10. Releases
 
 - [ ] `release.yml`: native matrix, static Linux, archives, checksums, attestations
+  - Written; waits for the first green run on GitHub.
 - [ ] Install script
-- [ ] Homebrew tap, Scoop, Docker image
+  - Written and tested against a fake release; waits for the first release.
+- [ ] Homebrew tap, Scoop, Docker image ([ADR 014](architecture/014-distribution-channels.md))
+  - Written; the first release creates `Formula/`, `bucket/` and the image.
 - [ ] Docs site
+  - `docs/site`, `docs.yml`; waits for GitHub Pages to be turned on.
 
 ## Stage 11. Extensibility
 

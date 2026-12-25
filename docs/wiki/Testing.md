@@ -17,3 +17,5 @@ Output is normalized on Windows (backslashes, CRLF) before comparison, and `.git
 `pkg/ccsyntax` links tree-sitter through cgo, so tests need a C compiler on `PATH`. `mise.toml` sets `CGO_ENABLED=1`; CI installs gcc from MSYS2 UCRT64 on Windows.
 
 The printers have golden files of their own in `pkg/printers/testdata`; `UPDATE_GOLDEN=1 mise exec -- go test ./pkg/printers` rewrites them.
+
+`CCI_LINT_E2E_BINARY=/abs/path/cci-lint` makes the e2e tests run that program and not build one; `release.yml` uses it to test the released archives. `test/install_e2e_test.go` runs `install.sh` against a fake release page. The package files of `scripts/release` have golden files; `UPDATE_GOLDEN=1 mise exec -- go test ./scripts/release` rewrites them.

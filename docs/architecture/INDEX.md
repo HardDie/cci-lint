@@ -15,3 +15,4 @@
 | [011](011-coding-standard-presets.md) | Coding standard presets: MISRA C, Linux kernel, SEI CERT C | Accepted |
 | [012](012-diff-mode.md) | Diff mode: lint only changed code | Accepted |
 | [013](013-issue-processing.md) | Issue processing order | Accepted |
+| [014](014-distribution-channels.md) | Distribution channels and docs site | Accepted |

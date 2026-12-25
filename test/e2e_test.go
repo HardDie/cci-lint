@@ -32,6 +32,9 @@ var userEnv []string
 // envFakeTool has the output of the test binary when it plays a tool.
 const envFakeTool = "CCI_LINT_FAKE_TOOL_OUTPUT"
 
+// envBinary is the absolute path of a built cci-lint to test, such as the one of a release.
+const envBinary = "CCI_LINT_E2E_BINARY"
+
 func TestMain(m *testing.M) {
 	// The test binary can play an external tool, so the tests need no real one.
 	if out, ok := os.LookupEnv(envFakeTool); ok {
@@ -59,12 +62,16 @@ func TestMain(m *testing.M) {
 	_ = os.Setenv("CCI_LINT_TOOLS_DIR", filepath.Join(dir, "tools"))
 	_ = os.Setenv("CCI_LINT_TOOLS_MIRROR", "http://127.0.0.1:9")
 
-	build := exec.Command("go", "build", "-o", binary, "../cmd/cci-lint")
-	build.Stdout, build.Stderr = os.Stdout, os.Stderr
+	if release := os.Getenv(envBinary); release != "" {
+		binary = release
+	} else {
+		build := exec.Command("go", "build", "-o", binary, "../cmd/cci-lint")
+		build.Stdout, build.Stderr = os.Stdout, os.Stderr
 
-	if err := build.Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "build failed:", err)
-		os.Exit(1)
+		if err := build.Run(); err != nil {
+			fmt.Fprintln(os.Stderr, "build failed:", err)
+			os.Exit(1)
+		}
 	}
 
 	code := m.Run()

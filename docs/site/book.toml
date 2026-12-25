@@ -1,0 +1,12 @@
+[book]
+title = "cci-lint"
+description = "A fast linters runner for C and C++"
+language = "en"
+
+[build]
+create-missing = false
+
+[output.html]
+site-url = "/cci-lint/"
+git-repository-url = "https://github.com/HardDie/cci-lint"
+edit-url-template = "https://github.com/HardDie/cci-lint/edit/main/docs/site/{path}"

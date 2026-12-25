@@ -42,6 +42,8 @@
 | `pkg/compdb` | reads `compile_commands.json`: `Find` (auto-discovery), `Load`, `Database.Lookup` (entries of a file), `Database.Includer` (an entry whose file includes a header), `Entry.ForHeader` (that entry rewritten for the header), `Entry.ForCheck` (without flags that write files); writes it: `Merge`, `ReadFragments` (clang `-MJ` output), `Write` (atomic) |
 | `pkg/tools` | external tools: `Manifest` (embedded `manifest.json`), `Store` (cache, download, verify, unpack), `FindSystem`/`FindPath` (tools on the machine), `Resolver` (config to a usable `Program`; used by `doctor` and `run`) |
 | `scripts/toolmanifest` | generates `pkg/tools/manifest.json` from GitHub releases |
+| `scripts/release` | builds, checks and describes the files of a release; see [Releasing](Releasing) |
+| `scripts/linterdocs` | writes the page of the docs site that lists the linters |
 | `pkg/ccwrap` | `compdb wrap`: `Run` starts the build with compiler shims, each shim records its call and runs the real compiler; the package comment shows the temp dir layout |
 | `pkg/buildsys` | `Detect`: build systems by marker files, with the steps to export a database |
 | `pkg/parsestats` | per-file parse stats for `cci-lint debug parse` (Stage 2 spike) |

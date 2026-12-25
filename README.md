@@ -10,6 +10,21 @@ It runs clang-tidy, cppcheck, clang-format, compiler warnings and its own native
 ## Install
 
 ```sh
+# Linux, macOS, Git Bash
+curl -sSfL https://raw.githubusercontent.com/HardDie/cci-lint/main/install.sh | sh -s -- -b ~/.local/bin
+
+# Homebrew
+brew tap HardDie/cci-lint https://github.com/HardDie/cci-lint
+brew install HardDie/cci-lint/cci-lint
+
+# Scoop
+scoop bucket add cci-lint https://github.com/HardDie/cci-lint
+scoop install cci-lint/cci-lint
+
+# Docker, with all tools inside
+docker run --rm -v "$PWD:/src" ghcr.io/harddie/cci-lint cci-lint run
+
+# From source; needs a C compiler
 go install github.com/HardDie/cci-lint/cmd/cci-lint@latest
 ```
 
@@ -80,6 +95,11 @@ By default a run shows 3 equal issues and 50 per linter; `--max-same-issues=0 --
 
 ## Docs
 
+* [User guide](https://harddie.github.io/cci-lint/)
 * [Roadmap](docs/ROADMAP.md)
 * [Architecture decisions](docs/architecture/INDEX.md)
 * [Use cases](docs/use-cases/INDEX.md)
+
+## License
+
+[GPL-3.0](LICENSE). It covers cci-lint itself, not the code you lint.

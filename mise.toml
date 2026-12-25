@@ -2,6 +2,9 @@
 go = "1.27.5"
 golangci-lint = "2.16.0"
 gotestsum = "1.13.0"
+actionlint = "1.7.12"
+mdbook = "0.5.4"
+shellcheck = "0.12.0"
 
 [env]
 # tree-sitter is linked through cgo (ADR 002, ADR 008).
@@ -36,8 +39,16 @@ description = "Integration tests with the built binary"
 run = "gotestsum --format pkgname -- -count=1 -tags e2e,integration -run External ./test/..."
 
 [tasks.lint]
-description = "Lint this repo's Go code"
+description = "Lint this repo's Go code, scripts and workflows"
+depends = ["lint:go", "lint:scripts"]
+
+[tasks."lint:go"]
+description = "Lint the Go code"
 run = "golangci-lint run --build-tags e2e,integration"
+
+[tasks."lint:scripts"]
+description = "Lint the shell scripts and the workflows"
+run = ["shellcheck install.sh scripts/*.sh", "actionlint"]
 
 [tasks.fmt]
 description = "Format Go code"
@@ -51,9 +62,26 @@ depends = ["generate:tools"]
 description = "Pin the newest tool releases in pkg/tools/manifest.json; needs network (ADR 004)"
 run = "go run ./scripts/toolmanifest"
 
+[tasks."release:snapshot"]
+description = "Build and check a release archive in dist/ (args: -os, -arch; default: this machine)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+go run ./scripts/release build "$@"
+go run ./scripts/release smoke "$@"
+"""
+
+[tasks."docs:build"]
+description = "Build the docs site into docs/site/book (ADR 014)"
+run = ["go run ./scripts/linterdocs", "mdbook build docs/site"]
+
+[tasks."docs:serve"]
+description = "Show the docs site at http://localhost:3000"
+run = ["go run ./scripts/linterdocs", "mdbook serve docs/site"]
+
 [tasks.ci]
 description = "Everything CI runs"
-depends = ["lint", "test", "test:e2e", "build"]
+depends = ["lint", "test", "test:e2e", "build", "docs:build"]
 
 [tasks."spike:corpus"]
 description = "Fetch the Stage 2 parse corpus into .cache/spike/corpus (ADR 002)"

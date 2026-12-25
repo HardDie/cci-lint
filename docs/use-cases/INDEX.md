@@ -17,3 +17,6 @@
 | UC-13 | Filter issues by config | `pkg/result/processors` | Implemented | [uc-13-filter-issues.md](lint/uc-13-filter-issues.md) |
 | UC-14 | Use a style preset | `pkg/config` | Implemented | [uc-14-use-preset.md](config/uc-14-use-preset.md) |
 | UC-15 | Write reports for other tools | `pkg/printers` | Implemented | [uc-15-report-formats.md](lint/uc-15-report-formats.md) |
+| UC-16 | Install cci-lint | `install.sh` | Implemented | [uc-16-install.md](install/uc-16-install.md) |
+| UC-17 | Run in Docker | `Dockerfile` | Implemented | [uc-17-docker.md](install/uc-17-docker.md) |
+| UC-18 | Publish a release | `scripts/release` | Implemented | [uc-18-publish-release.md](contrib/uc-18-publish-release.md) |

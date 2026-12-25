@@ -1,0 +1,216 @@
+# On a v* tag: build, test and publish (ADR 008, ADR 014).
+# Run by hand on a branch: the same builds and tests, nothing is published.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0-snapshot' }}
+  IMAGE: ghcr.io/harddie/cci-lint
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check-tag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - if: github.ref_type == 'tag'
+        run: go run ./scripts/release check-tag -version "$VERSION"
+
+  build:
+    needs: check-tag
+    name: ${{ matrix.os }}-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, arch: amd64, runner: ubuntu-24.04 }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
+          - { os: darwin, arch: amd64, runner: macos-26-intel }
+          - { os: darwin, arch: arm64, runner: macos-26 }
+          - { os: windows, arch: amd64, runner: windows-2025, msystem: UCRT64, cc: gcc, package: mingw-w64-ucrt-x86_64-gcc }
+          # There is no gcc for Windows on arm64; MSYS2 has clang.
+          - { os: windows, arch: arm64, runner: windows-11-arm, msystem: CLANGARM64, cc: clang, package: mingw-w64-clang-aarch64-clang }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.os == 'windows'
+        id: msys2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: ${{ matrix.msystem }}
+          update: false
+          install: ${{ matrix.package }}
+      - if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          Add-Content $env:GITHUB_PATH "${{ steps.msys2.outputs.msys2-location }}\${{ matrix.msystem }}\bin".ToLower()
+          Add-Content $env:GITHUB_ENV "CC=${{ matrix.cc }}"
+      # Not mise: it would install the other dev tools too, and some have no build for every platform.
+      # No cache: a release is built from what go.sum pins.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go run ./scripts/release build -os ${{ matrix.os }} -arch ${{ matrix.arch }} -version "$VERSION"
+      - run: >-
+          go run ./scripts/release smoke -os ${{ matrix.os }} -arch ${{ matrix.arch }} -version "$VERSION"
+          -bin "$RUNNER_TEMP/release/cci-lint${{ matrix.os == 'windows' && '.exe' || '' }}"
+      # The e2e tests run the program from the archive.
+      - run: go test -count=1 -tags e2e ./test/...
+        env:
+          CCI_LINT_E2E_BINARY: ${{ runner.temp }}/release/cci-lint${{ matrix.os == 'windows' && '.exe' || '' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/cci-lint-*
+          if-no-files-found: error
+          retention-days: 7
+
+  # Before "publish": a broken image must not follow a public release.
+  docker-build:
+    needs: build
+    name: docker-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push the image
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archive-linux-${{ matrix.arch }}
+          path: dist
+      - run: docker build --build-arg "VERSION=$VERSION" -t "$IMAGE:$VERSION-${{ matrix.arch }}" .
+      # All default linters, without a network: the tools must be in the image.
+      - run: scripts/release-docker-test.sh "$IMAGE:$VERSION-${{ matrix.arch }}"
+      - if: github.ref_type == 'tag'
+        run: |
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$GH_TOKEN"
+          docker push "$IMAGE:$VERSION-${{ matrix.arch }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    needs: [build, docker-build]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the release
+      id-token: write # sign the attestation
+      attestations: write # store the attestation
+      artifact-metadata: write # storage record of actions/attest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: archive-*
+          path: dist
+          merge-multiple: true
+      # Fails if one of the six archives is missing.
+      - run: go run ./scripts/release checksums -version "$VERSION"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/cci-lint-*
+            dist/SHA256SUMS
+      - run: scripts/release-publish.sh "$VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checksums
+          path: dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
+  docker-publish:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write # push the tags and the attestation
+      id-token: write # sign the attestation
+      attestations: write # store the attestation
+      artifact-metadata: write # storage record of actions/attest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - id: tags
+        run: scripts/release-docker.sh "$IMAGE" "$VERSION" >>"$GITHUB_OUTPUT"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.tags.outputs.digest }}
+          push-to-registry: true
+
+  # The Homebrew formula and the Scoop manifest. A prerelease does not change them.
+  packages:
+    needs: publish
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # push to main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checksums
+          path: dist
+      # The release as a user gets it.
+      - run: ./install.sh -b "$RUNNER_TEMP/bin" "$VERSION" && "$RUNNER_TEMP/bin/cci-lint" version
+      - run: scripts/release-packages.sh "$VERSION"

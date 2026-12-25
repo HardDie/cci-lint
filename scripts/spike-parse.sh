@@ -9,6 +9,9 @@
 # The filters below are spike settings, not product defaults.
 # Writes JSON and CSV per run, plus summary.txt, into the results dir.
 # Run `mise run spike:corpus` first.
+# The macros_* arrays are read by name.
+# shellcheck disable=SC2034,SC2154
+
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
