@@ -17,7 +17,7 @@
 | git | 12,600 | 10.5% | 0.2% |
 | emacs | 12,000 | 14.6% | 2.4% |
 
-1. Such functions are skipped without a message.
+1. Such functions are skipped; a warning gives their number since this test.
 2. Causes: attribute macros, loop macros, types as macro arguments.
 3. No id Software function was lost; Quake III and DOOM 3 BFG gained some.
 

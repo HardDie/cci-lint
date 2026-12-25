@@ -4,9 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
+	"path/filepath"
 	"runtime/debug"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/HardDie/cci-lint/pkg/ccsyntax"
@@ -66,17 +69,81 @@ func Merge(lcs []*linter.Config) []*linter.Config {
 
 // Run checks all files, headers included. A file that fails does not stop the others.
 func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, error) {
-	return toolrun.ForEach(ctx, lc.Pool, lc.Files, func(_ context.Context, path string) ([]result.Issue, error) {
-		issues, err := l.checkFile(lc, path)
+	var skipped unread
+
+	issues, err := toolrun.ForEach(ctx, lc.Pool, lc.Files, func(_ context.Context, path string) ([]result.Issue, error) {
+		issues, err := l.checkFile(lc, path, &skipped)
 		if err != nil {
 			return issues, fmt.Errorf("%s: %w", path, err)
 		}
 
 		return issues, nil
 	})
+
+	if ctx.Err() == nil && lc.Log != nil {
+		skipped.report(lc.Log, lc.BaseDir)
+	}
+
+	return issues, err
 }
 
-func (l *Linter) checkFile(lc *linter.Context, path string) ([]result.Issue, error) {
+// unread counts the functions that linters stay quiet about because the parser did not
+// understand them.
+type unread struct {
+	mu     sync.Mutex
+	total  int
+	byFile map[string][]ccsyntax.Position
+}
+
+func (u *unread) add(path string, tree *ccsyntax.Tree) {
+	total, positions := tree.Functions()
+
+	u.mu.Lock()
+	defer u.mu.Unlock()
+
+	u.total += total
+
+	if len(positions) > 0 {
+		if u.byFile == nil {
+			u.byFile = map[string][]ccsyntax.Position{}
+		}
+
+		u.byFile[path] = positions
+	}
+}
+
+func (u *unread) report(log logutils.Log, baseDir string) {
+	var (
+		count int
+		worst string
+	)
+
+	for _, path := range slices.Sorted(maps.Keys(u.byFile)) {
+		positions := u.byFile[path]
+		count += len(positions)
+
+		if len(positions) > len(u.byFile[worst]) {
+			worst = path
+		}
+
+		for _, pos := range positions {
+			log.Debugf("can't read the function at %s:%d", path, pos.Line)
+		}
+	}
+
+	if count > 0 {
+		name := worst
+		if rel, err := filepath.Rel(baseDir, worst); err == nil && filepath.IsLocal(rel) {
+			name = rel
+		}
+
+		log.Warnf("%d of %d functions were not checked by native linters, because the parser can't read them, "+
+			"the most in %s (%d); unknown macros are the usual reason, see run.macros.known; -v lists the functions",
+			count, u.total, name, len(u.byFile[worst]))
+	}
+}
+
+func (l *Linter) checkFile(lc *linter.Context, path string, skipped *unread) ([]result.Issue, error) {
 	start := time.Now()
 
 	src, err := os.ReadFile(path)
@@ -99,6 +166,8 @@ func (l *Linter) checkFile(lc *linter.Context, path string) ([]result.Issue, err
 			return nil, err
 		}
 		defer tree.Close()
+
+		skipped.add(path, tree)
 	}
 
 	if lc.Timing != nil {

@@ -162,6 +162,8 @@ var Analyzer = &ccanalysis.Analyzer{
     2. All `#if` branches in a function count.
     3. A lambda belongs to the function around it.
     4. A function with a parse problem inside is skipped.
+       1. One warning per run says how many; `-v` lists them.
+       2. Code that does not look like a function at all is not counted.
     5. `recursive-suffix` does not count calls in a lambda: it may run later.
 22. `banned-api` in C++ guesses overloads.
     1. A call with a class object as first argument is not reported.

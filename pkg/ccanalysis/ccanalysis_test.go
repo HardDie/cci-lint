@@ -85,6 +85,32 @@ func TestLinter_Run(t *testing.T) {
 	}, issues)
 }
 
+func TestLinter_UnreadFunctions(t *testing.T) {
+	dir := t.TempDir()
+	good, bad := filepath.Join(dir, "a.c"), filepath.Join(dir, "b.c")
+	require.NoError(t, os.WriteFile(good, []byte("int f(void) { return 1; }\n"), 0o600))
+	require.NoError(t, os.WriteFile(bad, []byte("int g(void) { return 1; }\nint h(void) { return 1 2; }\n"), 0o600))
+
+	run := func(load LoadMode, files ...string) string {
+		var log bytes.Buffer
+
+		_, err := NewLinter(analyzer("a", load, func(*Pass) error { return nil })).Run(t.Context(), &linter.Context{
+			Files: files, BaseDir: dir, Log: logutils.NewStderrLog(&log, true),
+		})
+		require.NoError(t, err)
+
+		return log.String()
+	}
+
+	got := run(LoadSyntax, good, bad)
+	assert.Contains(t, got, "1 of 3 functions were not checked by native linters")
+	assert.Contains(t, got, "the most in b.c (1)")
+	assert.Contains(t, got, "can't read the function at "+bad+":2")
+
+	assert.Empty(t, run(LoadSyntax, good))
+	assert.Empty(t, run(LoadTokens, bad), "nothing needs the functions")
+}
+
 func TestMerge(t *testing.T) {
 	a := linter.NewConfig(NewLinter(analyzer("a", LoadTokens, nil)))
 	b := linter.NewConfig(NewLinter(analyzer("b", LoadTokens, nil)))

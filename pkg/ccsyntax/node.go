@@ -284,3 +284,24 @@ func (t *Tree) Reliable(fn func(Node), kinds ...string) {
 		}
 	}
 }
+
+// Functions returns the number of function definitions, and the positions of those that Reliable
+// leaves out. Code that does not even look like a function to the parser is not counted.
+func (t *Tree) Functions() (total int, unread []Position) {
+	t.Root()
+
+	for i := range t.nodes {
+		n := Node{tree: t, i: int32(i)}
+		if n.Kind() != "function_definition" {
+			continue
+		}
+
+		total++
+
+		if f := n.flat(); f.problem || f.inError {
+			unread = append(unread, n.Pos())
+		}
+	}
+
+	return total, unread
+}
