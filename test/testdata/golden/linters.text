@@ -21,6 +21,8 @@ condition-complexity: Reports conditions with too many && and ||.
 conditional-code: Reports #if in functions and enums.
 const-cast: Reports uses of const_cast.
 const-method: Reports methods that could be const.
+const-parameter: Reports pointer parameters that could point to const.
+constant-if-directive: Reports #if with a condition that never changes, such as #if 1.
 cyclomatic: Reports functions with a high cyclomatic complexity. [fast]
 declaration-place: Checks which functions and declarations stand in headers and which in sources.
 doxygen: Checks which functions have a Doxygen comment and where it stands.
@@ -40,9 +42,12 @@ header-unnamed-namespace: Reports unnamed namespaces in headers.
 header-using: Reports using declarations and directives in the global scope of headers.
 identifier-naming: Checks the case, prefix and suffix of names, by the kind of thing that is named.
 include-cleaner: Finds unused and missing includes with clang-include-cleaner.
+include-cycle: Reports headers that include each other in a circle.
 include-order: Checks the groups and the quotes of local, project and system headers, and reports repeated includes.
 include-style: Reports standard headers that are included with quotes.
+init-variables: Reports local variables without an initial value.
 integer-types: Reports short, long and long long in C++ code, in favor of types with a fixed size.
+internal-linkage: Reports functions, variables and types that only one source uses and that are not static.
 label-indent: Checks how many spaces stand before the labels of goto.
 local-vars: Reports functions with too many local variables.
 long-double: Reports uses of long double.
@@ -52,18 +57,23 @@ member-order: Checks the order of class members.
 misspell: Reports commonly misspelled English words in comments and strings. [fast]
 namespace-comments: Reports long namespaces without a comment at the closing brace.
 nesting-depth: Reports functions with deeply nested control statements. [fast]
+one-declaration: Reports declarations of several variables at once.
 overloads: Reports overloaded functions, except for const twins.
 pointer-checks: Reports pointers that are used without a check for NULL.
 recursive-suffix: Checks that the names of recursive functions have a suffix.
 repeated-literals: Reports literals that are repeated in a file and should be a named constant. [fast]
 repeated-words: Reports words that are written twice in a row in comments and strings. [fast]
+reserved-names: Reports names that are reserved for the compiler and the standard library.
 section-order: Checks the order of includes, constants, types, globals, macros and functions in a file.
 single-exit: Reports functions that allocate or open something and have several returns.
 switch-cases: Reports declarations before the first case and fall-through without a comment.
 switch-default: Reports switch statements without a default case, except over enums.
+thread-unsafe-calls: Reports calls of functions that are not safe in several threads.
 todo-comments: Reports comments that start with TODO, FIXME and similar keywords. [fast]
 todo-owner: Reports TODO comments that name neither a person nor a bug.
 typedef-style: Reports typedefs that hide a struct, union, enum or pointer, or C types without a typedef.
+unchecked-conversion: Reports conversions of text to numbers that can't report errors, such as atoi.
+unused-result: Reports calls whose result must be used and is not.
 use-nullptr: Reports 0 and NULL as pointers in C++ code, in favor of nullptr.
 use-override: Reports methods that override another one without saying override.
 using-namespace: Reports using namespace directives.

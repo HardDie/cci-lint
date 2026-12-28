@@ -42,6 +42,7 @@ Use option 1.
    1. They have its name, and no name of a check in the text.
    2. If aliases report the same, the named linter gets the issue.
    3. `NOLINT(check)` still works.
+   4. They keep the labels of coding standards that the check has.
 5. Settings.
    1. Only `linters.settings.<name>` counts.
    2. `.clang-tidy` files and `clang-tidy.check-options` do not.
@@ -58,6 +59,11 @@ Use option 1.
 10. The CERT presets still use `clang-tidy.checks`.
 11. `clang-tidy` stays for checks without a named linter.
 12. `compiler-warnings` keeps its flags for now.
+13. More linters, for C code styles.
+    1. `one-declaration`, `init-variables`, `reserved-names`, `const-parameter`.
+    2. `internal-linkage`, `unused-result`, `thread-unsafe-calls`.
+    3. `unchecked-conversion`, `constant-if-directive`, `include-cycle`.
+14. Repeated includes stay with the native `include-order`.
 
 ## Consequences
 

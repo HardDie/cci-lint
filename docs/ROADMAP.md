@@ -272,6 +272,7 @@ Rules have names and settings of their own: [ADR 018](architecture/018-named-cla
 - [x] One clang-tidy process per file for all named linters
 - [x] Linters for the checks of `idtech`, `google` and `linux-kernel`
 - [ ] Linters for the checks of the CERT presets
+- [x] Linters for C code styles, such as `one-declaration` and `unused-result`
 - [ ] The same for the flags of `compiler-warnings`
 
 ## Later

@@ -31,9 +31,11 @@ type LintersSettings struct {
 	HeaderGuard         HeaderGuardSettings         `mapstructure:"header-guard"`
 	IdentifierNaming    map[string]NameStyle        `mapstructure:"identifier-naming"`
 	IncludeCleaner      IncludeCleanerSettings      `mapstructure:"include-cleaner"`
+	IncludeCycle        IncludeCycleSettings        `mapstructure:"include-cycle"`
 	IncludeOrder        IncludeOrderSettings        `mapstructure:"include-order"`
 	IncludeStyle        IncludeStyleSettings        `mapstructure:"include-style"`
 	IntegerTypes        IntegerTypesSettings        `mapstructure:"integer-types"`
+	InternalLinkage     InternalLinkageSettings     `mapstructure:"internal-linkage"`
 	LabelIndent         LabelIndentSettings         `mapstructure:"label-indent"`
 	LineLength          LineLengthSettings          `mapstructure:"line-length"`
 	LocalVars           LocalVarsSettings           `mapstructure:"local-vars"`
@@ -48,11 +50,14 @@ type LintersSettings struct {
 	RecursiveSuffix     RecursiveSuffixSettings     `mapstructure:"recursive-suffix"`
 	RepeatedLiterals    RepeatedLiteralsSettings    `mapstructure:"repeated-literals"`
 	RepeatedWords       RepeatedWordsSettings       `mapstructure:"repeated-words"`
+	ReservedNames       ReservedNamesSettings       `mapstructure:"reserved-names"`
 	SectionOrder        SectionOrderSettings        `mapstructure:"section-order"`
 	SingleExit          SingleExitSettings          `mapstructure:"single-exit"`
 	SwitchCases         SwitchCasesSettings         `mapstructure:"switch-cases"`
+	ThreadUnsafeCalls   ThreadUnsafeCallsSettings   `mapstructure:"thread-unsafe-calls"`
 	TodoComments        TodoCommentsSettings        `mapstructure:"todo-comments"`
 	TypedefStyle        TypedefStyleSettings        `mapstructure:"typedef-style"`
+	UnusedResult        UnusedResultSettings        `mapstructure:"unused-result"`
 	UseNullptr          UseNullptrSettings          `mapstructure:"use-nullptr"`
 	UseOverride         UseOverrideSettings         `mapstructure:"use-override"`
 	Whitespace          WhitespaceSettings          `mapstructure:"whitespace"`
@@ -693,4 +698,38 @@ type UseOverrideSettings struct {
 	AllowVirtual bool `mapstructure:"allow-virtual"`
 	// IgnoreDestructors does not report destructors.
 	IgnoreDestructors bool `mapstructure:"ignore-destructors"`
+}
+
+// IncludeCycleSettings configures the include-cycle linter.
+type IncludeCycleSettings struct {
+	// Ignore are regexes on the names of headers that may be in a cycle.
+	Ignore []string `mapstructure:"ignore"`
+}
+
+// InternalLinkageSettings configures the internal-linkage linter: what it looks at.
+type InternalLinkageSettings struct {
+	Functions bool `mapstructure:"functions"`
+	Variables bool `mapstructure:"variables"`
+	// Types is for C++ only.
+	Types bool `mapstructure:"types"`
+}
+
+// ReservedNamesSettings configures the reserved-names linter.
+type ReservedNamesSettings struct {
+	// Allow are regexes for reserved names that may be used.
+	Allow []string `mapstructure:"allow"`
+}
+
+// ThreadUnsafeCallsSettings configures the thread-unsafe-calls linter.
+type ThreadUnsafeCallsSettings struct {
+	// FunctionSet is whose list of unsafe functions counts: posix, glibc or any.
+	FunctionSet string `mapstructure:"function-set"`
+}
+
+// UnusedResultSettings configures the unused-result linter.
+type UnusedResultSettings struct {
+	// Functions are the names of functions whose result must be used, such as "malloc" or "std::async".
+	Functions []string `mapstructure:"functions"`
+	// AllowCastToVoid accepts "(void)f()".
+	AllowCastToVoid bool `mapstructure:"allow-cast-to-void"`
 }

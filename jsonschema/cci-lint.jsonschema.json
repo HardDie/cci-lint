@@ -1023,6 +1023,74 @@
               },
               "additionalProperties": { "$ref": "#/$defs/nameStyle" }
             },
+            "include-cycle": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ignore": {
+                  "description": "Regexes on the names of headers that may be in a cycle.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "pattern": "^[^;]+$" }
+                }
+              }
+            },
+            "internal-linkage": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "functions": {
+                  "description": "Report functions.",
+                  "type": "boolean"
+                },
+                "variables": {
+                  "description": "Report variables.",
+                  "type": "boolean"
+                },
+                "types": {
+                  "description": "Report types, in C++ only.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "reserved-names": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "allow": {
+                  "description": "Regexes for reserved names that may be used.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "pattern": "^[^;]+$" }
+                }
+              }
+            },
+            "thread-unsafe-calls": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "function-set": {
+                  "description": "Whose list of unsafe functions counts.",
+                  "enum": ["posix", "glibc", "any"]
+                }
+              }
+            },
+            "unused-result": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "functions": {
+                  "description": "Functions whose result must be used, e.g. malloc or std::async. Empty: the list of clang-tidy.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$" }
+                },
+                "allow-cast-to-void": {
+                  "description": "Accept (void)f().",
+                  "type": "boolean"
+                }
+              }
+            },
             "integer-types": {
               "type": "object",
               "additionalProperties": false,
@@ -1493,6 +1561,8 @@
         "conditional-code",
         "const-cast",
         "const-method",
+        "const-parameter",
+        "constant-if-directive",
         "cppcheck",
         "cyclomatic",
         "declaration-place",
@@ -1513,9 +1583,12 @@
         "header-using",
         "identifier-naming",
         "include-cleaner",
+        "include-cycle",
         "include-order",
         "include-style",
+        "init-variables",
         "integer-types",
+        "internal-linkage",
         "label-indent",
         "line-length",
         "local-vars",
@@ -1526,18 +1599,23 @@
         "misspell",
         "namespace-comments",
         "nesting-depth",
+        "one-declaration",
         "overloads",
         "pointer-checks",
         "recursive-suffix",
         "repeated-literals",
         "repeated-words",
+        "reserved-names",
         "section-order",
         "single-exit",
         "switch-cases",
         "switch-default",
+        "thread-unsafe-calls",
         "todo-comments",
         "todo-owner",
         "typedef-style",
+        "unchecked-conversion",
+        "unused-result",
         "use-nullptr",
         "use-override",
         "using-namespace",

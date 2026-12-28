@@ -184,7 +184,8 @@ func (s *Standard) RulesFor(issue *result.Issue) []result.Rule {
 
 	for _, r := range s.Rules {
 		if slices.ContainsFunc(r.Checks, func(spec string) bool {
-			return !slices.Contains(r.Unlabelled, spec) && matches(spec, issue.FromLinter, checks)
+			return !slices.Contains(r.Unlabelled, spec) &&
+				(matches(spec, issue.FromLinter, checks) || len(issue.Checks) > 0 && matches(spec, "clang-tidy", issue.Checks))
 		}) {
 			res = append(res, result.Rule{Standard: s.Name, ID: r.ID, Label: s.Label + " " + r.ID})
 		}

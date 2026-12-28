@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Developer
 **Goal:** The rules of the team's own C style are checked
-**Preconditions:** None; no compiler flags are needed
+**Preconditions:** None; rules 38 to 45 need compiler flags
 
 ## Main scenario (happy path)
 
@@ -59,6 +59,14 @@
 35. Both found by their place on the disk: `include-order.detect`.
 36. Other rules for a part of the repository: `include-order.overrides`.
 37. `src/` and `inc/` side by side as one module: `include-order.module-dirs`.
+38. One variable per declaration, with a value: `one-declaration`, `init-variables`.
+39. Names that are reserved: `reserved-names`.
+40. Functions that should be `static`: `internal-linkage`.
+41. Results that must be used: `unused-result.functions`.
+42. Pointer parameters without `const`: `const-parameter`.
+43. `strtok()`, `atoi()` and others: `thread-unsafe-calls`, `unchecked-conversion`.
+44. `#if 1`: `constant-if-directive`.
+45. Headers that include each other: `include-cycle`.
 
 ## Postconditions
 

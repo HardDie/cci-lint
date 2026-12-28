@@ -98,6 +98,8 @@ func NewDefault() *Config {
 				IntegerTypes:      IntegerTypesSettings{SignedPrefix: "int", UnsignedPrefix: "uint", Suffix: "_t"},
 				NamespaceComments: NamespaceCommentsSettings{ShortNamespaceLines: 10, SpacesBeforeComments: 2},
 				UseNullptr:        UseNullptrSettings{NullMacros: []string{"NULL"}},
+				InternalLinkage:   InternalLinkageSettings{Functions: true, Variables: true, Types: true},
+				ThreadUnsafeCalls: ThreadUnsafeCallsSettings{FunctionSet: "any"},
 			},
 			Exclusions: Exclusions{Generated: GeneratedLax},
 		},

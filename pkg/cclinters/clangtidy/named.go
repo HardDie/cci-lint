@@ -60,6 +60,14 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 			Doc: "Reports methods that could be const.",
 		},
 		{
+			Name: "const-parameter", Check: "readability-non-const-parameter",
+			Doc: "Reports pointer parameters that could point to const.",
+		},
+		{
+			Name: "constant-if-directive", Check: "readability-avoid-unconditional-preprocessor-if",
+			Doc: "Reports #if with a condition that never changes, such as #if 1.",
+		},
+		{
 			Name: "explicit-constructor", Check: "google-explicit-constructor",
 			Doc: "Reports constructors with one argument and conversion operators that are not explicit.",
 		},
@@ -73,12 +81,30 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 		},
 		identifierNaming(settings.IdentifierNaming),
 		{
+			Name: "include-cycle", Check: "misc-header-include-cycle",
+			Doc:     "Reports headers that include each other in a circle.",
+			options: map[string]string{"IgnoredFilesList": strings.Join(settings.IncludeCycle.Ignore, ";")},
+		},
+		{
+			Name: "init-variables", Check: "cppcoreguidelines-init-variables",
+			Doc: "Reports local variables without an initial value.",
+		},
+		{
 			Name: "integer-types", Check: "google-runtime-int",
 			Doc: "Reports short, long and long long in C++ code, in favor of types with a fixed size.",
 			options: map[string]string{
 				"SignedTypePrefix":   settings.IntegerTypes.SignedPrefix,
 				"UnsignedTypePrefix": settings.IntegerTypes.UnsignedPrefix,
 				"TypeSuffix":         settings.IntegerTypes.Suffix,
+			},
+		},
+		{
+			Name: "internal-linkage", Check: "misc-use-internal-linkage",
+			Doc: "Reports functions, variables and types that only one source uses and that are not static.",
+			options: map[string]string{
+				"AnalyzeFunctions": strconv.FormatBool(settings.InternalLinkage.Functions),
+				"AnalyzeVariables": strconv.FormatBool(settings.InternalLinkage.Variables),
+				"AnalyzeTypes":     strconv.FormatBool(settings.InternalLinkage.Types),
 			},
 		},
 		{
@@ -94,13 +120,32 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 			},
 		},
 		{
+			Name: "one-declaration", Check: "readability-isolate-declaration",
+			Doc: "Reports declarations of several variables at once.",
+		},
+		{
+			Name: "reserved-names", Check: "bugprone-reserved-identifier",
+			Doc:     "Reports names that are reserved for the compiler and the standard library.",
+			options: map[string]string{"AllowedIdentifiers": strings.Join(settings.ReservedNames.Allow, ";")},
+		},
+		{
 			Name: "switch-default", Check: "bugprone-switch-missing-default-case",
 			Doc: "Reports switch statements without a default case, except over enums.",
+		},
+		{
+			Name: "thread-unsafe-calls", Check: "concurrency-mt-unsafe",
+			Doc:     "Reports calls of functions that are not safe in several threads.",
+			options: map[string]string{"FunctionSet": settings.ThreadUnsafeCalls.FunctionSet},
 		},
 		{
 			Name: "todo-owner", Check: "google-readability-todo",
 			Doc: "Reports TODO comments that name neither a person nor a bug.",
 		},
+		{
+			Name: "unchecked-conversion", Check: "cert-err34-c",
+			Doc: "Reports conversions of text to numbers that can't report errors, such as atoi.",
+		},
+		unusedResult(settings.UnusedResult),
 		{
 			Name: "use-nullptr", Check: "modernize-use-nullptr",
 			Doc:     "Reports 0 and NULL as pointers in C++ code, in favor of nullptr.",
@@ -124,6 +169,27 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 			Doc: "Reports default arguments of virtual methods.",
 		},
 	}
+}
+
+func unusedResult(settings config.UnusedResultSettings) *NamedCheck {
+	c := &NamedCheck{
+		Name: "unused-result", Check: "bugprone-unused-return-value",
+		Doc:     "Reports calls whose result must be used and is not.",
+		options: map[string]string{"AllowCastToVoid": strconv.FormatBool(settings.AllowCastToVoid)},
+		sparse:  true,
+	}
+
+	// Without a list the one of clang-tidy applies, mostly functions of C++.
+	if len(settings.Functions) > 0 {
+		patterns := make([]string, len(settings.Functions))
+		for i, name := range settings.Functions {
+			patterns[i] = "^::" + name + "$"
+		}
+
+		c.options["CheckedFunctions"] = strings.Join(patterns, ";")
+	}
+
+	return c
 }
 
 // NameKinds are what identifier-naming has rules for, in the spelling of the settings. The names
@@ -346,9 +412,10 @@ func (l *Linter) assign(issues []result.Issue) {
 		}
 
 		// Checks that report the same are one issue with all of their names.
-		for check := range strings.SplitSeq(issue.Text[start+2:len(issue.Text)-1], ",") {
+		checks := strings.Split(issue.Text[start+2:len(issue.Text)-1], ",")
+		for _, check := range checks {
 			if c := l.owner(check); c != nil {
-				issue.FromLinter, issue.Text = c.Name, issue.Text[:start]
+				issue.FromLinter, issue.Text, issue.Checks = c.Name, issue.Text[:start], checks
 				break
 			}
 		}

@@ -625,6 +625,38 @@ linters:
       global-variable:
         case: camelBack
         prefix: g_
+    include-cycle:
+      # Regexes on the names of headers that may be in a cycle.
+      # Default: []
+      ignore:
+        - legacy\.h$
+    internal-linkage:
+      # What must be static if only one source uses it.
+      # Default: true
+      functions: true
+      # Default: true
+      variables: true
+      # In C++ only.
+      # Default: true
+      types: true
+    reserved-names:
+      # Regexes for reserved names that may be used.
+      # Default: []
+      allow:
+        - ^_GNU_SOURCE$
+    thread-unsafe-calls:
+      # Whose list of unsafe functions counts: posix, glibc or any.
+      # Default: any
+      function-set: any
+    unused-result:
+      # Functions whose result must be used.
+      # Default: [], the list of clang-tidy, mostly functions of C++
+      functions:
+        - malloc
+        - std::async
+      # Accept (void)f().
+      # Default: false
+      allow-cast-to-void: false
     integer-types:
       # How the messages spell the types to use: int64_t, uint64_t.
       # Default: int

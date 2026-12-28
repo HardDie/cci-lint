@@ -28,6 +28,7 @@ func byLinter(issues []result.Issue) map[string]int {
 // Each linter finds its problem, in the same process.
 func TestIntegration_Named(t *testing.T) {
 	const header = `#pragma once
+#include "cycle.h"
 namespace std { using size_t = decltype(sizeof(0)); }
 using std::size_t;
 namespace { int hidden; }
@@ -69,10 +70,21 @@ long long Big(long double d, const int *p) {
   switch (*p) { case 1: return 2; }
   return (long long)d + *q;
 }
+extern "C" { int atoi(const char *); char *strtok(char *, const char *); void *malloc(size_t); }
+#if 1
+#endif
+int __reserved(int *in) {
+  int a, b = 1;
+  malloc(1);
+  strtok(nullptr, "");
+  return b + *in + atoi("1");
+}
 `
 
 	settings := defaults()
 	settings.IdentifierNaming = map[string]config.NameStyle{"function": {Case: "lower_case"}}
+
+	settings.UnusedResult.Functions = []string{"malloc"}
 
 	var names []string
 	for _, c := range NamedChecks(settings) {
@@ -82,7 +94,11 @@ long long Big(long double d, const int *p) {
 	for name, raw := range map[string]*config.ClangTidySettings{"alone": nil, "with clang-tidy": {}} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
-			files := []string{write(t, filepath.Join(dir, "a.cc"), source), write(t, filepath.Join(dir, "h.h"), header)}
+			files := []string{
+				write(t, filepath.Join(dir, "a.cc"), source),
+				write(t, filepath.Join(dir, "cycle.h"), "#pragma once\n#include \"h.h\"\n"),
+				write(t, filepath.Join(dir, "h.h"), header),
+			}
 
 			issues, err := merged(t, raw, settings, names...).Run(t.Context(), realContext(t, dir, files))
 			require.NoError(t, err)
