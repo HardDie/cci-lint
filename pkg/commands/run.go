@@ -12,6 +12,7 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/ccflags"
 	"github.com/HardDie/cci-lint/pkg/ccformatters"
+	"github.com/HardDie/cci-lint/pkg/cclinters/clangtidy"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 	"github.com/HardDie/cci-lint/pkg/lint"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
@@ -215,7 +216,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		Timing: report.timing,
 	}
 	fixer := processors.NewFixer(log) // before the linters read the files: it notices later changes
-	issues, runErr := runner.Run(ctx, ccanalysis.Merge(enabled), lctx)
+	issues, runErr := runner.Run(ctx, clangtidy.Merge(ccanalysis.Merge(enabled)), lctx)
 
 	lctx.Cache.Report()
 	lctx.Cache.Trim()

@@ -184,6 +184,7 @@ tools:
 21. The schema allows any well-formed linter name.
     1. The loader checks names against built-in and custom ones.
 22. `run.cache` and the `timeout` keys: [016](016-result-cache.md).
+23. Linters that are checks of clang-tidy: [018](018-named-clang-tidy-linters.md).
 
 ## Consequences
 

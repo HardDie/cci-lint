@@ -20,7 +20,7 @@ const (
 	settingsPath = "linters.settings.clang-tidy.config-file"
 )
 
-// writeOptions writes a config file with the check-options of the settings and returns its path.
+// writeOptions writes a config file with the options of all checks and returns its path.
 //
 // clang-tidy has no flag for options, and --config-file replaces the search for .clang-tidy.
 // But if the given file says InheritParentConfig, clang-tidy searches as usual and puts the file
@@ -33,13 +33,15 @@ const (
 func (l *Linter) writeOptions(configFile string) (path string, remove func(), err error) {
 	root := &yaml.Node{Kind: yaml.MappingNode}
 
-	if configFile == "" {
+	if !l.raw {
+		// Nothing to inherit: named linters do not read .clang-tidy files.
+	} else if configFile == "" {
 		setKey(root, inheritName, &yaml.Node{Kind: yaml.ScalarNode, Value: "true"})
 	} else if root, err = readConfig(configFile); err != nil {
 		return "", nil, fmt.Errorf("%s: %s: %w", settingsPath, configFile, err)
 	}
 
-	if err := addOptions(root, l.checkOptions); err != nil {
+	if err := addOptions(root, l.options()); err != nil {
 		return "", nil, fmt.Errorf("%s: %s: %w", settingsPath, configFile, err)
 	}
 
@@ -100,7 +102,7 @@ func dropComments(n *yaml.Node) {
 
 // addOptions sets options in the config root, replacing those with the same key.
 func addOptions(root *yaml.Node, options map[string]any) error {
-	keys := slices.Sorted(maps.Keys(options))
+	keys := sortedKeys(options)
 
 	list := getKey(root, optionsKey)
 	if list == nil || list.Kind == yaml.ScalarNode && list.Tag == "!!null" {
@@ -126,6 +128,8 @@ func addOptions(root *yaml.Node, options map[string]any) error {
 
 	return nil
 }
+
+func sortedKeys(options map[string]any) []string { return slices.Sorted(maps.Keys(options)) }
 
 // optionValue returns the text for clang-tidy, which reads all values as strings.
 func optionValue(v any) string {

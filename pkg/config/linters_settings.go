@@ -5,14 +5,16 @@ type LintersSettings struct {
 	AllocStyle          AllocStyleSettings          `mapstructure:"alloc-style"`
 	ASCIINames          ASCIINamesSettings          `mapstructure:"ascii-names"`
 	BannedAPI           BannedAPISettings           `mapstructure:"banned-api"`
+	Braces              BracesSettings              `mapstructure:"braces"`
 	Checkpatch          CheckpatchSettings          `mapstructure:"checkpatch"`
 	ClangTidy           ClangTidySettings           `mapstructure:"clang-tidy"`
 	Cognitive           ComplexitySettings          `mapstructure:"cognitive"`
-	CommentedCode       CommentedCodeSettings       `mapstructure:"commented-code"`
 	CommentStyle        CommentStyleSettings        `mapstructure:"comment-style"`
+	CommentedCode       CommentedCodeSettings       `mapstructure:"commented-code"`
 	CompilerWarnings    CompilerWarningsSettings    `mapstructure:"compiler-warnings"`
-	ConditionalCode     ConditionalCodeSettings     `mapstructure:"conditional-code"`
 	ConditionComplexity ConditionComplexitySettings `mapstructure:"condition-complexity"`
+	ConditionalCode     ConditionalCodeSettings     `mapstructure:"conditional-code"`
+	ConstCast           ConstCastSettings           `mapstructure:"const-cast"`
 	Cppcheck            CppcheckSettings            `mapstructure:"cppcheck"`
 	Cyclomatic          ComplexitySettings          `mapstructure:"cyclomatic"`
 	DeclarationPlace    DeclarationPlaceSettings    `mapstructure:"declaration-place"`
@@ -27,9 +29,11 @@ type LintersSettings struct {
 	GlobalVars          GlobalVarsSettings          `mapstructure:"global-vars"`
 	GotoCleanup         GotoCleanupSettings         `mapstructure:"goto-cleanup"`
 	HeaderGuard         HeaderGuardSettings         `mapstructure:"header-guard"`
+	IdentifierNaming    map[string]NameStyle        `mapstructure:"identifier-naming"`
 	IncludeCleaner      IncludeCleanerSettings      `mapstructure:"include-cleaner"`
 	IncludeOrder        IncludeOrderSettings        `mapstructure:"include-order"`
 	IncludeStyle        IncludeStyleSettings        `mapstructure:"include-style"`
+	IntegerTypes        IntegerTypesSettings        `mapstructure:"integer-types"`
 	LabelIndent         LabelIndentSettings         `mapstructure:"label-indent"`
 	LineLength          LineLengthSettings          `mapstructure:"line-length"`
 	LocalVars           LocalVarsSettings           `mapstructure:"local-vars"`
@@ -37,6 +41,7 @@ type LintersSettings struct {
 	MagicNumbers        MagicNumbersSettings        `mapstructure:"magic-numbers"`
 	MemberOrder         MemberOrderSettings         `mapstructure:"member-order"`
 	Misspell            MisspellSettings            `mapstructure:"misspell"`
+	NamespaceComments   NamespaceCommentsSettings   `mapstructure:"namespace-comments"`
 	NestingDepth        NestingDepthSettings        `mapstructure:"nesting-depth"`
 	Nolintlint          NolintlintSettings          `mapstructure:"nolintlint"`
 	PointerChecks       PointerChecksSettings       `mapstructure:"pointer-checks"`
@@ -48,6 +53,8 @@ type LintersSettings struct {
 	SwitchCases         SwitchCasesSettings         `mapstructure:"switch-cases"`
 	TodoComments        TodoCommentsSettings        `mapstructure:"todo-comments"`
 	TypedefStyle        TypedefStyleSettings        `mapstructure:"typedef-style"`
+	UseNullptr          UseNullptrSettings          `mapstructure:"use-nullptr"`
+	UseOverride         UseOverrideSettings         `mapstructure:"use-override"`
 	Whitespace          WhitespaceSettings          `mapstructure:"whitespace"`
 	Yoda                YodaSettings                `mapstructure:"yoda"`
 	ZeroInit            ZeroInitSettings            `mapstructure:"zero-init"`
@@ -633,4 +640,57 @@ type MagicNumbersSettings struct {
 	Checks []string `mapstructure:"checks"`
 	// IgnoreNumbers are values that are not reported, whatever their sign and form.
 	IgnoreNumbers []float64 `mapstructure:"ignore-numbers"`
+}
+
+// BracesSettings configures the braces linter.
+type BracesSettings struct {
+	// ShortStatementLines is the number of lines from which a statement needs braces; 0 means always.
+	ShortStatementLines int `mapstructure:"short-statement-lines"`
+}
+
+// ConstCastSettings configures the const-cast linter.
+type ConstCastSettings struct {
+	// Strict also reports casts that do not remove const or volatile.
+	Strict bool `mapstructure:"strict"`
+}
+
+// NameStyle is what identifier-naming wants of the names of one kind. Empty fields are not checked.
+type NameStyle struct {
+	// Case is one of clang-tidy, such as "lower_case".
+	Case   string `mapstructure:"case"`
+	Prefix string `mapstructure:"prefix"`
+	Suffix string `mapstructure:"suffix"`
+	// Ignore is a POSIX regex for names that are always fine.
+	Ignore string `mapstructure:"ignore"`
+}
+
+// IntegerTypesSettings configures the integer-types linter: how the types in its messages are spelled.
+type IntegerTypesSettings struct {
+	SignedPrefix   string `mapstructure:"signed-prefix"`
+	UnsignedPrefix string `mapstructure:"unsigned-prefix"`
+	Suffix         string `mapstructure:"suffix"`
+}
+
+// NamespaceCommentsSettings configures the namespace-comments linter.
+type NamespaceCommentsSettings struct {
+	// ShortNamespaceLines is the highest number of lines of a namespace that needs no comment.
+	ShortNamespaceLines int `mapstructure:"short-namespace-lines"`
+	// SpacesBeforeComments is for the fix.
+	SpacesBeforeComments int `mapstructure:"spaces-before-comments"`
+}
+
+// UseNullptrSettings configures the use-nullptr linter.
+type UseNullptrSettings struct {
+	// NullMacros are the macros that stand for a null pointer.
+	NullMacros []string `mapstructure:"null-macros"`
+}
+
+// UseOverrideSettings configures the use-override linter.
+type UseOverrideSettings struct {
+	// AllowFinal allows override and final together.
+	AllowFinal bool `mapstructure:"allow-final"`
+	// AllowVirtual allows virtual and override together.
+	AllowVirtual bool `mapstructure:"allow-virtual"`
+	// IgnoreDestructors does not report destructors.
+	IgnoreDestructors bool `mapstructure:"ignore-destructors"`
 }

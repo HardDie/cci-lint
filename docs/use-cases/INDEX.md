@@ -27,3 +27,4 @@
 | UC-23 | Find text that misleads the reader | `pkg/cclinters` | Implemented | [uc-23-confusing-text.md](lint/uc-23-confusing-text.md) |
 | UC-24 | Add the agent skill to a project | `skills/cci-lint` | Implemented | [uc-24-agent-skill.md](install/uc-24-agent-skill.md) |
 | UC-25 | Upgrade cci-lint with the agent skill | `skills/cci-lint` | Implemented | [uc-25-upgrade-with-skill.md](install/uc-25-upgrade-with-skill.md) |
+| UC-26 | Use a check of clang-tidy as a linter | `pkg/cclinters/clangtidy` | Implemented | [uc-26-named-clang-tidy-linters.md](lint/uc-26-named-clang-tidy-linters.md) |

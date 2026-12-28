@@ -4,14 +4,12 @@ package clangtidy
 
 import (
 	"bytes"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gopkg.in/yaml.v3"
 
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/logutils"
@@ -178,24 +176,9 @@ func TestIntegration_CheckOptionsBadValue(t *testing.T) {
 
 // Names in the style of ADR 010 pass the idtech preset, and others do not.
 func TestIntegration_IDTechPreset(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("..", "..", "config", "presets", "idtech.yml"))
-	require.NoError(t, err)
-
-	var preset struct {
-		Linters struct {
-			Settings struct {
-				ClangTidy struct {
-					Options map[string]any `yaml:"check-options"`
-				} `yaml:"clang-tidy"`
-			}
-		}
-	}
-	require.NoError(t, yaml.Unmarshal(data, &preset))
-
-	options := preset.Linters.Settings.ClangTidy.Options
-	require.NotEmpty(t, options)
-
-	settings := &config.ClangTidySettings{Checks: []string{"-*", "readability-identifier-naming"}, CheckOptions: options}
+	cfg := config.NewDefault()
+	require.NoError(t, config.LoadFile(filepath.Join("..", "..", "config", "presets", "idtech.yml"), cfg))
+	require.NotEmpty(t, cfg.Linters.Settings.IdentifierNaming)
 
 	for name, tt := range map[string]struct {
 		text string
@@ -276,7 +259,16 @@ void do_it( int Arg ) {}
 				want = append(want, name+":"+w)
 			}
 
-			assert.ElementsMatch(t, want, badNames(t, settings, dir, write(t, filepath.Join(dir, name), tt.text)))
+			file := write(t, filepath.Join(dir, name), tt.text)
+			issues, err := merged(t, nil, &cfg.Linters.Settings, "identifier-naming").Run(t.Context(), realContext(t, dir, []string{file}))
+			require.NoError(t, err)
+
+			var got []string
+			for _, i := range issues {
+				got = append(got, filepath.Base(i.Pos.Filename)+":"+strings.Split(i.Text, "'")[1])
+			}
+
+			assert.ElementsMatch(t, want, got)
 		})
 	}
 }

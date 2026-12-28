@@ -38,7 +38,7 @@ Use option 1.
       3. Spaces inside parentheses: `if ( x )`, `x = ( y * 0.5f );`.
       4. `const` on the left: `const int *p`, not `int const *p`.
       5. Class members aligned in two columns: type, then name.
-   2. clang-tidy `readability-identifier-naming`.
+   2. `identifier-naming` ([018](018-named-clang-tidy-linters.md)).
       1. Functions and methods: `CamelCase`.
       2. Variables and class variables: `camelBack`.
       3. Typedefs, structs, enums: `camelBack` with `_t` suffix.
@@ -63,9 +63,9 @@ Use option 1.
          1. `idWinding` lives in `Winding.h` and `Winding.cpp`.
          2. Split files use `Winding_<part>.cpp`.
          3. Subsystem internals use `<Name>_local.h`.
-   4. Other clang-tidy checks.
-      1. `cppcoreguidelines-pro-type-const-cast`: avoid `const_cast`.
-      2. `readability-make-member-function-const`: const methods.
+   4. Other named linters of clang-tidy.
+      1. `const-cast`: avoid `const_cast`.
+      2. `const-method`: const methods.
    5. Additions of cci-lint, not in the document.
       1. `R_RenderView`: a subsystem prefix is fine.
       2. Constants may have any case.

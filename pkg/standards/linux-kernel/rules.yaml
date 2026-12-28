@@ -74,7 +74,7 @@ rules:
     title: Names in lower case with underscores, no type in the name
     category: style
     coverage: partial
-    checks: ["clang-tidy:readability-identifier-naming", "checkpatch:CAMELCASE"]
+    checks: [identifier-naming, "checkpatch:CAMELCASE"]
     note: Finds capital letters. A type in lower case, as in "psz_name", needs a review.
   - id: 4b
     title: Global names describe what they stand for, local names are short
@@ -174,8 +174,8 @@ rules:
     title: Constants in macros and enums are in upper case
     category: style
     coverage: partial
-    checks: ["clang-tidy:readability-identifier-naming"]
-    unlabelled: ["clang-tidy:readability-identifier-naming"]
+    checks: [identifier-naming]
+    unlabelled: [identifier-naming]
     note: Finds mixed case. Names all in lower case are accepted, as macros like functions may have them.
   - id: 12b
     title: Enums for related constants

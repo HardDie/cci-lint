@@ -79,18 +79,21 @@ func (l *Linter) checksFor(file, configFile string) (string, error) {
 		checks     []string
 	)
 
-	if configFile != "" {
+	switch {
+	case !l.raw:
+		checks = append(checks, "-*")
+	case configFile != "":
 		data, err := os.ReadFile(configFile)
 		if err != nil {
 			return "", fmt.Errorf("linters.settings.clang-tidy.config-file: %w", err)
 		}
 
 		configured = checksKey.Match(data)
-	} else {
+	default:
 		configured = hasChecks(filepath.Dir(file))
 	}
 
-	if !configured {
+	if l.raw && !configured {
 		checks = append(checks, "-*") // the built-in checks differ between versions
 		checks = append(checks, DefaultChecks...)
 	}
@@ -101,6 +104,14 @@ func (l *Linter) checksFor(file, configFile string) (string, error) {
 	// This does not hide errors.
 	if !slices.ContainsFunc(l.checks, func(c string) bool { return strings.HasPrefix(c, diagnosticPrefix) }) {
 		checks = append(checks, "-"+diagnosticPrefix+"*")
+	}
+
+	for _, c := range l.disabled {
+		checks = append(checks, "-"+c.Check)
+	}
+
+	for _, c := range l.named {
+		checks = append(checks, c.Check) // last, so that no glob before it turns it off
 	}
 
 	return strings.Join(checks, ","), nil

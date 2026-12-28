@@ -156,3 +156,12 @@ func TestRun_CheckOptionsBrokenConfigFile(t *testing.T) {
 	}).Run(t.Context(), lc)
 	require.EqualError(t, err, file+": bad clang-tidy config: "+path+": error: unknown key 'Bogus'")
 }
+
+func readFile(t *testing.T, path string) []byte {
+	t.Helper()
+
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+
+	return data
+}

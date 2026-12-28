@@ -599,6 +599,62 @@ linters:
       # Default: {}
       check-options:
         readability-identifier-naming.FunctionCase: CamelCase
+    # The next linters are checks of clang-tidy with a name of their own.
+    # They share one process per file, and options in .clang-tidy do not change them.
+    braces:
+      # Number of lines from which a statement needs braces. 0 means always.
+      # Default: 0
+      short-statement-lines: 2
+    const-cast:
+      # Also report casts that do not remove const or volatile.
+      # Default: false
+      strict: false
+    identifier-naming:
+      # Styles by kind of name; the schema has all kinds.
+      # Without a style for a kind the one of a wider kind counts: method for public-method.
+      # Default: {}, nothing is checked
+      function:
+        # lower_case, UPPER_CASE, camelBack, CamelCase, camel_Snake_Back, Camel_Snake_Case,
+        # Leading_upper_snake_case or aNy_CasE.
+        case: CamelCase
+        # Regex for names that are always fine. It is POSIX: \w and \d do not work.
+        ignore: ^main$
+      struct:
+        case: camelBack
+        suffix: _t
+      global-variable:
+        case: camelBack
+        prefix: g_
+    integer-types:
+      # How the messages spell the types to use: int64_t, uint64_t.
+      # Default: int
+      signed-prefix: int
+      # Default: uint
+      unsigned-prefix: uint
+      # Default: _t
+      suffix: _t
+    namespace-comments:
+      # Highest number of lines of a namespace that needs no comment.
+      # Default: 10
+      short-namespace-lines: 10
+      # Spaces that --fix puts before the comment.
+      # Default: 2
+      spaces-before-comments: 2
+    use-nullptr:
+      # Macros that stand for a null pointer.
+      # Default: ["NULL"]
+      null-macros:
+        - "NULL"
+    use-override:
+      # Allow override and final together.
+      # Default: false
+      allow-final: false
+      # Allow virtual and override together.
+      # Default: false
+      allow-virtual: false
+      # Do not report destructors.
+      # Default: false
+      ignore-destructors: false
     compiler-warnings:
       # Compiler to run instead of the one of each file:
       # a name on PATH, or a path relative to this file.

@@ -44,6 +44,7 @@
 | `pkg/tools` | external tools: `Manifest` (embedded `manifest.json`), `Store` (cache, download, verify, unpack), `FindSystem`/`FindPath` (tools on the machine), `Resolver` (config to a usable `Program`; used by `doctor` and `run`) |
 | `pkg/standards` | coverage maps of coding standards, and which rules an issue is about |
 | `pkg/plugin` | where Go modules register linters: `Register`, `DecodeSettings` |
+| `pkg/cclinters/clangtidy` | the `clang-tidy` linter and the named linters for its checks (`NamedChecks`); `Merge` lets them share one process per file, see ADR 018 |
 | `pkg/cclinters/processplugin` | linters that are programs: JSON on stdin and stdout; see [Process Plugins](Process-Plugins) |
 | `pkg/customcci` | `cci-lint custom`: reads `.custom-cci.yml`, generates a module and builds it; see [Module Plugins](Module-Plugins) |
 | `scripts/toolmanifest` | generates `pkg/tools/manifest.json` from GitHub releases |

@@ -25,3 +25,7 @@ Use `pkg/cclinters/clangtidy` as the template.
 7. Add an `integration_test.go` that uses `tooltest.Program`.
 
 The registry tests fail if the entries are out of order, if metadata is missing, or if the schema does not list the linter.
+
+## A check of clang-tidy as a linter
+
+Add an entry to `NamedChecks` in `pkg/cclinters/clangtidy/named.go`: the name of the linter, a description, the check and its options. The registry takes it from there; do not add it to `builder_linter.go`. Set every option that the check has in the settings, so that no `.clang-tidy` file decides. Then do steps 2, 4 and 5 from above, and add code with the problem to `TestIntegration_Named`. All named linters run in one clang-tidy process.

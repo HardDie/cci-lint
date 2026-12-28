@@ -121,7 +121,7 @@ func TestNolintlint(t *testing.T) {
 		}},
 		{name: "check of clang-tidy", src: "int a; // nolint:clang-analyzer-core.CallAndMessage\n", want: []string{
 			"1:8 `// nolint:clang-analyzer-core.CallAndMessage`: `clang-analyzer-core.CallAndMessage` is a check of clang-tidy, " +
-				"use `NOLINT(clang-analyzer-core.CallAndMessage)` or the name `clang-tidy`",
+				"use `NOLINT(clang-analyzer-core.CallAndMessage)` or the name of the linter",
 		}},
 		{name: "typecheck", src: "int a; // nolint:typecheck\n", want: []string{"1:8 `// nolint:typecheck`: compiler errors can't be suppressed"}},
 		{name: "no slashes", src: "int a; // nolint:naming why\n", issues: []result.Issue{at(1, "naming")}, want: []string{"1:8 `// nolint:naming`: write `//` before the reason"}},

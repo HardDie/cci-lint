@@ -151,10 +151,10 @@ int* Find(int Key) {
 		"invalid case style for enum constant 'FRONT'", "invalid case style for global constant 'max_points'",
 		"invalid case style for method 'getSize'", "invalid case style for private member 'size'",
 		"invalid case style for parameter 'Key'",
-		"(google-build-using-namespace)", "(google-default-arguments)", "(google-explicit-constructor)",
-		"(google-readability-braces-around-statements)", "(google-readability-casting)",
-		"(google-readability-namespace-comments)", "(google-readability-todo)", "(google-runtime-int)",
-		"(bugprone-switch-missing-default-case)", "(modernize-use-nullptr)", "(modernize-use-override)",
+		"(using-namespace)", "(virtual-default-arguments)", "(explicit-constructor)",
+		"(braces)", "(c-style-cast)",
+		"(namespace-comments)", "(todo-owner)", "(integer-types)",
+		"(switch-default)", "(use-nullptr)", "(use-override)",
 		"(clang-format)",
 	} {
 		assert.Contains(t, r.stdout, want)

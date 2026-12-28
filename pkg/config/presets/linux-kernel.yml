@@ -18,9 +18,9 @@ run:
 
 linters:
   enable:
-    - clang-tidy
     - comment-style
     - function-length
+    - identifier-naming
     - line-length
     - local-vars
     - macro-style
@@ -28,33 +28,40 @@ linters:
     - typedef-style
     - whitespace
   settings:
-    clang-tidy:
-      checks:
-        - readability-identifier-naming
-      check-options:
-        # Without mixed case there is no Hungarian notation either. Names may start with "_".
-        readability-identifier-naming.FunctionCase: lower_case
-        readability-identifier-naming.FunctionIgnoredRegexp: &lower ^_+[a-z0-9_]*$
-        readability-identifier-naming.VariableCase: lower_case
-        readability-identifier-naming.VariableIgnoredRegexp: *lower
-        readability-identifier-naming.ParameterCase: lower_case
-        readability-identifier-naming.ParameterIgnoredRegexp: *lower
-        readability-identifier-naming.MemberCase: lower_case
-        readability-identifier-naming.MemberIgnoredRegexp: *lower
-        readability-identifier-naming.StructCase: lower_case
-        readability-identifier-naming.StructIgnoredRegexp: *lower
-        readability-identifier-naming.UnionCase: lower_case
-        readability-identifier-naming.UnionIgnoredRegexp: *lower
-        readability-identifier-naming.EnumCase: lower_case
-        readability-identifier-naming.EnumIgnoredRegexp: *lower
-        readability-identifier-naming.TypedefCase: lower_case
-        readability-identifier-naming.TypedefIgnoredRegexp: *lower
-        # The kernel has many enum constants in lower case.
-        readability-identifier-naming.EnumConstantCase: UPPER_CASE
-        readability-identifier-naming.EnumConstantIgnoredRegexp: &any ^(_+[A-Z0-9_]*|_*[a-z][a-z0-9_]*)$
-        # Macros like functions may be in lower case; the check does not know which ones these are.
-        readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
-        readability-identifier-naming.MacroDefinitionIgnoredRegexp: *any
+    identifier-naming:
+      # Without mixed case there is no Hungarian notation either. Names may start with "_".
+      function:
+        case: lower_case
+        ignore: &lower ^_+[a-z0-9_]*$
+      variable:
+        case: lower_case
+        ignore: *lower
+      parameter:
+        case: lower_case
+        ignore: *lower
+      member:
+        case: lower_case
+        ignore: *lower
+      struct:
+        case: lower_case
+        ignore: *lower
+      union:
+        case: lower_case
+        ignore: *lower
+      enum:
+        case: lower_case
+        ignore: *lower
+      typedef:
+        case: lower_case
+        ignore: *lower
+      # The kernel has many enum constants in lower case.
+      enum-constant:
+        case: UPPER_CASE
+        ignore: &any ^(_+[A-Z0-9_]*|_*[a-z][a-z0-9_]*)$
+      # Macros like functions may be in lower case; the check does not know which ones these are.
+      macro-definition:
+        case: UPPER_CASE
+        ignore: *any
     comment-style:
       block: kernel
     function-length:

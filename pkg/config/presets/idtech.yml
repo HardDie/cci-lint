@@ -7,47 +7,57 @@ run:
 
 linters:
   enable:
-    - clang-tidy
     - class-header
+    - const-cast
+    - const-method
     - file-name
     - float-literal
     - function-header
+    - identifier-naming
     - member-order
     - overloads
     - recursive-suffix
   settings:
-    clang-tidy:
-      checks:
-        - readability-identifier-naming
-        - readability-make-member-function-const
-        - cppcoreguidelines-pro-type-const-cast
-      check-options:
-        readability-identifier-naming.FunctionCase: CamelCase
+    identifier-naming:
+      function:
+        case: CamelCase
         # A subsystem may stand in front, as in R_RenderView, and _r marks recursion.
-        readability-identifier-naming.FunctionIgnoredRegexp: ^([A-Z][A-Za-z0-9]*_)?[A-Z][A-Za-z0-9]*(_r)?$
-        readability-identifier-naming.MethodCase: CamelCase
-        readability-identifier-naming.MethodIgnoredRegexp: ^[A-Z][A-Za-z0-9]*_r$
-        readability-identifier-naming.VariableCase: camelBack
-        readability-identifier-naming.ParameterCase: camelBack
-        readability-identifier-naming.MemberCase: camelBack
-        # The document has no rule for constants; id writes most of them in upper case.
-        readability-identifier-naming.ConstantCase: aNy_CasE
-        readability-identifier-naming.ConstantParameterCase: camelBack
-        readability-identifier-naming.ClassCase: CamelCase
-        readability-identifier-naming.ClassPrefix: id
-        readability-identifier-naming.StructCase: camelBack
-        readability-identifier-naming.StructSuffix: _t
+        ignore: ^([A-Z][A-Za-z0-9]*_)?[A-Z][A-Za-z0-9]*(_r)?$
+      method:
+        case: CamelCase
+        ignore: ^[A-Z][A-Za-z0-9]*_r$
+      variable:
+        case: camelBack
+      parameter:
+        case: camelBack
+      member:
+        case: camelBack
+      # The document has no rule for constants; id writes most of them in upper case.
+      constant:
+        case: aNy_CasE
+      constant-parameter:
+        case: camelBack
+      class:
+        case: CamelCase
+        prefix: id
+      struct:
+        case: camelBack
+        suffix: _t
         # The tag of "typedef struct foo_s { ... } foo_t".
-        readability-identifier-naming.StructIgnoredRegexp: ^[a-z][A-Za-z0-9]*_s$
-        readability-identifier-naming.EnumCase: camelBack
-        readability-identifier-naming.EnumSuffix: _t
-        readability-identifier-naming.EnumIgnoredRegexp: ^[a-z][A-Za-z0-9]*_e$
-        readability-identifier-naming.TypedefCase: camelBack
-        readability-identifier-naming.TypedefSuffix: _t
-        readability-identifier-naming.EnumConstantCase: UPPER_CASE
-        readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+        ignore: ^[a-z][A-Za-z0-9]*_s$
+      enum:
+        case: camelBack
+        suffix: _t
+        ignore: ^[a-z][A-Za-z0-9]*_e$
+      typedef:
+        case: camelBack
+        suffix: _t
+      enum-constant:
+        case: UPPER_CASE
+      macro-definition:
+        case: UPPER_CASE
         # Include guards: __WINDING_H__.
-        readability-identifier-naming.MacroDefinitionIgnoredRegexp: ^_+[A-Z0-9_]*$
+        ignore: ^_+[A-Z0-9_]*$
     file-name:
       class-prefix: id
     line-length:

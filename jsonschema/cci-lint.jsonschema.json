@@ -979,6 +979,117 @@
                 }
               }
             },
+            "braces": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "short-statement-lines": {
+                  "description": "Number of lines from which a statement needs braces. 0: always.",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "const-cast": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "strict": {
+                  "description": "Also report casts that do not remove const or volatile.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "identifier-naming": {
+              "description": "Style of names by kind. Without a style for a kind the one of a wider kind counts, such as method for public-method.",
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "abstract-class", "class", "class-constant", "class-constexpr",
+                  "class-member", "class-method", "concept", "constant",
+                  "constant-member", "constant-parameter", "constant-pointer-parameter", "constexpr-function",
+                  "constexpr-method", "constexpr-variable", "enum", "enum-constant",
+                  "function", "global-constant", "global-constant-pointer", "global-constexpr-variable",
+                  "global-function", "global-pointer", "global-variable", "inline-namespace",
+                  "local-constant", "local-constant-pointer", "local-constexpr-variable", "local-pointer",
+                  "local-variable", "macro-definition", "member", "method",
+                  "namespace", "parameter", "parameter-pack", "pointer-parameter",
+                  "private-member", "private-method", "protected-member", "protected-method",
+                  "public-member", "public-method", "scoped-enum-constant", "static-constant",
+                  "static-constexpr-variable", "static-variable", "struct", "template-parameter",
+                  "template-template-parameter", "type-alias", "type-template-parameter", "typedef",
+                  "union", "value-template-parameter", "variable", "virtual-method"
+                ]
+              },
+              "additionalProperties": { "$ref": "#/$defs/nameStyle" }
+            },
+            "integer-types": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "signed-prefix": {
+                  "description": "Start of the suggested signed types.",
+                  "type": "string",
+                  "pattern": "^\\w*$"
+                },
+                "unsigned-prefix": {
+                  "description": "Start of the suggested unsigned types.",
+                  "type": "string",
+                  "pattern": "^\\w*$"
+                },
+                "suffix": {
+                  "description": "End of the suggested types.",
+                  "type": "string",
+                  "pattern": "^\\w*$"
+                }
+              }
+            },
+            "namespace-comments": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "short-namespace-lines": {
+                  "description": "Highest number of lines of a namespace that needs no comment.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "spaces-before-comments": {
+                  "description": "Spaces that the fix puts before the comment.",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "use-nullptr": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "null-macros": {
+                  "description": "Macros that stand for a null pointer.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+                }
+              }
+            },
+            "use-override": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "allow-final": {
+                  "description": "Allow override and final together.",
+                  "type": "boolean"
+                },
+                "allow-virtual": {
+                  "description": "Allow virtual and override together.",
+                  "type": "boolean"
+                },
+                "ignore-destructors": {
+                  "description": "Do not report destructors.",
+                  "type": "boolean"
+                }
+              }
+            },
             "comment-style": {
               "type": "object",
               "additionalProperties": false,
@@ -1364,25 +1475,31 @@
     "linterName": {
       "description": "Name of a built-in linter.",
       "enum": [
+        "address-of-operator",
         "alloc-style",
         "ascii-names",
         "banned-api",
         "bidi-chars",
+        "braces",
+        "c-style-cast",
         "checkpatch",
-        "class-header",
         "clang-tidy",
+        "class-header",
         "cognitive",
         "comment-style",
         "commented-code",
         "compiler-warnings",
         "condition-complexity",
         "conditional-code",
+        "const-cast",
+        "const-method",
         "cppcheck",
         "cyclomatic",
         "declaration-place",
         "doxygen",
         "dupl",
         "enum-values",
+        "explicit-constructor",
         "file-header",
         "file-length",
         "file-name",
@@ -1392,16 +1509,22 @@
         "global-vars",
         "goto-cleanup",
         "header-guard",
+        "header-unnamed-namespace",
+        "header-using",
+        "identifier-naming",
         "include-cleaner",
         "include-order",
         "include-style",
+        "integer-types",
         "label-indent",
         "line-length",
         "local-vars",
+        "long-double",
         "macro-style",
         "magic-numbers",
         "member-order",
         "misspell",
+        "namespace-comments",
         "nesting-depth",
         "overloads",
         "pointer-checks",
@@ -1411,14 +1534,39 @@
         "section-order",
         "single-exit",
         "switch-cases",
+        "switch-default",
         "todo-comments",
+        "todo-owner",
         "typedef-style",
+        "use-nullptr",
+        "use-override",
+        "using-namespace",
+        "virtual-default-arguments",
         "void-params",
         "whitespace",
         "yoda",
         "zero-init",
         "nolintlint"
       ]
+    },
+    "nameStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "description": "Case of the name without its prefix and suffix.",
+          "enum": [
+            "lower_case", "UPPER_CASE", "camelBack", "CamelCase", "camel_Snake_Back", "Camel_Snake_Case",
+            "Leading_upper_snake_case", "aNy_CasE"
+          ]
+        },
+        "prefix": { "description": "Start of the name.", "type": "string", "pattern": "^\\w*$" },
+        "suffix": { "description": "End of the name.", "type": "string", "pattern": "^\\w*$" },
+        "ignore": {
+          "description": "Regex for names that are always fine. It is POSIX: \\w and \\d do not work.",
+          "type": "string"
+        }
+      }
     },
     "customName": {
       "description": "Name of a linter from linters.custom.",

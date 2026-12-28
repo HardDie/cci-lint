@@ -10,6 +10,7 @@ Start with the smallest config and add what the project needs. Run `cci-lint con
 - C++ headers
 - Third-party and old code
 - An existing .clang-tidy
+- Names
 - More linters
 
 ## Presets
@@ -103,6 +104,27 @@ linters:
         - bugprone-*
         - -bugprone-easily-swappable-parameters
 ```
+
+## Names
+
+`identifier-naming` checks the style of names. It uses clang-tidy, so it needs compiler flags. Take the styles from the code that is there, or ask the user:
+
+```yaml
+version: "1"
+linters:
+  enable: [identifier-naming]
+  settings:
+    identifier-naming:
+      function:
+        case: lower_case
+      struct:
+        case: lower_case
+        suffix: _t
+      macro-definition:
+        case: UPPER_CASE
+```
+
+If a linter such as `use-nullptr` or `identifier-naming` exists for a rule, use it instead of the check in `clang-tidy.checks`. `nolint` and `disable` then take its name, not `clang-tidy`.
 
 ## More linters
 

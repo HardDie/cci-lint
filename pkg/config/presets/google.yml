@@ -10,92 +10,114 @@ run:
 
 linters:
   enable:
-    - clang-tidy
+    - address-of-operator
+    - braces
+    - c-style-cast
+    - explicit-constructor
     - float-literal
     - header-guard
+    - header-unnamed-namespace
+    - header-using
+    - identifier-naming
+    - integer-types
     - line-length
+    - long-double
     - member-order
+    - namespace-comments
+    - switch-default
+    - todo-owner
+    - use-nullptr
+    - use-override
+    - using-namespace
+    - virtual-default-arguments
     - whitespace
   settings:
-    clang-tidy:
-      checks:
-        - google-build-namespaces
-        - google-build-using-namespace
-        - google-default-arguments
-        - google-explicit-constructor
-        - google-global-names-in-headers
-        - google-readability-braces-around-statements
-        - google-readability-casting
-        - google-readability-namespace-comments
-        - google-readability-todo
-        - google-runtime-float
-        - google-runtime-int
-        - google-runtime-operator
-        - bugprone-switch-missing-default-case
-        - modernize-use-nullptr
-        - modernize-use-override
-        - readability-identifier-naming
-      check-options:
-        # The body of an if may be on the next line without braces.
-        google-readability-braces-around-statements.ShortStatementLines: "2"
-        # int64_t, not int64.
-        google-runtime-int.TypeSuffix: _t
-        # Types. The ignored names are the ones that the standard library looks for.
-        readability-identifier-naming.ClassCase: CamelCase
-        readability-identifier-naming.StructCase: CamelCase
-        readability-identifier-naming.UnionCase: CamelCase
-        readability-identifier-naming.EnumCase: CamelCase
-        readability-identifier-naming.ConceptCase: CamelCase
-        readability-identifier-naming.TypeAliasCase: CamelCase
-        readability-identifier-naming.TypeAliasIgnoredRegexp: &aliases ^([a-z_]+_(type|reference|pointer|iterator|category|concept)|reference|pointer|iterator|hasher|key_equal|type|is_transparent|is_always_equal)$
-        readability-identifier-naming.TypedefCase: CamelCase
-        readability-identifier-naming.TypedefIgnoredRegexp: *aliases
-        readability-identifier-naming.TypeTemplateParameterCase: CamelCase
-        readability-identifier-naming.TemplateTemplateParameterCase: CamelCase
-        # A const or a variable, or one letter as in "size_t N".
-        readability-identifier-naming.ValueTemplateParameterCase: lower_case
-        readability-identifier-naming.ValueTemplateParameterIgnoredRegexp: ^(k[A-Z][A-Za-z0-9]*|[A-Z])$
-        # Functions. Accessors, mutators and names as in the standard library are in lower case.
-        readability-identifier-naming.FunctionCase: CamelCase
-        readability-identifier-naming.FunctionIgnoredRegexp: ^[a-z][a-z0-9_]*$
-        readability-identifier-naming.MethodCase: CamelCase
-        readability-identifier-naming.MethodIgnoredRegexp: ^[a-z][a-z0-9_]*$
-        # Variables
-        readability-identifier-naming.VariableCase: lower_case
-        readability-identifier-naming.ParameterCase: lower_case
-        readability-identifier-naming.MemberCase: lower_case
-        # Static ones: "pool" of a struct and "pool_" of a class.
-        readability-identifier-naming.ClassMemberCase: lower_case
-        readability-identifier-naming.ClassMemberIgnoredRegexp: ^[a-z][a-z0-9_]*_$
-        readability-identifier-naming.PrivateMemberCase: lower_case
-        readability-identifier-naming.PrivateMemberSuffix: _
+    braces:
+      # The body of an if may be on the next line without braces.
+      short-statement-lines: 2
+    identifier-naming:
+      # Types. The ignored names are the ones that the standard library looks for.
+      class:
+        case: CamelCase
+      struct:
+        case: CamelCase
+      union:
+        case: CamelCase
+      enum:
+        case: CamelCase
+      concept:
+        case: CamelCase
+      type-alias:
+        case: CamelCase
+        ignore: &aliases ^([a-z_]+_(type|reference|pointer|iterator|category|concept)|reference|pointer|iterator|hasher|key_equal|type|is_transparent|is_always_equal)$
+      typedef:
+        case: CamelCase
+        ignore: *aliases
+      type-template-parameter:
+        case: CamelCase
+      template-template-parameter:
+        case: CamelCase
+      # A const or a variable, or one letter as in "size_t N".
+      value-template-parameter:
+        case: lower_case
+        ignore: ^(k[A-Z][A-Za-z0-9]*|[A-Z])$
+      # Functions. Accessors, mutators and names as in the standard library are in lower case.
+      function:
+        case: CamelCase
+        ignore: ^[a-z][a-z0-9_]*$
+      method:
+        case: CamelCase
+        ignore: ^[a-z][a-z0-9_]*$
+      # Variables
+      variable:
+        case: lower_case
+      parameter:
+        case: lower_case
+      member:
+        case: lower_case
+      # Static ones: "pool" of a struct and "pool_" of a class.
+      class-member:
+        case: lower_case
+        ignore: ^[a-z][a-z0-9_]*_$
+      private-member:
+        case: lower_case
+        suffix: _
         # "const int kMaxConnections = 8;" without static.
-        readability-identifier-naming.PrivateMemberIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*$
-        readability-identifier-naming.ProtectedMemberCase: lower_case
-        readability-identifier-naming.ProtectedMemberSuffix: _
-        readability-identifier-naming.ProtectedMemberIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*$
-        # Constants. kAndroid8_0_0: digits may have underscores between them.
-        readability-identifier-naming.GlobalConstantCase: CamelCase
-        readability-identifier-naming.GlobalConstantPrefix: k
+        ignore: ^k[A-Z][A-Za-z0-9]*$
+      protected-member:
+        case: lower_case
+        suffix: _
+        ignore: ^k[A-Z][A-Za-z0-9]*$
+      # Constants. kAndroid8_0_0: digits may have underscores between them.
+      global-constant:
+        case: CamelCase
+        prefix: k
         # is_foo_v and value: type traits.
-        readability-identifier-naming.GlobalConstantIgnoredRegexp: ^(k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+|[a-z][a-z0-9_]*_v)$
-        readability-identifier-naming.ClassConstantCase: CamelCase
-        readability-identifier-naming.ClassConstantPrefix: k
-        readability-identifier-naming.ClassConstantIgnoredRegexp: ^(k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+|value|npos)$
-        readability-identifier-naming.StaticConstantCase: CamelCase
-        readability-identifier-naming.StaticConstantPrefix: k
-        readability-identifier-naming.StaticConstantIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+$
-        # Other local constants may be named either way.
-        readability-identifier-naming.LocalConstantCase: lower_case
-        readability-identifier-naming.LocalConstantIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)*$
-        readability-identifier-naming.ConstantParameterCase: lower_case
-        readability-identifier-naming.EnumConstantCase: CamelCase
-        readability-identifier-naming.EnumConstantPrefix: k
-        readability-identifier-naming.EnumConstantIgnoredRegexp: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+$
-        readability-identifier-naming.NamespaceCase: lower_case
-        readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+        ignore: ^(k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+|[a-z][a-z0-9_]*_v)$
+      class-constant:
+        case: CamelCase
+        prefix: k
+        ignore: ^(k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+|value|npos)$
+      static-constant:
+        case: CamelCase
+        prefix: k
+        ignore: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+$
+      # Other local constants may be named either way.
+      local-constant:
+        case: lower_case
+        ignore: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)*$
+      constant-parameter:
+        case: lower_case
+      enum-constant:
+        case: CamelCase
+        prefix: k
+        ignore: ^k[A-Z][A-Za-z0-9]*(_[0-9][A-Za-z0-9]*)+$
+      namespace:
+        case: lower_case
+      macro-definition:
+        case: UPPER_CASE
         # Include guards: FOO_BAR_BAZ_H_.
-        readability-identifier-naming.MacroDefinitionIgnoredRegexp: ^[A-Z][A-Z0-9_]*_$
+        ignore: ^[A-Z][A-Z0-9_]*_$
     float-literal:
       # 1.0 may be a double, but 1. and .5 are not allowed.
       suffix: false

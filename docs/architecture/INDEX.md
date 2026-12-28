@@ -19,3 +19,4 @@
 | [015](015-google-preset.md) | Google preset | Accepted |
 | [016](016-result-cache.md) | Result cache and scheduling | Accepted |
 | [017](017-agent-skill.md) | Skill for coding agents | Accepted |
+| [018](018-named-clang-tidy-linters.md) | Named linters for checks of clang-tidy | Accepted |

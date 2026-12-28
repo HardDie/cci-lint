@@ -185,7 +185,7 @@ Types that a wrapped tool covers already are "No" too, with the tool in the note
 | `BRACES` | Braces that are missing or not needed | No |  |  |
 | `BRACKET_SPACE` | Space before `[` | No |  | `clang-format` covers it. |
 | `C99_COMMENTS` | `//` comments | Yes | `comment-style` | `marks: block`. The script allows them by default. |
-| `CAMELCASE` | Names in mixed case | No |  | `clang-tidy` covers it (`readability-identifier-naming`). |
+| `CAMELCASE` | Names in mixed case | No |  | `identifier-naming` covers it. |
 | `CODE_INDENT` | Spaces where a tab belongs in the indentation | No |  | `clang-format` covers it. |
 | `COMMIT_COMMENT_SYMBOL` | Line that starts with `#` | n/a |  | Commit message. |
 | `COMMIT_LOG_LONG_LINE` | Line over 75 characters | n/a |  | Commit message. |

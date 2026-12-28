@@ -63,7 +63,7 @@ int RingGet(int iOrder)
 		assert.NotContains(t, r.stdout, fine)
 	}
 
-	assert.Contains(t, r.stdout, "(readability-identifier-naming) [Linux 4a] (clang-tidy)")
+	assert.Contains(t, r.stdout, "'MaxUsers' [Linux 4a] (identifier-naming)")
 	assert.NotContains(t, r.stdout, "[Linux 12a]")
 
 	r = runBinary(t, dir, userEnv, "run", "drivers/format.c")

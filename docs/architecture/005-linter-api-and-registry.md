@@ -373,6 +373,7 @@ var Analyzer = &ccanalysis.Analyzer{
        1. `module-dirs` side by side are one module, such as `src/` and `inc/`.
        2. The nearest one above the file counts.
        3. Directories above the config do not count.
+38. Checks of clang-tidy with a name of their own: [018](018-named-clang-tidy-linters.md).
 
 ## Consequences
 

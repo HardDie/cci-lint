@@ -347,7 +347,7 @@ func TestRun_Preset(t *testing.T) {
 	config, err := os.ReadFile(filepath.Join(dir, ".cci-lint.yml"))
 	require.NoError(t, err)
 
-	config = append(config, "  disable: [clang-tidy]\nformatters:\n  disable: [clang-format]\n"...)
+	config = append(config, "  disable: [clang-tidy, const-cast, const-method, identifier-naming]\nformatters:\n  disable: [clang-format]\n"...)
 	require.NoError(t, os.WriteFile(filepath.Join(dir, ".cci-lint.yml"), config, 0o600))
 
 	r := cciLint(t, dir, "run", "src/Winding.h", "src/Winding.cpp")
@@ -362,6 +362,15 @@ func TestRun_Preset(t *testing.T) {
 	assert.Contains(t, r.stdout, "src/Render.h:14:")
 }
 
+// googleTidyLinters are those of the preset that run clang-tidy.
+var googleTidyLinters = []string{
+	"address-of-operator", "braces", "c-style-cast", "clang-tidy",
+	"explicit-constructor", "header-unnamed-namespace", "header-using", "identifier-naming",
+	"integer-types", "long-double", "namespace-comments", "switch-default",
+	"todo-owner", "use-nullptr", "use-override", "using-namespace",
+	"virtual-default-arguments",
+}
+
 func TestRun_PresetGoogle(t *testing.T) {
 	dir := copyProject(t, "google")
 
@@ -369,7 +378,7 @@ func TestRun_PresetGoogle(t *testing.T) {
 	config, err := os.ReadFile(filepath.Join(dir, ".cci-lint.yml"))
 	require.NoError(t, err)
 
-	config = append(config, "  disable: [clang-tidy]\nformatters:\n  disable: [clang-format]\n"...)
+	config = append(config, "  disable: ["+strings.Join(googleTidyLinters, ", ")+"]\nformatters:\n  disable: [clang-format]\n"...)
 	require.NoError(t, os.WriteFile(filepath.Join(dir, ".cci-lint.yml"), config, 0o600))
 
 	r := cciLint(t, dir, "run", "src/url_table.h", "src/url_table.cc", "src/a_directory_with_a_long_name")

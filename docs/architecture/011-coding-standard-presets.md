@@ -86,7 +86,7 @@ Use option 1.
    1. clang-format settings written from the documented rules.
       1. Not a copy of the kernel's `.clang-format`, to keep licenses apart.
       2. `style: file` still uses a project's own kernel `.clang-format`.
-   2. clang-tidy naming: `lower_case` everywhere, macros `UPPER_CASE`.
+   2. `identifier-naming`: `lower_case` everywhere, macros `UPPER_CASE`.
    3. Native rules.
       1. `typedef-style`: no `typedef` of structs or pointers (syntax).
       2. `local-vars`: max local variables per function, default 10 (syntax).

@@ -1,6 +1,9 @@
 package lintersdb
 
 import (
+	"slices"
+	"strings"
+
 	"github.com/HardDie/cci-lint/pkg/ccanalysis"
 	"github.com/HardDie/cci-lint/pkg/cclinters/allocstyle"
 	"github.com/HardDie/cci-lint/pkg/cclinters/asciinames"
@@ -81,7 +84,7 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 
 	settings := &cfg.Linters.Settings
 
-	return []*linter.Config{
+	lcs := []*linter.Config{
 		native(allocstyle.New(&settings.AllocStyle, cfg.Run.NoReturn...), "allocstyle").
 			WithSince("v0.2.0"),
 		native(asciinames.New(&settings.ASCIINames), "asciinames").
@@ -228,7 +231,22 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		native(nolintlint.New(&settings.Nolintlint), "nolintlint").
 			WithSince("v0.1.0").
 			WithGroups(config.GroupFast),
-	}, nil
+	}
+
+	// These come from one table in the package: see ADR 018.
+	for _, c := range clangtidy.NamedChecks(settings) {
+		i, _ := slices.BinarySearchFunc(lcs[:len(lcs)-1], c.Name, func(lc *linter.Config, name string) int {
+			return strings.Compare(lc.Name(), name)
+		})
+
+		lcs = slices.Insert(lcs, i, linter.NewConfig(clangtidy.NewNamed(c)).
+			WithSince("v0.3.0").
+			WithCompilerFlags().
+			WithTools("clang-tidy").
+			WithURL(c.URL()))
+	}
+
+	return lcs, nil
 }
 
 // native returns the entry of a linter from pkg/cclinters/<pkg>.

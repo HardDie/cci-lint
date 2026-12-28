@@ -227,7 +227,7 @@ func (p *Nolint) check(path string, d *usedDirective, vouchedMain bool) []result
 			report("compiler errors can't be suppressed")
 		case p.known(name):
 		case isTidyCheck(name):
-			report("`%s` is a check of clang-tidy, use `NOLINT(%s)` or the name `clang-tidy`", name, name)
+			report("`%s` is a check of clang-tidy, use `NOLINT(%s)` or the name of the linter", name, name)
 
 			unknown = true
 		default:

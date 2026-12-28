@@ -8,6 +8,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/HardDie/cci-lint/pkg/compdb"
 	"github.com/HardDie/cci-lint/pkg/config"
@@ -21,25 +22,45 @@ const (
 	toolName   = "clang-tidy"
 )
 
-// Linter is the clang-tidy linter.
+// Linter runs clang-tidy: for the clang-tidy linter, for linters that are one of its checks, or for both.
 type Linter struct {
+	// raw means that the clang-tidy linter is enabled. Only it reads .clang-tidy files.
+	raw          bool
 	checks       []string
 	configFile   string
 	checkOptions map[string]any
+
+	named []*NamedCheck
+	// disabled are checks that another process reports.
+	disabled []*NamedCheck
 }
 
 // New returns the linter for the given settings.
 func New(settings *config.ClangTidySettings) *Linter {
 	if settings == nil {
-		return &Linter{}
+		return &Linter{raw: true}
 	}
 
-	return &Linter{checks: settings.Checks, configFile: settings.ConfigFile, checkOptions: settings.CheckOptions}
+	return &Linter{
+		raw: true, checks: settings.Checks, configFile: settings.ConfigFile, checkOptions: settings.CheckOptions,
+	}
 }
 
-func (*Linter) Name() string { return linterName }
+// Name returns the name of the linter, or "clang-tidy" for several.
+func (l *Linter) Name() string {
+	if !l.raw && len(l.named) == 1 {
+		return l.named[0].Name
+	}
 
-func (*Linter) Desc() string {
+	return linterName
+}
+
+// Desc returns the description of the linter.
+func (l *Linter) Desc() string {
+	if !l.raw && len(l.named) == 1 {
+		return l.named[0].Doc
+	}
+
 	return "Finds bugs and bad style with clang-tidy and the clang static analyzer."
 }
 
@@ -65,6 +86,33 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		return nil, err
 	}
 
+	l.logOverruled(lc.Log)
+
+	var (
+		wg     sync.WaitGroup
+		parts  = l.split(lc, configFile)
+		issues = make([][]result.Issue, len(parts))
+		errs   = make([]error, len(parts))
+	)
+
+	for i, part := range parts {
+		wg.Go(func() { issues[i], errs[i] = part.run(ctx, lc, configFile) })
+	}
+
+	wg.Wait()
+
+	if len(parts) == 1 {
+		return issues[0], errs[0]
+	}
+
+	return slices.Concat(issues...), errors.Join(errs...)
+}
+
+func (l *Linter) run(ctx context.Context, lc *linter.Context, configFile string) ([]result.Issue, error) {
+	if !l.raw {
+		configFile = ""
+	}
+
 	jobs, dbs, err := l.plan(lc, configFile)
 	if err != nil || len(jobs) == 0 {
 		return nil, err
@@ -74,13 +122,19 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		usedConfig = configFile
 		options    []string // content of our config file
 		inputs     []string
+		names      []string // of config files that clang-tidy searches for
 	)
+
+	if l.raw {
+		names = []string{configName}
+	}
 
 	if configFile != "" {
 		inputs = append(inputs, configFile)
 	}
 
-	if len(l.checkOptions) > 0 {
+	// Without the clang-tidy linter our file also ends the search for a .clang-tidy.
+	if len(l.checkOptions) > 0 || len(l.named) > 0 {
 		path, remove, err := l.writeOptions(configFile)
 		if err != nil {
 			return nil, err
@@ -122,7 +176,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 	issues, err := toolrun.ForEachBy(ctx, lc.Pool, jobs, cost, func(ctx context.Context, j *job) ([]result.Issue, error) {
 		call := &toolrun.Call{
 			Cmd:     toolrun.Cmd{Args: arguments(j, dirs[j.db], usedConfig), Env: env},
-			Entries: j.entries, Inputs: inputs, ConfigNames: []string{configName},
+			Entries: j.entries, Inputs: inputs, ConfigNames: names,
 			Content: options, Temp: []string{dirs[j.db]}, Written: j.export,
 			Usable: func(out *toolrun.Output) bool {
 				_, err := parse(out, j.entries[0].Directory)
@@ -160,7 +214,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 	if err == nil {
 		logIgnoredFlags(lc.Log, jobs)
 
-		if len(l.checkOptions) > 0 {
+		if usedConfig != configFile {
 			logConfigWarnings(lc.Log, jobs)
 		}
 
@@ -168,6 +222,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 	}
 
 	addFixes(issues, jobs)
+	l.assign(issues)
 	issues = lc.Reportable(issues)
 	renameEdits(issues)
 

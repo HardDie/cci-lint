@@ -17,6 +17,7 @@
    9. Stage 15 done: C style linters.
    10. Next work: Stage 13, which is optional.
    11. Stage 16 done: more linters from golangci-lint.
+   12. Stage 17 started: named linters for checks of clang-tidy.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -40,6 +41,7 @@
    11. Plugins, Go modules and programs: ADR 005 items 26 to 28.
    12. Result cache, scheduling, tool timeouts: ADR 016.
    13. Skill for coding agents in `skills/cci-lint`: ADR 017.
+   14. Named linters for checks of clang-tidy: ADR 018.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).
@@ -60,6 +62,7 @@
    9. A new check for a coding standard: add it to `pkg/standards/<name>/rules.yaml`.
    10. Titles there are our own words, never those of the standard.
    11. To ask if a file exists, use `Pass.FileExists`: the cache tracks it.
+   12. A check of clang-tidy: add it to `clangtidy.NamedChecks`, not to `builder_linter.go`.
 
 7. Commands
    1. `mise run ci`: everything CI runs.

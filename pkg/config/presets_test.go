@@ -81,8 +81,6 @@ func TestPresets_Google(t *testing.T) {
 }
 
 func TestPresets_LinuxKernel(t *testing.T) {
-	const naming = "readability-identifier-naming."
-
 	cfg := load(t, ".cci-lint.yml", "version: \"1\"\npresets: [linux-kernel]\n")
 	settings := cfg.Linters.Settings
 
@@ -101,24 +99,22 @@ func TestPresets_LinuxKernel(t *testing.T) {
 	assert.False(t, settings.Whitespace.BlockEdges)
 	assert.True(t, settings.Whitespace.Trailing)
 
-	// Only the naming check comes on top of the default ones.
-	assert.Equal(t, []string{"readability-identifier-naming"}, settings.ClangTidy.Checks)
-	assert.Equal(t, "lower_case", settings.ClangTidy.CheckOptions[naming+"FunctionCase"])
-	assert.Equal(t, "UPPER_CASE", settings.ClangTidy.CheckOptions[naming+"MacroDefinitionCase"])
+	assert.Empty(t, settings.ClangTidy.Checks)
+	assert.Contains(t, cfg.Linters.Enable, "identifier-naming")
+	assert.Equal(t, NameStyle{Case: "lower_case", Ignore: "^_+[a-z0-9_]*$"}, settings.IdentifierNaming["function"])
+	assert.Equal(t, "UPPER_CASE", settings.IdentifierNaming["macro-definition"].Case)
 
 	assert.Equal(t, "file", cfg.Formatters.Settings.ClangFormat.Style)
 	assert.Contains(t, cfg.Formatters.Settings.ClangFormat.FallbackStyle, "BreakBeforeBraces: Linux")
 }
 
 func TestPresets_Several(t *testing.T) {
-	const naming = "readability-identifier-naming."
-
 	google := load(t, ".cci-lint.yml", "version: \"1\"\npresets: [idtech, google]\n")
 	idtech := load(t, ".cci-lint.yml", "version: \"1\"\npresets: [google, idtech]\n")
 
 	// The later one wins.
-	assert.Equal(t, "lower_case", google.Linters.Settings.ClangTidy.CheckOptions[naming+"VariableCase"])
-	assert.Equal(t, "camelBack", idtech.Linters.Settings.ClangTidy.CheckOptions[naming+"VariableCase"])
+	assert.Equal(t, "lower_case", google.Linters.Settings.IdentifierNaming["variable"].Case)
+	assert.Equal(t, "camelBack", idtech.Linters.Settings.IdentifierNaming["variable"].Case)
 	assert.Equal(t, "Google", google.Formatters.Settings.ClangFormat.FallbackStyle)
 	assert.Contains(t, idtech.Formatters.Settings.ClangFormat.FallbackStyle, "UseTab: Always")
 
@@ -126,8 +122,8 @@ func TestPresets_Several(t *testing.T) {
 		// Lists add up, and what only one of them sets stays.
 		assert.Contains(t, cfg.Linters.Enable, "function-header")
 		assert.Contains(t, cfg.Linters.Enable, "header-guard")
-		assert.Contains(t, cfg.Linters.Settings.ClangTidy.Checks, "google-explicit-constructor")
-		assert.Contains(t, cfg.Linters.Settings.ClangTidy.Checks, "readability-make-member-function-const")
+		assert.Contains(t, cfg.Linters.Enable, "explicit-constructor")
+		assert.Contains(t, cfg.Linters.Enable, "const-method")
 		assert.Equal(t, "id", cfg.Linters.Settings.FileName.ClassPrefix)
 		assert.Equal(t, 80, cfg.Linters.Settings.LineLength.Max)
 		assert.Equal(t, 4, cfg.Linters.Settings.LineLength.TabWidth)
@@ -149,11 +145,9 @@ func TestPresets_ConfigWins(t *testing.T) {
 		assert.Equal(t, []string{"windows"}, cfg.Run.Macros.Sets)
 		assert.Empty(t, cfg.Formatters.Enable)
 
-		tidy := cfg.Linters.Settings.ClangTidy
-		assert.Equal(t, "readability-identifier-naming", tidy.Checks[0])
-		assert.Equal(t, "-bugprone-*", tidy.Checks[len(tidy.Checks)-1])
-		assert.Equal(t, "lower_case", tidy.CheckOptions["readability-identifier-naming.FunctionCase"])
-		assert.Equal(t, "id", tidy.CheckOptions["readability-identifier-naming.ClassPrefix"])
+		assert.Equal(t, []string{"-bugprone-*"}, cfg.Linters.Settings.ClangTidy.Checks)
+		// The rest of the style stays.
+		assert.Equal(t, NameStyle{Case: "lower_case", Prefix: "id"}, cfg.Linters.Settings.IdentifierNaming["class"])
 		assert.Equal(t, []ExclusionRule{{IssueMatch{Linters: []string{"overloads"}, Path: "^x/"}}}, cfg.Linters.Exclusions.Rules)
 	}
 
@@ -170,7 +164,8 @@ linters:
     line-length: {max: 100}
     clang-tidy:
       checks: [-bugprone-*]
-      check-options: {readability-identifier-naming.FunctionCase: lower_case}
+    identifier-naming:
+      class: {case: lower_case}
   exclusions:
     rules: [{linters: [overloads], path: ^x/}]
 formatters: {disable: [clang-format]}
@@ -193,8 +188,8 @@ class-prefix = "my"
 max = 100
 [linters.settings.clang-tidy]
 checks = ["-bugprone-*"]
-[linters.settings.clang-tidy.check-options]
-"readability-identifier-naming.FunctionCase" = "lower_case"
+[linters.settings.identifier-naming.class]
+case = "lower_case"
 [[linters.exclusions.rules]]
 linters = ["overloads"]
 path = "^x/"

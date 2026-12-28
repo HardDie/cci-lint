@@ -5,10 +5,13 @@ cppcheck: Finds bugs such as null dereferences, leaks and out of bounds access w
 line-length: Reports lines longer than the limit. [standard, fast]
 
 Disabled by your configuration linters:
+address-of-operator: Reports classes that overload the unary operator &.
 alloc-style: Reports free without setting the pointer to NULL and casts of malloc.
 ascii-names: Reports identifiers with characters that are not ASCII. [fast]
 banned-api: Reports calls of unsafe or unwanted functions, includes of unwanted headers and uses of unwanted names. [fast]
 bidi-chars: Reports hidden Unicode characters that change the direction of text. [fast]
+braces: Reports bodies of if, else, for, while and do without braces.
+c-style-cast: Reports C-style casts in C++ code.
 checkpatch: Checks C files with scripts/checkpatch.pl of the Linux kernel, which must be installed.
 class-header: Checks that classes start with the standard header comment.
 cognitive: Reports functions with a high cognitive complexity. [fast]
@@ -16,11 +19,14 @@ comment-style: Reports comments that are not in the configured form.
 commented-code: Reports comments that contain code.
 condition-complexity: Reports conditions with too many && and ||.
 conditional-code: Reports #if in functions and enums.
+const-cast: Reports uses of const_cast.
+const-method: Reports methods that could be const.
 cyclomatic: Reports functions with a high cyclomatic complexity. [fast]
 declaration-place: Checks which functions and declarations stand in headers and which in sources.
 doxygen: Checks which functions have a Doxygen comment and where it stands.
 dupl: Reports duplicated code in functions, also across files. [fast]
 enum-values: Reports enums whose first element has no explicit value.
+explicit-constructor: Reports constructors with one argument and conversion operators that are not explicit.
 file-header: Checks that files start with a comment that matches a template. [fast]
 file-length: Reports files with too many lines.
 file-name: Checks that files are named after the class in them, or match a pattern.
@@ -30,15 +36,21 @@ function-length: Reports functions that are too long. [fast]
 global-vars: Reports global variables that are not const.
 goto-cleanup: Checks that goto only jumps forward to a cleanup at the end of a function.
 header-guard: Reports headers without a working include guard. [fast]
+header-unnamed-namespace: Reports unnamed namespaces in headers.
+header-using: Reports using declarations and directives in the global scope of headers.
+identifier-naming: Checks the case, prefix and suffix of names, by the kind of thing that is named.
 include-cleaner: Finds unused and missing includes with clang-include-cleaner.
 include-order: Checks the groups and the quotes of local, project and system headers, and reports repeated includes.
 include-style: Reports standard headers that are included with quotes.
+integer-types: Reports short, long and long long in C++ code, in favor of types with a fixed size.
 label-indent: Checks how many spaces stand before the labels of goto.
 local-vars: Reports functions with too many local variables.
+long-double: Reports uses of long double.
 macro-style: Reports macros that are not safe to use.
 magic-numbers: Reports numbers in functions that should be a named constant.
 member-order: Checks the order of class members.
 misspell: Reports commonly misspelled English words in comments and strings. [fast]
+namespace-comments: Reports long namespaces without a comment at the closing brace.
 nesting-depth: Reports functions with deeply nested control statements. [fast]
 overloads: Reports overloaded functions, except for const twins.
 pointer-checks: Reports pointers that are used without a check for NULL.
@@ -48,8 +60,14 @@ repeated-words: Reports words that are written twice in a row in comments and st
 section-order: Checks the order of includes, constants, types, globals, macros and functions in a file.
 single-exit: Reports functions that allocate or open something and have several returns.
 switch-cases: Reports declarations before the first case and fall-through without a comment.
+switch-default: Reports switch statements without a default case, except over enums.
 todo-comments: Reports comments that start with TODO, FIXME and similar keywords. [fast]
+todo-owner: Reports TODO comments that name neither a person nor a bug.
 typedef-style: Reports typedefs that hide a struct, union, enum or pointer, or C types without a typedef.
+use-nullptr: Reports 0 and NULL as pointers in C++ code, in favor of nullptr.
+use-override: Reports methods that override another one without saying override.
+using-namespace: Reports using namespace directives.
+virtual-default-arguments: Reports default arguments of virtual methods.
 void-params: Reports empty parameter lists that are not written (void).
 whitespace: Reports trailing white space, blank lines at the edges of blocks and wrong ends of files. [fast]
 yoda: Reports comparisons with the constant on the wrong side of == and !=.

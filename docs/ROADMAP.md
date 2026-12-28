@@ -265,6 +265,15 @@ False reports on real code: [report](spikes/stage-16-names-and-numbers.md).
   - In no group: many reports in existing code.
   - Measure false reports on the Stage 2 corpus before a release.
 
+## Stage 17. Named linters instead of tool flags
+
+Rules have names and settings of their own: [ADR 018](architecture/018-named-clang-tidy-linters.md).
+
+- [x] One clang-tidy process per file for all named linters
+- [x] Linters for the checks of `idtech`, `google` and `linux-kernel`
+- [ ] Linters for the checks of the CERT presets
+- [ ] The same for the flags of `compiler-warnings`
+
 ## Later
 
 Not planned for a stage yet.

@@ -54,6 +54,26 @@ linters:
 
 See the [list of linters](linters.md) and their settings in the [reference](reference.md).
 
+## Names and other checks of clang-tidy
+
+Some linters are checks of clang-tidy with a name and settings of their own, such as `identifier-naming`, `use-nullptr` and `explicit-constructor`:
+
+```yaml
+version: "1"
+linters:
+  enable: [identifier-naming, use-nullptr]
+  settings:
+    identifier-naming:
+      function:
+        case: CamelCase
+      struct:
+        case: camelBack
+        suffix: _t
+```
+
+clang-tidy runs once per file for all of them. A `.clang-tidy` of the project does not change their options.
+Checks without such a linter are enabled in `linters.settings.clang-tidy.checks`.
+
 ## Editor support
 
 Editors with a YAML language server complete the keys with this first line:

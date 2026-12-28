@@ -36,17 +36,17 @@ Use option 1.
 2. clang-format.
    1. `fallback-style: Google`.
    2. A `.clang-format` of the project wins.
-3. clang-tidy, the `google-*` checks.
-   1. `build-namespaces`, `build-using-namespace`, `global-names-in-headers`.
-   2. `default-arguments`, `explicit-constructor`, `runtime-operator`.
-   3. `runtime-int`, `runtime-float`, `readability-casting`.
-   4. `readability-namespace-comments`, `readability-todo`.
-   5. `readability-braces-around-statements`.
+3. Named linters ([018](018-named-clang-tidy-linters.md)) for the `google-*` checks.
+   1. `header-unnamed-namespace`, `using-namespace`, `header-using`.
+   2. `virtual-default-arguments`, `explicit-constructor`, `address-of-operator`.
+   3. `integer-types`, `long-double`, `c-style-cast`.
+   4. `namespace-comments`, `todo-owner`.
+   5. `braces`.
       1. A short body may stand on the next line without braces.
-4. clang-tidy, other checks.
-   1. `modernize-use-nullptr`, `modernize-use-override`.
-   2. `bugprone-switch-missing-default-case`.
-5. clang-tidy `readability-identifier-naming`.
+4. Named linters for other checks.
+   1. `use-nullptr`, `use-override`.
+   2. `switch-default`.
+5. `identifier-naming`.
    1. Types, concepts and type parameters: `CamelCase`.
    2. Functions: `CamelCase`.
    3. Variables and parameters: `lower_case`.
