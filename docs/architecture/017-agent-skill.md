@@ -49,6 +49,16 @@ Use option 1.
    1. A skill loads only when it seems to fit; these lines always load.
 8. Linting inside every build is off unless the user asks.
 9. Tests: `scripts/skillcheck` and `test/skill_e2e_test.go`.
+10. `scripts/upgrade.sh` upgrades the skill, cci-lint and its tools.
+    1. The skill comes from `main`, cci-lint from the latest release.
+    2. The release pins the tools; `doctor --install` gets them.
+    3. A package manager upgrades what it installed.
+    4. `npx skills` has a hash of the skill in a lock file.
+    5. A replaced copy of the skill is kept: it may have edits.
+    6. It runs only when the user asks.
+11. Docs name paths for all agents first, then those of one agent.
+    1. `.agents/skills` before `.claude/skills`.
+    2. `AGENTS.md` before `CLAUDE.md`.
 
 ## Consequences
 
@@ -63,6 +73,7 @@ Use option 1.
 2. The skill shows `main`, which can be ahead of the last release.
    1. It tells agents to trust `--help` of the installed version.
 3. A copy in a project does not update itself.
+   1. `scripts/upgrade.sh` does it on request.
 
 ### Neutral
 

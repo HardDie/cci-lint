@@ -3,6 +3,7 @@
 #
 #   sh install.sh            # any installed version will do; otherwise installs the latest release
 #   sh install.sh v1.2.3     # exactly this version
+#   sh install.sh latest     # the latest release, also over an installed one
 #
 # CCI_LINT_BIN_DIR       where to install (default: ~/.local/bin)
 # CCI_LINT_INSTALLER     installer to run: a URL or a file (default: the one of the project)
@@ -25,9 +26,11 @@ fits() {
 }
 
 main() {
-  [ $# -le 1 ] || die "usage: install.sh [<version>]"
+  [ $# -le 1 ] || die "usage: install.sh [<version>|latest]"
   want=${1:-}
+  force=
   case "$want" in
+    latest) want='' force=1 ;;
     "" | v*) ;;
     *) want=v$want ;;
   esac
@@ -41,7 +44,7 @@ main() {
 
   found=$(command -v cci-lint || true)
   for p in "$found" "$program"; do
-    if [ -n "$p" ] && fits "$p"; then
+    if [ -z "$force" ] && [ -n "$p" ] && fits "$p"; then
       echo "cci-lint is installed already"
       echo "$p"
       return

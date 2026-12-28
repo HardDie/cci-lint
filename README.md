@@ -91,7 +91,7 @@ Ready to copy: [pull request workflow](docs/examples/github-actions-pr.yml), [pr
 
 ## Coding agents
 
-A [skill](skills/cci-lint/SKILL.md) teaches Claude Code, Codex, Cursor and others to install cci-lint, set it up in your project and lint each change:
+A [skill](skills/cci-lint/SKILL.md) teaches Codex, Cursor, Claude Code and others to install cci-lint, set it up in your project, lint each change and upgrade it:
 
 ```sh
 npx skills add HardDie/cci-lint                       # any agent
