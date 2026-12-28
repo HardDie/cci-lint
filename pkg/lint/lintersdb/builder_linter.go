@@ -240,7 +240,7 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		})
 
 		lcs = slices.Insert(lcs, i, linter.NewConfig(clangtidy.NewNamed(c)).
-			WithSince("v0.3.0").
+			WithSince("v0.2.3").
 			WithCompilerFlags().
 			WithTools("clang-tidy").
 			WithURL(c.URL()))
