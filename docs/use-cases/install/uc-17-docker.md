@@ -18,6 +18,7 @@
 * **2a. No network:** Nothing is downloaded, so it works.
 * **2b. Another user, `docker run -u`:** The tools are readable for all.
 * **2c. Diff mode:** git is in the image and trusts the mounted project.
+* **1a. The database is from the host:** It needs relative paths: [UC-29](../compdb/uc-29-move-compdb.md).
 * **3a. The code needs a library:** User builds an image on top with its headers.
 
 ## Postconditions

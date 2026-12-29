@@ -2,11 +2,13 @@ package commands
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/HardDie/cci-lint/pkg/compdb"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 )
 
@@ -54,4 +56,38 @@ func TestCompdbMerge_Errors(t *testing.T) {
 	data, err := os.ReadFile("compile_commands.json")
 	require.NoError(t, err)
 	assert.Equal(t, "old", string(data))
+}
+
+func TestCompdbMerge_Relative(t *testing.T) {
+	project(t, map[string]string{".cci-lint.yml": "version: \"1\"\n", "src/a.c": "", "build/x": ""})
+
+	wd, err := os.Getwd()
+	require.NoError(t, err)
+
+	src := filepath.Join(wd, "src", "a.c")
+	cmake := filepath.Join(wd, "build", compdb.FileName)
+	entry := compdb.Entry{Directory: filepath.Join(wd, "build"), File: src, Arguments: []string{"cc", "-c", src}}
+	require.NoError(t, compdb.Write(cmake, []compdb.Entry{entry}))
+
+	read := func(path string) string {
+		data, err := os.ReadFile(path)
+		require.NoError(t, err)
+
+		return string(data)
+	}
+
+	code, _, errOut := run("compdb", "merge", cmake)
+	require.Equal(t, exitcodes.Success, code, errOut)
+	assert.JSONEq(t, `[{"directory": "./build", "file": "../src/a.c", "arguments": ["cc", "-c", "../src/a.c"]}]`, read(compdb.FileName))
+
+	code, _, errOut = run("compdb", "merge", "--absolute", cmake)
+	require.Equal(t, exitcodes.Success, code, errOut)
+	assert.Equal(t, read(cmake), read(compdb.FileName))
+
+	// Below the config, the project is still the directory of the config.
+	t.Chdir(filepath.Join(wd, "build"))
+
+	code, _, errOut = run("compdb", "merge", "-o", "db.json", cmake)
+	require.Equal(t, exitcodes.Success, code, errOut)
+	assert.JSONEq(t, `[{"directory": ".", "file": "../src/a.c", "arguments": ["cc", "-c", "../src/a.c"]}]`, read("db.json"))
 }

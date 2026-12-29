@@ -156,7 +156,7 @@ Use option 1.
     4. `run` prefers the written database to `run.fallback`.
        1. After a config change, run `synth` again.
     5. It warns when it hides another discovered database.
-    6. Paths are absolute, so the file is not for committing.
+    6. Paths below the project are relative: item 18.
 16. `compdb wrap`.
     1. A private temp dir holds links to cci-lint, named like compilers.
     2. That dir goes to the front of `PATH`.
@@ -181,6 +181,30 @@ Use option 1.
     4. `Entry.WithoutPrecompiled` is for clang tools of another version.
        1. `-include a.h` with an `a.h.gch` next to it would read that file.
        2. They get the plain header instead.
+18. Relative paths: `compdb.Relative`.
+    1. Containers mount the project at another path.
+    2. `merge`, `synth` and `wrap` write paths below the project relative.
+       1. `directory` is relative to the database file.
+       2. All other paths are relative to `directory`.
+       3. So `./` is not always the project: `make -C src` has its own.
+    3. The project is the directory of the config, or the current one.
+       1. A database above it widens the project to its own directory.
+    4. `Load` makes `directory` absolute on every run.
+       1. Tools get temp databases, never the user's file.
+       2. The user's file is not changed.
+    5. These stay absolute.
+       1. Paths outside the project.
+       2. Macro values: an `#include` may use them.
+       3. All paths, when the database is outside the project.
+       4. Paths with `..` from a build directory that is a symlink.
+    6. A relativized `command` becomes `arguments`.
+    7. `--absolute` keeps all paths absolute.
+       1. clangd does not resolve a relative `directory`.
+    8. The database of CMake is absolute.
+       1. `compdb merge build/compile_commands.json` converts it.
+       2. It must run where the old paths are valid.
+    9. For a link to a database, the directory of its target counts.
+    10. Only paths change; flags of another OS, such as `-arch`, stay.
 
 ## Consequences
 
@@ -197,6 +221,8 @@ Use option 1.
 3. A header that its own call force-includes is read twice.
    1. Example: `-include pch.h`, then linting `pch.h`.
    2. Include guards handle it; `#pragma once` does not.
+4. clangd needs a database written with `--absolute`.
+5. A converted CMake database gets old: convert again after a change.
 
 ### Neutral
 

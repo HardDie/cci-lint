@@ -60,6 +60,17 @@ func TestCompdbSynth(t *testing.T) {
 	db, err := compdb.Load("compile_commands.json")
 	require.NoError(t, err)
 
+	assert.Equal(t, []compdb.Entry{
+		{Directory: wd, File: "./a.c", Arguments: []string{"clang", "-x", "c", "-std=c99", "-I./inc", "-c", "./a.c"}},
+		{Directory: wd, File: "./tools/b.cpp", Arguments: []string{"clang++", "-x", "c++", "-I./inc", "-DTOOLS", "-c", "./tools/b.cpp"}},
+	}, db.Entries)
+
+	code, _, errOut = run("compdb", "synth", "--force", "--absolute")
+	require.Equal(t, exitcodes.Success, code, errOut)
+
+	db, err = compdb.Load("compile_commands.json")
+	require.NoError(t, err)
+
 	a, b, inc := filepath.Join(wd, "a.c"), filepath.Join(wd, "tools", "b.cpp"), "-I"+filepath.Join(wd, "inc")
 	assert.Equal(t, []compdb.Entry{
 		{Directory: wd, File: a, Arguments: []string{"clang", "-x", "c", "-std=c99", inc, "-c", a}},

@@ -29,7 +29,9 @@
 * **3c. `synth` finds an existing database:** Exit 3; `--force` replaces it.
 * **3d. `run.fallback` changes after `synth`:** User runs `synth --force` again.
 * **5a. A fragment is malformed:** Exit 3; the error names the file.
+* **5b. Another tool needs absolute paths:** User adds `--absolute`.
 
 ## Postconditions
 
 * An existing database is replaced only when the new one is complete.
+* Paths below the project are relative: [UC-29](uc-29-move-compdb.md).

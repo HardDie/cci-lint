@@ -99,9 +99,11 @@ func Load(path string) (*Database, error) {
 		return nil, fmt.Errorf("invalid compilation database %s: not a JSON array", path)
 	}
 
+	dir := databaseDir(path)
+
 	for i := range db.Entries {
 		e := &db.Entries[i]
-		if err := e.normalize(filepath.Dir(path)); err != nil {
+		if err := e.normalize(dir); err != nil {
 			return nil, fmt.Errorf("invalid compilation database %s: entry %d: %w", path, i, err)
 		}
 

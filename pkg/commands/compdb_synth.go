@@ -18,8 +18,9 @@ import (
 )
 
 type synthOptions struct {
-	output string
-	force  bool
+	output   string
+	force    bool
+	absolute bool
 }
 
 func newCompdbSynthCommand(o *rootOptions) *cobra.Command {
@@ -29,13 +30,16 @@ func newCompdbSynthCommand(o *rootOptions) *cobra.Command {
 		Use:   "synth [paths...]",
 		Short: "Write a database from the fallback flags in the config",
 		Long: `Write a database from the fallback flags in the config (run.fallback),
-for projects without a usable build. Tools such as clangd can use it too.
+for projects without a usable build. With --absolute, clangd can use it too.
 
 Files are selected as in "cci-lint run", but generated files are kept.
 Headers get no entries: "cci-lint run" and clangd give them the flags of a source file.
 
 "cci-lint run" prefers a database that it finds to run.fallback,
-so run this command again with --force after a change of run.fallback.`,
+so run this command again with --force after a change of run.fallback.
+
+Paths below the project are written relative, so the file also works in a container
+or in another checkout. The project is the directory of the config, or the current one.`,
 		RunE: func(_ *cobra.Command, args []string) error {
 			return so.execute(o, args)
 		},
@@ -43,6 +47,7 @@ so run this command again with --force after a change of run.fallback.`,
 
 	cmd.Flags().StringVarP(&so.output, "output", "o", compdb.FileName, "Path of the database to write")
 	cmd.Flags().BoolVar(&so.force, "force", false, "Replace an existing database")
+	addAbsoluteFlag(cmd, &so.absolute)
 
 	return cmd
 }
@@ -81,7 +86,12 @@ func (so *synthOptions) execute(o *rootOptions, args []string) error {
 		entries = append(entries, fallback.Entry(f))
 	}
 
-	if err := compdb.Write(so.output, entries); err != nil {
+	root, err := o.compDBRoot(so.absolute)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	if err := compdb.Write(so.output, compdb.Relative(entries, so.output, root)); err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 

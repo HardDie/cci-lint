@@ -78,7 +78,7 @@ func TestMerge_Order(t *testing.T) {
 	})
 
 	out := filepath.Join(root, FileName)
-	n, err := Merge(out, []string{filepath.Join(root, "z.json"), filepath.Join(root, "obj")})
+	n, err := Merge(out, []string{filepath.Join(root, "z.json"), filepath.Join(root, "obj")}, "")
 	require.NoError(t, err)
 	assert.Equal(t, 5, n)
 
@@ -130,7 +130,7 @@ func TestMerge_Duplicates(t *testing.T) {
 			write(t, root, map[string]string{"x.json": tt.content})
 
 			out := filepath.Join(root, FileName)
-			_, err := Merge(out, []string{filepath.Join(root, "x.json")})
+			_, err := Merge(out, []string{filepath.Join(root, "x.json")}, "")
 			require.NoError(t, err)
 
 			db, err := Load(out)
@@ -148,7 +148,7 @@ func TestMerge_CommandOutput(t *testing.T) {
 		{"directory": "/p", "file": "a.c", "command": "cc -O2 -o x.o a.c"}]`})
 
 	out := filepath.Join(root, FileName)
-	_, err := Merge(out, []string{filepath.Join(root, "x.json")})
+	_, err := Merge(out, []string{filepath.Join(root, "x.json")}, "")
 	require.NoError(t, err)
 
 	got, err := ReadFragments(out)
@@ -167,7 +167,7 @@ func TestMerge_OutputIsInput(t *testing.T) {
 	})
 
 	// Named: its entries are updated.
-	n, err := Merge(out, []string{out, filepath.Join(root, "obj")})
+	n, err := Merge(out, []string{out, filepath.Join(root, "obj")}, "")
 	require.NoError(t, err)
 	assert.Equal(t, 2, n)
 
@@ -177,7 +177,7 @@ func TestMerge_OutputIsInput(t *testing.T) {
 
 	// Found in a directory: it is only the old result.
 	for range 2 {
-		n, err = Merge(out, []string{filepath.Join(root, "obj")})
+		n, err = Merge(out, []string{filepath.Join(root, "obj")}, "")
 		require.NoError(t, err)
 		assert.Equal(t, 1, n)
 	}
@@ -192,7 +192,7 @@ func TestMerge_SymlinkedDirectory(t *testing.T) {
 		t.Skip("symlinks are not available:", err)
 	}
 
-	n, err := Merge(filepath.Join(root, FileName), []string{link})
+	n, err := Merge(filepath.Join(root, FileName), []string{link}, "")
 	require.NoError(t, err)
 	assert.Equal(t, 1, n)
 }
@@ -217,7 +217,7 @@ func TestMerge_Errors(t *testing.T) {
 			write(t, root, map[string]string{"in/bad.json": tt.content, FileName: "old"})
 
 			out := filepath.Join(root, FileName)
-			_, err := Merge(out, []string{filepath.Join(root, "in")})
+			_, err := Merge(out, []string{filepath.Join(root, "in")}, "")
 			require.ErrorContains(t, err, tt.wantErr)
 
 			data, err := os.ReadFile(out)
@@ -227,6 +227,6 @@ func TestMerge_Errors(t *testing.T) {
 		})
 	}
 
-	_, err := Merge(filepath.Join(t.TempDir(), FileName), []string{filepath.Join(t.TempDir(), "none")})
+	_, err := Merge(filepath.Join(t.TempDir(), FileName), []string{filepath.Join(t.TempDir(), "none")}, "")
 	require.ErrorIs(t, err, os.ErrNotExist)
 }

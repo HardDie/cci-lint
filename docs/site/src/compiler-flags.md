@@ -29,4 +29,21 @@ run:
     defines: [DEBUG=1]
 ```
 
-`cci-lint compdb synth` writes a `compile_commands.json` from them, for editors and other tools.
+`cci-lint compdb synth` writes a `compile_commands.json` from them. Add `--absolute` if an editor uses the file too.
+
+## Containers and other checkouts
+
+A project often has one path on your machine and another in a container. `compdb wrap`, `merge` and `synth` therefore write paths below the project relative. Each run resolves them for the place where it runs, and does not change the file.
+
+CMake and Meson write absolute paths. Convert their file on the machine that wrote it:
+
+```sh
+cci-lint compdb merge build/compile_commands.json
+```
+
+This writes `compile_commands.json` into the current directory, which cci-lint prefers to the one in `build`. Do it again after the build files change.
+
+- The project is the directory of `.cci-lint.yml`, or the current directory if there is none.
+- Paths outside the project, such as system headers, and paths in macros stay absolute.
+- Only paths are converted, not flags. A database from macOS can have `-arch` or `-isysroot`, which a Linux compiler rejects or cannot use: create it in the container then. It works on both sides as far as the flags do.
+- clangd does not understand the relative form. Use `--absolute` for it; that file works only at one path.

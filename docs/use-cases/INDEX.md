@@ -30,3 +30,4 @@
 | UC-26 | Use a check of clang-tidy as a linter | `pkg/cclinters/clangtidy` | Implemented | [uc-26-named-clang-tidy-linters.md](lint/uc-26-named-clang-tidy-linters.md) |
 | UC-27 | Use messages of cppcheck as a linter | `pkg/cclinters/cppcheck` | Implemented | [uc-27-named-cppcheck-linters.md](lint/uc-27-named-cppcheck-linters.md) |
 | UC-28 | Enable a rule that several tools check | `pkg/lint/linter` | Implemented | [uc-28-rules-of-several-tools.md](lint/uc-28-rules-of-several-tools.md) |
+| UC-29 | Use a database at another path | `pkg/compdb` | Implemented | [uc-29-move-compdb.md](compdb/uc-29-move-compdb.md) |

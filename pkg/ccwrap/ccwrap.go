@@ -48,6 +48,8 @@ type Options struct {
 	Method string
 	// Output is the database to update.
 	Output string
+	// Root is the project directory: paths below it are written relative. Empty keeps them absolute.
+	Root string
 	// Command is the build command and its arguments.
 	Command []string
 
@@ -123,7 +125,7 @@ func Run(opts Options) (*Result, error) {
 	warnFailed(root, opts.Log)
 
 	res := &Result{ExitCode: code}
-	res.Recorded, res.Total, err = save(root, opts.Output)
+	res.Recorded, res.Total, err = save(root, opts.Output, opts.Root)
 
 	return res, err
 }
@@ -238,9 +240,9 @@ func warnFailed(root string, log logutils.Log) {
 	log.Warnf("%d compiler calls could not be recorded, the first one: %s", len(files), msg)
 }
 
-// save merges the records into the database at output.
+// save merges the records in root into the database at output, of the given project.
 // It leaves out entries whose source file is gone: removed files, and tests of configure scripts.
-func save(root, output string) (recorded, total int, err error) {
+func save(root, output, project string) (recorded, total int, err error) {
 	dir := filepath.Join(root, recordsDir)
 
 	files, err := os.ReadDir(dir) // sorted by name, so by time
@@ -278,7 +280,7 @@ func save(root, output string) (recorded, total int, err error) {
 		return 0, 0, err
 	}
 
-	if recorded, err = compdb.Merge(fresh, []string{fresh}); err != nil {
+	if recorded, err = compdb.Merge(fresh, []string{fresh}, ""); err != nil {
 		return 0, 0, err
 	}
 
@@ -286,7 +288,7 @@ func save(root, output string) (recorded, total int, err error) {
 		return 0, 0, err
 	}
 
-	total, err = compdb.Merge(output, []string{all, fresh})
+	total, err = compdb.Merge(output, []string{all, fresh}, project)
 
 	return recorded, total, err
 }

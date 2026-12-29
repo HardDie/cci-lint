@@ -85,7 +85,7 @@ Work through these steps. Keep what the project already has: its build system, `
    cci-lint compdb detect
    ```
 
-   It names the build system and prints the commands to run. Add the file to `.gitignore`: it has absolute paths. It is found in the project root, `build`, `out`, `cmake-build-*` and `builddir`; for another place set `run.compile-commands`. If the project can't be built here, use `run.fallback`.
+   It names the build system and prints the commands to run. Add the file to `.gitignore`: it depends on the machine and the build. `compdb wrap`, `merge` and `synth` write paths below the project relative, so the file also works in a container that mounts the project elsewhere. CMake and Meson write absolute paths: convert their file, where it was written, with `cci-lint compdb merge build/compile_commands.json`. clangd needs `--absolute`. It is found in the project root, `build`, `out`, `cmake-build-*` and `builddir`; for another place set `run.compile-commands`. If the project can't be built here, use `run.fallback`.
 
 3. **Config.** Write a small `.cci-lint.yml` in the project root:
 
