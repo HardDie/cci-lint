@@ -74,6 +74,14 @@ linters:
 clang-tidy runs once per file for all of them. A `.clang-tidy` of the project does not change their options.
 Checks without such a linter are enabled in `linters.settings.clang-tidy.checks`.
 
+Others are messages of cppcheck, such as `const-variable`, `shadowed-names` and `unused-value`. cppcheck also runs once per file for all of them. The settings of the `cppcheck` linter, such as `suppress`, do not change them.
+
+## Rules for bugs
+
+Rules such as `memory-leak`, `null-dereference`, `out-of-bounds` and `format-string` are checked by clang-tidy, cppcheck or both. If both find a problem on a line, it is one issue. A config that lists such rules does not need `clang-tidy` and `cppcheck` in `enable`.
+
+If a tool has a message that cci-lint does not know yet, it is still shown, in yellow and with the note `[no rule for this message yet]`.
+
 ## Editor support
 
 Editors with a YAML language server complete the keys with this first line:

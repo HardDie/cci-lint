@@ -222,8 +222,7 @@ func (l *Linter) run(ctx context.Context, lc *linter.Context, configFile string)
 	}
 
 	addFixes(issues, jobs)
-	l.assign(issues)
-	issues = lc.Reportable(issues)
+	issues = lc.Reportable(l.assign(issues))
 	renameEdits(issues)
 
 	return issues, err

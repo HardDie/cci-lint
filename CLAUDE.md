@@ -42,6 +42,8 @@
    12. Result cache, scheduling, tool timeouts: ADR 016.
    13. Skill for coding agents in `skills/cci-lint`: ADR 017.
    14. Named linters for checks of clang-tidy: ADR 018.
+   15. Named linters for messages of cppcheck: ADR 019.
+   16. The config names rules, not tools: ADR 020.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).
@@ -63,6 +65,8 @@
    10. Titles there are our own words, never those of the standard.
    11. To ask if a file exists, use `Pass.FileExists`: the cache tracks it.
    12. A check of clang-tidy: add it to `clangtidy.NamedChecks`, not to `builder_linter.go`.
+   13. A message of cppcheck: the same with `cppcheck.NamedChecks`.
+   14. A check without a linter needs a reason in `withoutLinter`.
 
 7. Commands
    1. `mise run ci`: everything CI runs.

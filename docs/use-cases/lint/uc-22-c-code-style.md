@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Developer
 **Goal:** The rules of the team's own C style are checked
-**Preconditions:** None; rules 38 to 45 need compiler flags
+**Preconditions:** None; rules 38 to 49 need compiler flags
 
 ## Main scenario (happy path)
 
@@ -67,6 +67,10 @@
 43. `strtok()`, `atoi()` and others: `thread-unsafe-calls`, `unchecked-conversion`.
 44. `#if 1`: `constant-if-directive`.
 45. Headers that include each other: `include-cycle`.
+46. Variables that could point to `const`: `const-variable`.
+47. Arithmetic in the condition of `?:`: `ternary-parentheses`.
+48. Names that hide others: `shadowed-names`.
+49. Values, members and functions that nobody uses: `unused-value`, `unused-member`, `unused-function`.
 
 ## Postconditions
 

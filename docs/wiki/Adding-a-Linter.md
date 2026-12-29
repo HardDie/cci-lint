@@ -29,3 +29,9 @@ The registry tests fail if the entries are out of order, if metadata is missing,
 ## A check of clang-tidy as a linter
 
 Add an entry to `NamedChecks` in `pkg/cclinters/clangtidy/named.go`: the name of the linter, a description, the check and its options. The registry takes it from there; do not add it to `builder_linter.go`. Set every option that the check has in the settings, so that no `.clang-tidy` file decides. Then do steps 2, 4 and 5 from above, and add code with the problem to `TestIntegration_Named`. All named linters run in one clang-tidy process.
+
+## A message of cppcheck as a linter
+
+Add an entry to `NamedChecks` in `pkg/cclinters/cppcheck/named.go`: the name of the linter, a description and the ids of its messages (`cppcheck --errorlist` lists them). An id belongs to one linter only. Then do steps 2, 4 and 5 from above, and add code with the problem to `TestIntegration_Named`. Messages that cppcheck gives only with `--inconclusive` can't be used, see ADR 019.
+
+For a linter that both tools check, use the same name in both tables, and leave `Doc` empty in the one of cppcheck: see ADR 020.

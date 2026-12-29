@@ -374,6 +374,7 @@ var Analyzer = &ccanalysis.Analyzer{
        2. The nearest one above the file counts.
        3. Directories above the config do not count.
 38. Checks of clang-tidy with a name of their own: [018](018-named-clang-tidy-linters.md).
+39. Messages of cppcheck with a name of their own: [019](019-named-cppcheck-linters.md).
 
 ## Consequences
 

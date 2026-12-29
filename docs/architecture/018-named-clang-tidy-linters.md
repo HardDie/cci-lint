@@ -64,6 +64,8 @@ Use option 1.
     2. `internal-linkage`, `unused-result`, `thread-unsafe-calls`.
     3. `unchecked-conversion`, `constant-if-directive`, `include-cycle`.
 14. Repeated includes stay with the native `include-order`.
+15. cppcheck has named linters too: [019](019-named-cppcheck-linters.md).
+16. Linters for bugs, and several checks per linter: [020](020-rules-not-tools.md).
 
 ## Consequences
 

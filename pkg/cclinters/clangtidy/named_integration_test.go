@@ -3,7 +3,9 @@
 package clangtidy
 
 import (
+	"fmt"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -87,7 +89,7 @@ int __reserved(int *in) {
 	settings.UnusedResult.Functions = []string{"malloc"}
 
 	var names []string
-	for _, c := range NamedChecks(settings) {
+	for _, c := range styleChecks(settings) {
 		names = append(names, c.Name)
 	}
 
@@ -176,4 +178,102 @@ func TestIntegration_NamedFix(t *testing.T) {
 	require.Len(t, issues, 1)
 	require.NotNil(t, issues[0].Fix)
 	assert.Equal(t, "nullptr", issues[0].Fix.Edits[0].NewText)
+}
+
+// Each of the default checks has a linter or a reason to have none. This fails when a new version
+// of the tool has new checks: add them to bugChecks or to withoutLinter.
+func TestIntegration_NoCheckIsLost(t *testing.T) {
+	out, err := exec.CommandContext(t.Context(), tooltest.Program(t, toolName).Path,
+		"--list-checks", "--checks=-*,"+strings.Join(DefaultChecks, ",")).Output()
+	require.NoError(t, err)
+
+	listed := map[string]bool{}
+
+	for _, line := range strings.Split(string(out), "\n") {
+		if name := strings.TrimSpace(line); strings.HasPrefix(line, " ") && name != "" {
+			listed[name] = true
+		}
+	}
+
+	require.Greater(t, len(listed), 150)
+
+	l := &Linter{named: NamedChecks(defaults())}
+
+	for check := range listed {
+		known := l.has(check)
+
+		for pattern := range withoutLinter {
+			ok, err := path.Match(pattern, check)
+			require.NoError(t, err)
+
+			known = known || ok
+		}
+
+		assert.True(t, known, check)
+	}
+
+	// And the other way: no name in the table is misspelled.
+	for _, c := range bugChecks() {
+		for _, check := range c.checks() {
+			assert.True(t, listed[check], "%s: %s", c.Name, check)
+		}
+	}
+}
+
+// All linters for bugs together find what the default checks do.
+func TestIntegration_NamedFindAll(t *testing.T) {
+	const source = `#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+int leak(void) { char *p = malloc(3); if (!p) return 1; p[0] = 1; return p[0]; }
+int late(void) { char *p = malloc(3); if (!p) return 1; p[0] = 1; free(p); return p[0]; }
+void twice(void) { char *p = malloc(3); free(p); free(p); }
+int null(int a) { int *p = 0; if (a) return *p; return 0; }
+void call(int a) { void (*f)(void) = 0; if (a) f(); }
+int undefined(void) { int a; return a + 1; }
+int zero(int a) { if (a == 0) return 3 / a; return 1; }
+void file(void) { FILE *f = fopen("x", "r"); if (f) fgetc(f); }
+int dead(int a) { int b = a; b = 3; return a; }
+int size(int *p) { return sizeof(p) / sizeof(p[0]) + sizeof(sizeof(p)); }
+void set(char *p) { memset(p, 5, 0); }
+`
+
+	run := func(l *Linter) []result.Issue {
+		dir := t.TempDir()
+		issues, err := l.Run(t.Context(), realContext(t, dir, []string{write(t, filepath.Join(dir, "a.c"), source)}))
+		require.NoError(t, err)
+
+		return issues
+	}
+
+	var want, got, names []string
+
+	for _, i := range run(New(nil)) {
+		at := strings.LastIndex(i.Text, " (")
+		want = append(want, fmt.Sprintf("%d:%d %s", i.Pos.Line, i.Pos.Column, i.Text[:at]))
+	}
+
+	for _, c := range NamedChecks(defaults()) {
+		names = append(names, c.Name)
+	}
+
+	found := byLinter(nil)
+
+	for _, i := range run(merged(t, nil, defaults(), names...)) {
+		got = append(got, fmt.Sprintf("%d:%d %s", i.Pos.Line, i.Pos.Column, i.Text))
+		found[i.FromLinter]++
+	}
+
+	assert.Subset(t, got, want)
+
+	for _, n := range []string{
+		"division-by-zero", "invalid-free", "memory-leak", "null-dereference", "resource-leak", "uninitialized-value",
+		"unused-value", "use-after-free",
+	} {
+		assert.Positive(t, found[n], n)
+	}
+
+	for _, i := range run(merged(t, &config.ClangTidySettings{}, defaults(), names...)) {
+		assert.NotEqual(t, "clang-tidy", i.FromLinter, i.Text)
+	}
 }

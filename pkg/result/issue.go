@@ -17,8 +17,12 @@ type Issue struct {
 	Pos        Position
 	// Fix changes the code so that the issue goes away; nil if there is no safe change.
 	Fix *Fix `json:"-"`
-	// Checks are the checks of clang-tidy behind an issue of a named linter, see ADR 018.
+	// Checks are what tools call an issue of a named linter, such as "clang-tidy:cert-err34-c":
+	// see ADR 018 and 019.
 	Checks []string `json:"-"`
+	// NoRule marks a message of a tool that cci-lint has no linter for: see ADR 020. FromLinter is
+	// the tool, and the text ends with the name of the message.
+	NoRule bool `json:",omitempty"`
 	// Rules are the rules of coding standards that the issue is about, see pkg/standards.
 	Rules []Rule `json:",omitempty"`
 }

@@ -185,13 +185,21 @@ func (s *Standard) RulesFor(issue *result.Issue) []result.Rule {
 	for _, r := range s.Rules {
 		if slices.ContainsFunc(r.Checks, func(spec string) bool {
 			return !slices.Contains(r.Unlabelled, spec) &&
-				(matches(spec, issue.FromLinter, checks) || len(issue.Checks) > 0 && matches(spec, "clang-tidy", issue.Checks))
+				(matches(spec, issue.FromLinter, checks) || matchesAny(spec, issue.Checks))
 		}) {
 			res = append(res, result.Rule{Standard: s.Name, ID: r.ID, Label: s.Label + " " + r.ID})
 		}
 	}
 
 	return res
+}
+
+// matchesAny is for issues of named linters. Checks are such as "cppcheck:uninitvar".
+func matchesAny(spec string, checks []string) bool {
+	return slices.ContainsFunc(checks, func(c string) bool {
+		tool, check, _ := strings.Cut(c, ":")
+		return matches(spec, tool, []string{check})
+	})
 }
 
 func matches(spec, linter string, checks []string) bool {

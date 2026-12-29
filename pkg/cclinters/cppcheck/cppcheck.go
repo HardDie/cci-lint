@@ -40,14 +40,18 @@ const (
 // Windows allows 32767 characters.
 const maxArgs = 24000
 
-// Linter is the cppcheck linter.
+// Linter runs cppcheck: for the cppcheck linter, for linters that are some of its messages, or for both.
 type Linter struct {
+	// raw means that the cppcheck linter is enabled. The other fields up to named are its settings.
+	raw          bool
 	enable       []string // without unusedFunction
 	unused       bool
 	inconclusive bool
 	suppress     []string
 	misra        bool
 	ruleTexts    string
+
+	named []*NamedCheck
 }
 
 // New returns the linter for the given settings.
@@ -57,7 +61,7 @@ func New(settings *config.CppcheckSettings) *Linter {
 	}
 
 	l := &Linter{
-		inconclusive: settings.Inconclusive, misra: settings.Misra.Enable, ruleTexts: settings.Misra.RuleTexts,
+		raw: true, inconclusive: settings.Inconclusive, misra: settings.Misra.Enable, ruleTexts: settings.Misra.RuleTexts,
 	}
 
 	for _, group := range settings.Enable {
@@ -77,9 +81,21 @@ func New(settings *config.CppcheckSettings) *Linter {
 	return l
 }
 
-func (*Linter) Name() string { return linterName }
+// Name returns the name of the linter, or "cppcheck" for several.
+func (l *Linter) Name() string {
+	if !l.raw && len(l.named) == 1 {
+		return l.named[0].Name
+	}
 
-func (*Linter) Desc() string {
+	return linterName
+}
+
+// Desc returns the description of the linter.
+func (l *Linter) Desc() string {
+	if !l.raw && len(l.named) == 1 {
+		return l.named[0].Doc
+	}
+
 	return "Finds bugs such as null dereferences, leaks and out of bounds access with cppcheck."
 }
 
@@ -119,6 +135,8 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		host       = target{os: runtime.GOOS, arch: runtime.GOARCH}
 	)
 
+	l.logOverruled(lc.Log)
+
 	files := lc.MainFiles()
 	for _, file := range files {
 		flags := lc.Flags.ForFile(file)
@@ -143,9 +161,11 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 				misraCalls = append(misraCalls, r)
 			}
 
-			jobs = append(jobs, job{
-				entry: &r.check, run: func(ctx context.Context) ([]result.Issue, error) { return l.checkFile(ctx, lc, r) },
-			})
+			if l.checksFiles() {
+				jobs = append(jobs, job{
+					entry: &r.check, run: func(ctx context.Context) ([]result.Issue, error) { return l.checkFile(ctx, lc, r) },
+				})
+			}
 		}
 	}
 
@@ -162,7 +182,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		}
 	}
 
-	if l.unused && len(files) > 0 {
+	if l.checksUnused() && len(files) > 0 {
 		if fsutils.IsHeader(files[0]) {
 			lc.Log.Warnf("%s is skipped: there are only headers", unusedFunction)
 		} else {
@@ -239,7 +259,7 @@ func (s *stopped) warn(log logutils.Log, all int) {
 func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, r *request) ([]result.Issue, error) {
 	c := &r.call
 
-	args := l.commonArgs(l.enable)
+	args := l.commonArgs(l.groups())
 	if c.platform != "" {
 		args = append(args, "--platform="+c.platform)
 	}
@@ -309,16 +329,30 @@ func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, r *request) 
 		}
 
 		issue := f.issue()
-		if rule != "" {
+
+		switch {
+		case rule != "":
 			if r.misra.filter.wrong(lc, rule, issue.Pos) {
 				continue
 			}
 
 			issue.Text, issue.Severity = r.misra.text(rule), toolrun.SeverityWarning
-		}
+		case critical[f.ID]:
+			// An issue in the file itself says it. Without the cppcheck linter there is no issue.
+			if !l.raw || issue.Pos.Filename != c.file {
+				r.stops.add(&issue)
+			}
 
-		if critical[f.ID] && issue.Pos.Filename != c.file { // or the issue itself says it
-			r.stops.add(&issue)
+			if !l.raw {
+				continue
+			}
+		default:
+			wanted := l.issue(&f)
+			if wanted == nil {
+				continue
+			}
+
+			issue = *wanted
 		}
 
 		issues = append(issues, issue)
@@ -424,8 +458,12 @@ func (l *Linter) checkUnused(ctx context.Context, lc *linter.Context, calls []ca
 			return nil, nil
 		}
 
-		if f.ID == unusedFunction && len(f.Locations) > 0 {
-			issues = append(issues, f.issue())
+		if f.ID != unusedFunction || len(f.Locations) == 0 {
+			continue
+		}
+
+		if issue := l.issue(&f); issue != nil {
+			issues = append(issues, *issue)
 		}
 	}
 
@@ -443,7 +481,7 @@ func (l *Linter) commonArgs(enable []string) []string {
 		args = append(args, "--inconclusive")
 	}
 
-	for _, id := range l.suppress {
+	for _, id := range l.passedSuppressions() {
 		args = append(args, "--suppress="+id)
 	}
 

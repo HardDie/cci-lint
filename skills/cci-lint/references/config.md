@@ -124,7 +124,7 @@ linters:
         case: UPPER_CASE
 ```
 
-If a linter such as `use-nullptr` or `identifier-naming` exists for a rule, use it instead of the check in `clang-tidy.checks`. `nolint` and `disable` then take its name, not `clang-tidy`.
+If a linter such as `use-nullptr` or `identifier-naming` exists for a rule, use it instead of the check in `clang-tidy.checks`. `nolint` and `disable` then take its name, not `clang-tidy`. The same goes for cppcheck: prefer `const-variable`, `shadowed-names`, `unused-value` and others to its group `style`.
 
 ## More linters
 

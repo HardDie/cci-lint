@@ -26,6 +26,11 @@ func (*UniqByLine) Process(issues []result.Issue) ([]result.Issue, error) {
 	)
 
 	for _, issue := range issues {
+		if issue.NoRule { // the user must see these to report them
+			res = append(res, issue)
+			continue
+		}
+
 		at := line{issue.Pos.Filename, issue.Pos.Line}
 
 		i, ok := seen[at]

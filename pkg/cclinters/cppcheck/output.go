@@ -103,7 +103,7 @@ func (f *finding) issue() result.Issue {
 	}
 
 	severity := toolrun.SeverityWarning
-	if f.Severity == "error" {
+	if f.Severity == severityError {
 		severity = toolrun.SeverityError
 	}
 

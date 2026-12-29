@@ -687,6 +687,17 @@ linters:
       # Do not report destructors.
       # Default: false
       ignore-destructors: false
+    # The next linters are messages of cppcheck with a name of their own. They share one process per
+    # file, and the settings of cppcheck do not change them.
+    const-parameter:
+      # Also report parameters of functions that are used as callbacks. The type of the callback may
+      # forbid const.
+      # Default: false
+      callbacks: false
+    unused-value:
+      # Also report initial values that are replaced before they are used.
+      # Default: false
+      initializers: false
     compiler-warnings:
       # Compiler to run instead of the one of each file:
       # a name on PATH, or a path relative to this file.

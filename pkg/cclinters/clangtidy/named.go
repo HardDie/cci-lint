@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -13,12 +14,19 @@ import (
 	"github.com/HardDie/cci-lint/pkg/result"
 )
 
-// NamedCheck is a check of clang-tidy that is a linter of its own: see ADR 018.
+// NamedCheck is a linter that is one or more checks of clang-tidy: see ADR 018 and 020.
 type NamedCheck struct {
 	// Name and Doc are those of the linter.
 	Name, Doc string
-	// Check is the name in clang-tidy.
+	// Since is the version of cci-lint that added the linter, if it is not one of the first.
+	Since string
+	// Check is the name in clang-tidy of the check that has options; it may be the only one.
 	Check string
+	// More are other checks. They keep the default options.
+	More []string
+	// texts are for checks that find several kinds of problems. The linter has only the issues
+	// that match, and one without a pattern for the check has the rest.
+	texts map[string]*regexp.Regexp
 	// options has values by the name after "Check.". They win over those of a .clang-tidy file.
 	options map[string]string
 	// sparse means that a missing option has a meaning, so one from a .clang-tidy file would change
@@ -28,12 +36,33 @@ type NamedCheck struct {
 
 // URL returns the page about the check.
 func (c *NamedCheck) URL() string {
+	if c.Check == "" {
+		return "https://clang.llvm.org/extra/clang-tidy/checks/list.html"
+	}
+
 	module, name, _ := strings.Cut(c.Check, "-")
 	return "https://clang.llvm.org/extra/clang-tidy/checks/" + module + "/" + name + ".html"
 }
 
-// NamedChecks returns all of them. A check belongs to one linter only, as it has one set of options per process.
+// checks returns the names in clang-tidy.
+func (c *NamedCheck) checks() []string {
+	if c.Check == "" {
+		return c.More
+	}
+
+	return append([]string{c.Check}, c.More...)
+}
+
+// NamedChecks returns all of them, by name. A check with options belongs to one linter only, as it
+// has one set of options per process.
 func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
+	res := append(styleChecks(settings), bugChecks()...)
+	slices.SortFunc(res, func(a, b *NamedCheck) int { return strings.Compare(a.Name, b.Name) })
+
+	return res
+}
+
+func styleChecks(settings *config.LintersSettings) []*NamedCheck {
 	return []*NamedCheck{
 		{
 			Name: "address-of-operator", Check: "google-runtime-operator",
@@ -174,6 +203,7 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 func unusedResult(settings config.UnusedResultSettings) *NamedCheck {
 	c := &NamedCheck{
 		Name: "unused-result", Check: "bugprone-unused-return-value",
+		More:    []string{analyzer + "security.insecureAPI.UncheckedReturn"},
 		Doc:     "Reports calls whose result must be used and is not.",
 		options: map[string]string{"AllowCastToVoid": strconv.FormatBool(settings.AllowCastToVoid)},
 		sparse:  true,
@@ -285,15 +315,41 @@ func Merge(lcs []*linter.Config) []*linter.Config {
 	return append(res, linter.NewConfig(merged).WithTools(tools...).WithCompilerFlags())
 }
 
-// owner returns the named linter that check belongs to in this run, or nil.
-func (l *Linter) owner(check string) *NamedCheck {
+// owner returns the named linter that an issue of the check belongs to in this run, or nil.
+func (l *Linter) owner(check, text string) *NamedCheck {
+	var rest *NamedCheck
+
 	for _, c := range l.named {
-		if c.Check == check {
+		if !slices.Contains(c.checks(), check) {
+			continue
+		}
+
+		switch pattern := c.texts[check]; {
+		case pattern == nil:
+			rest = c
+		case pattern.MatchString(text):
 			return c
 		}
 	}
 
+	// The rest is what matches no pattern, also not the one of a linter that is not enabled.
+	if rest != nil && !matchesOther(check, text) {
+		return rest
+	}
+
 	return nil
+}
+
+func matchesOther(check, text string) bool {
+	return slices.ContainsFunc(bugChecks(), func(c *NamedCheck) bool {
+		pattern := c.texts[check]
+		return pattern != nil && pattern.MatchString(text)
+	})
+}
+
+// has reports whether a named linter turns the check on.
+func (l *Linter) has(check string) bool {
+	return slices.ContainsFunc(l.named, func(c *NamedCheck) bool { return slices.Contains(c.checks(), check) })
 }
 
 // options returns the values for the config file of clang-tidy. Those of named linters come from
@@ -316,17 +372,31 @@ func (l *Linter) options() map[string]any {
 	return res
 }
 
-// split returns the linters to run: l itself, or one for the clang-tidy linter and one for the
-// named ones, if a config file has options that would leak into a named one.
+// split returns the linters to run: l itself, or a second one for the named linters into which
+// options of a config file would leak.
 func (l *Linter) split(lc *linter.Context, configFile string) []*Linter {
-	if !l.raw || !slices.ContainsFunc(l.named, func(c *NamedCheck) bool { return c.sparse && c.isIn(lc, configFile) }) {
+	if !l.raw {
+		return []*Linter{l}
+	}
+
+	var shared, apart []*NamedCheck
+
+	for _, c := range l.named {
+		if c.sparse && c.isIn(lc, configFile) {
+			apart = append(apart, c)
+		} else {
+			shared = append(shared, c)
+		}
+	}
+
+	if len(apart) == 0 {
 		return []*Linter{l}
 	}
 
 	raw := *l
-	raw.named, raw.disabled = nil, l.named
+	raw.named, raw.disabled = shared, apart
 
-	return []*Linter{&raw, {named: l.named}}
+	return []*Linter{&raw, {named: apart}}
 }
 
 // isIn reports whether a config file that applies to one of the files has options of the check.
@@ -360,7 +430,7 @@ func (c *NamedCheck) isIn(lc *linter.Context, configFile string) bool {
 // may have dots too.
 func (l *Linter) optionOwner(key string) *NamedCheck {
 	for _, c := range l.named {
-		if strings.HasPrefix(key, c.Check+".") {
+		if c.Check != "" && strings.HasPrefix(key, c.Check+".") {
 			return c
 		}
 	}
@@ -385,7 +455,7 @@ func (l *Linter) logOverruled(log interface {
 
 	for _, check := range l.checks {
 		if name, off := strings.CutPrefix(check, "-"); off {
-			if c := l.owner(name); c != nil {
+			if c := l.ownerOfAll(name); c != nil {
 				warn(check, c)
 			}
 		}
@@ -398,26 +468,62 @@ func (l *Linter) logOverruled(log interface {
 	}
 }
 
-// assign gives the issues of named linters their names. The text then needs no name of a check.
-func (l *Linter) assign(issues []result.Issue) {
-	for i := range issues {
-		issue := &issues[i]
-		if issue.FromLinter != linterName || !strings.HasSuffix(issue.Text, ")") {
-			continue
-		}
-
-		start := strings.LastIndex(issue.Text, " (")
-		if start < 0 {
-			continue
-		}
-
-		// Checks that report the same are one issue with all of their names.
-		checks := strings.Split(issue.Text[start+2:len(issue.Text)-1], ",")
-		for _, check := range checks {
-			if c := l.owner(check); c != nil {
-				issue.FromLinter, issue.Text, issue.Checks = c.Name, issue.Text[:start], checks
-				break
-			}
+// ownerOfAll returns the named linter that turns the check on, or nil.
+func (l *Linter) ownerOfAll(check string) *NamedCheck {
+	for _, c := range l.named {
+		if slices.Contains(c.checks(), check) {
+			return c
 		}
 	}
+
+	return nil
+}
+
+// assign gives the issues of named linters their names. The text then needs no name of a check.
+// It drops issues that nobody asked for: a check may belong to several linters.
+func (l *Linter) assign(issues []result.Issue) []result.Issue {
+	res := issues[:0]
+
+	for i := range issues {
+		if issue := &issues[i]; l.assignOne(issue) {
+			res = append(res, *issue)
+		}
+	}
+
+	return res
+}
+
+// assignOne returns false if no enabled linter wants the issue.
+func (l *Linter) assignOne(issue *result.Issue) bool {
+	if issue.FromLinter != linterName || !strings.HasSuffix(issue.Text, ")") {
+		return true
+	}
+
+	start := strings.LastIndex(issue.Text, " (")
+	if start < 0 {
+		return true
+	}
+
+	// Checks that report the same are one issue with all of their names.
+	checks := strings.Split(issue.Text[start+2:len(issue.Text)-1], ",")
+	for _, check := range checks {
+		if c := l.owner(check, issue.Text[:start]); c != nil {
+			issue.FromLinter, issue.Text = c.Name, issue.Text[:start]
+
+			for _, name := range checks {
+				issue.Checks = append(issue.Checks, linterName+":"+name)
+			}
+
+			return true
+		}
+	}
+
+	if l.raw {
+		return true
+	}
+
+	// The process has only checks of named linters. Any other name is one that no list has.
+	issue.NoRule = !slices.ContainsFunc(checks, l.has)
+
+	return issue.NoRule
 }

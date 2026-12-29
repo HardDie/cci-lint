@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -48,7 +49,13 @@ func TestNamedChecks(t *testing.T) {
 	var names, checks []string
 
 	for _, c := range NamedChecks(defaults()) {
-		names, checks = append(names, c.Name), append(checks, c.Check)
+		names = append(names, c.Name)
+
+		for _, check := range c.checks() {
+			if c.texts[check] == nil {
+				checks = append(checks, check)
+			}
+		}
 
 		l := NewNamed(c)
 		assert.Equal(t, c.Name, l.Name())
@@ -57,7 +64,7 @@ func TestNamedChecks(t *testing.T) {
 
 	assert.True(t, slices.IsSorted(names))
 	slices.Sort(checks)
-	assert.Len(t, slices.Compact(checks), len(names), "a check belongs to one linter")
+	assert.Equal(t, slices.Compact(slices.Clone(checks)), checks, "a check belongs to one linter, but for patterns")
 
 	c := NamedCheck{Check: "google-build-namespaces"}
 	assert.Equal(t, "https://clang.llvm.org/extra/clang-tidy/checks/google/build-namespaces.html", c.URL())
@@ -192,11 +199,10 @@ func TestRun_NamedSplit(t *testing.T) {
 
 	_, checks, configs, _ := capture(t, merged(t, &config.ClangTidySettings{}, defaults(), "identifier-naming", "braces"), file, "")
 	assert.ElementsMatch(t, []string{
-		"-clang-diagnostic-*,-google-readability-braces-around-statements,-readability-identifier-naming",
-		"-*,-clang-diagnostic-*,google-readability-braces-around-statements,readability-identifier-naming",
+		"-clang-diagnostic-*,-readability-identifier-naming,google-readability-braces-around-statements",
+		"-*,-clang-diagnostic-*,readability-identifier-naming",
 	}, checks)
-	require.Len(t, configs, 1)
-	assert.NotContains(t, configs[0], "InheritParentConfig")
+	require.Len(t, configs, 2)
 
 	// All options of the others are set anyway.
 	_, checks, _, _ = capture(t, merged(t, &config.ClangTidySettings{}, defaults(), "braces"), file, "")
@@ -211,4 +217,33 @@ func TestIdentifierNaming(t *testing.T) {
 		"EnumConstantCase": "UPPER_CASE", "StructSuffix": "_t", "StructIgnoredRegexp": "^x$", "ClassPrefix": "id",
 	}, c.options)
 	assert.True(t, strings.HasPrefix(c.URL(), "https://clang.llvm.org/extra/clang-tidy/checks/readability/"))
+}
+
+// One check finds several kinds of problems, and each goes to its linter.
+func TestRun_NamedByText(t *testing.T) {
+	const out = `sub/a.c:1:1: warning: Potential leak of memory pointed to by 'p' [clang-analyzer-unix.Malloc]
+sub/a.c:2:1: warning: Use of memory after it is released [clang-analyzer-unix.Malloc]
+sub/a.c:3:1: warning: Attempt to release already released memory [clang-analyzer-unix.Malloc]
+sub/a.c:4:1: warning: new one [bugprone-new-one]
+`
+
+	run := func(raw *config.ClangTidySettings, names ...string) []string {
+		issues, _, _, _ := capture(t, merged(t, raw, defaults(), names...), "", out)
+
+		got := make([]string, len(issues))
+		for i := range issues {
+			got[i] = fmt.Sprintf("%d %s %t", issues[i].Pos.Line, issues[i].FromLinter, issues[i].NoRule)
+		}
+
+		return got
+	}
+
+	const stray = "4 clang-tidy true"
+
+	assert.Equal(t, []string{"1 memory-leak false", "2 use-after-free false", "3 invalid-free false", stray},
+		run(nil, "invalid-free", "memory-leak", "use-after-free"))
+	assert.Equal(t, []string{"3 invalid-free false", stray}, run(nil, "invalid-free"), "the others are not enabled")
+	assert.Equal(t, []string{"1 memory-leak false", stray}, run(nil, "memory-leak"))
+	assert.Equal(t, []string{"1 memory-leak false", "2 clang-tidy false", "3 clang-tidy false", "4 clang-tidy false"},
+		run(&config.ClangTidySettings{}, "memory-leak"))
 }

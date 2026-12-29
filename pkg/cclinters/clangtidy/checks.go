@@ -107,11 +107,20 @@ func (l *Linter) checksFor(file, configFile string) (string, error) {
 	}
 
 	for _, c := range l.disabled {
-		checks = append(checks, "-"+c.Check)
+		for _, name := range c.checks() {
+			checks = append(checks, "-"+name)
+		}
 	}
 
+	named := map[string]bool{}
+
 	for _, c := range l.named {
-		checks = append(checks, c.Check) // last, so that no glob before it turns it off
+		for _, name := range c.checks() { // last, so that no glob before it turns it off
+			if !named[name] {
+				named[name] = true
+				checks = append(checks, name)
+			}
+		}
 	}
 
 	return strings.Join(checks, ","), nil

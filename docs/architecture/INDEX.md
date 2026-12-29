@@ -20,3 +20,5 @@
 | [016](016-result-cache.md) | Result cache and scheduling | Accepted |
 | [017](017-agent-skill.md) | Skill for coding agents | Accepted |
 | [018](018-named-clang-tidy-linters.md) | Named linters for checks of clang-tidy | Accepted |
+| [019](019-named-cppcheck-linters.md) | Named linters for messages of cppcheck | Accepted |
+| [020](020-rules-not-tools.md) | The config names rules, not tools | Accepted |

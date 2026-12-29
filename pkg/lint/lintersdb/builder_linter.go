@@ -1,6 +1,7 @@
 package lintersdb
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -233,17 +234,34 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 			WithGroups(config.GroupFast),
 	}
 
-	// These come from one table in the package: see ADR 018.
-	for _, c := range clangtidy.NamedChecks(settings) {
-		i, _ := slices.BinarySearchFunc(lcs[:len(lcs)-1], c.Name, func(lc *linter.Config, name string) int {
+	// A linter may have a part in both tables: see ADR 020.
+	insert := func(lc *linter.Config) {
+		i, found := slices.BinarySearchFunc(lcs[:len(lcs)-1], lc.Name(), func(lc *linter.Config, name string) int {
 			return strings.Compare(lc.Name(), name)
 		})
 
-		lcs = slices.Insert(lcs, i, linter.NewConfig(clangtidy.NewNamed(c)).
-			WithSince("v0.2.3").
+		if found {
+			lcs[i] = linter.Combine(lcs[i], lc)
+		} else {
+			lcs = slices.Insert(lcs, i, lc)
+		}
+	}
+
+	// These come from one table in each package: see ADR 018 and 019.
+	for _, c := range clangtidy.NamedChecks(settings) {
+		insert(linter.NewConfig(clangtidy.NewNamed(c)).
+			WithSince(cmp.Or(c.Since, "v0.2.3")).
 			WithCompilerFlags().
 			WithTools("clang-tidy").
 			WithURL(c.URL()))
+	}
+
+	for _, c := range cppcheck.NamedChecks(settings) {
+		insert(linter.NewConfig(cppcheck.NewNamed(c)).
+			WithSince("v0.2.4").
+			WithCompilerFlags().
+			WithTools("cppcheck").
+			WithURL("https://cppcheck.sourceforge.io/"))
 	}
 
 	return lcs, nil

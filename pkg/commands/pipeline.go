@@ -67,7 +67,8 @@ func newPipeline(o *pipelineOptions) ([]processors.Processor, error) {
 		res = append(res, processors.NewDiff(o.changes, issues.WholeFiles))
 	}
 
-	res = append(res, processors.NewSortResults(), processors.NewUniqTypecheck(linter.Typecheck))
+	res = append(res, processors.NewSortResults(), processors.NewUniqTypecheck(linter.Typecheck),
+		processors.NewUniqByTool())
 
 	// Before issues are hidden: all that can be fixed is.
 	if issues.Fix {

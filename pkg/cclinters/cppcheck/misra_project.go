@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -278,8 +277,5 @@ func (l *Linter) checkProject(lc *linter.Context, m *misra, requests []*request,
 
 // suppresses is for reports that do not come from cppcheck, which applies the setting itself.
 func (l *Linter) suppresses(id string) bool {
-	return slices.ContainsFunc(l.suppress, func(pattern string) bool {
-		ok, err := path.Match(pattern, id)
-		return err == nil && ok
-	})
+	return slices.ContainsFunc(l.suppress, func(pattern string) bool { return matchesID(pattern, id) })
 }

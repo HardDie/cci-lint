@@ -7,7 +7,9 @@ line-length: Reports lines longer than the limit. [standard, fast]
 Disabled by your configuration linters:
 address-of-operator: Reports classes that overload the unary operator &.
 alloc-style: Reports free without setting the pointer to NULL and casts of malloc.
+allocation-size: Reports wrong sizes of arrays and of allocated memory.
 ascii-names: Reports identifiers with characters that are not ASCII. [fast]
+assert-side-effects: Reports assert() with code that has to run also without it.
 banned-api: Reports calls of unsafe or unwanted functions, includes of unwanted headers and uses of unwanted names. [fast]
 bidi-chars: Reports hidden Unicode characters that change the direction of text. [fast]
 braces: Reports bodies of if, else, for, while and do without braces.
@@ -22,17 +24,25 @@ conditional-code: Reports #if in functions and enums.
 const-cast: Reports uses of const_cast.
 const-method: Reports methods that could be const.
 const-parameter: Reports pointer parameters that could point to const.
+const-variable: Reports pointers, references and arrays that could be const.
+constant-condition: Reports conditions that are always true or always false.
 constant-if-directive: Reports #if with a condition that never changes, such as #if 1.
+container-misuse: Reports wrong use of iterators and containers in C++ code.
+cpp-pitfalls: Reports rare traps of C++, such as a changed namespace std.
 cyclomatic: Reports functions with a high cyclomatic complexity. [fast]
+dangling-pointer: Reports pointers and references to objects that no longer exist.
 declaration-place: Checks which functions and declarations stand in headers and which in sources.
+division-by-zero: Reports divisions by zero.
 doxygen: Checks which functions have a Doxygen comment and where it stands.
 dupl: Reports duplicated code in functions, also across files. [fast]
 enum-values: Reports enums whose first element has no explicit value.
+exception-misuse: Reports exceptions that are lost, copied or thrown where they must not be.
 explicit-constructor: Reports constructors with one argument and conversion operators that are not explicit.
 file-header: Checks that files start with a comment that matches a template. [fast]
 file-length: Reports files with too many lines.
 file-name: Checks that files are named after the class in them, or match a pattern.
 float-literal: Reports floating-point literals without a suffix or a digit next to the point.
+format-string: Reports arguments of printf and scanf that do not fit the format.
 function-header: Checks that functions start with the standard header comment.
 function-length: Reports functions that are too long. [fast]
 global-vars: Reports global variables that are not const.
@@ -46,38 +56,81 @@ include-cycle: Reports headers that include each other in a circle.
 include-order: Checks the groups and the quotes of local, project and system headers, and reports repeated includes.
 include-style: Reports standard headers that are included with quotes.
 init-variables: Reports local variables without an initial value.
+integer-overflow: Reports calculations and conversions whose result does not fit the type.
 integer-types: Reports short, long and long long in C++ code, in favor of types with a fixed size.
 internal-linkage: Reports functions, variables and types that only one source uses and that are not static.
+invalid-free: Reports memory that is freed twice, in the wrong way or was never allocated.
+invalid-shift: Reports shifts by too many bits and of negative numbers.
 label-indent: Checks how many spaces stand before the labels of goto.
+library-misuse: Reports calls of library functions with wrong arguments or in the wrong order.
 local-vars: Reports functions with too many local variables.
 long-double: Reports uses of long double.
+lossy-conversion: Reports conversions and divisions that lose a part of the value.
+macro-misuse: Reports uses of macros that do something else than they seem to.
 macro-style: Reports macros that are not safe to use.
 magic-numbers: Reports numbers in functions that should be a named constant.
 member-order: Checks the order of class members.
+memory-calls: Reports wrong calls of memset, memcpy, memcmp and similar functions.
+memory-leak: Reports allocated memory that is never freed.
+missing-return: Reports functions without the return that their type needs.
 misspell: Reports commonly misspelled English words in comments and strings. [fast]
 namespace-comments: Reports long namespaces without a comment at the closing brace.
 nesting-depth: Reports functions with deeply nested control statements. [fast]
+null-dereference: Reports uses of pointers that are or may be NULL.
+obsolete-functions: Reports calls of functions that are obsolete or can't be used safely, such as gets.
 one-declaration: Reports declarations of several variables at once.
+optional-misuse: Reports std::optional that is read without a check or converted by accident.
+out-of-bounds: Reports accesses outside of arrays, buffers and containers.
 overloads: Reports overloaded functions, except for const twins.
+pointer-arithmetic: Reports calculations with pointers that have no defined result.
 pointer-checks: Reports pointers that are used without a check for NULL.
+pointer-conversion: Reports conversions between pointers of different types, and of pointers and numbers.
+portable-preprocessor: Reports preprocessor lines that compilers read in different ways.
 recursive-suffix: Checks that the names of recursive functions have a suffix.
+repeated-expressions: Reports equal operands, conditions and branches, such as a == a.
 repeated-literals: Reports literals that are repeated in a file and should be a named constant. [fast]
 repeated-words: Reports words that are written twice in a row in comments and strings. [fast]
 reserved-names: Reports names that are reserved for the compiler and the standard library.
+resource-leak: Reports files and other resources that are never closed.
 section-order: Checks the order of includes, constants, types, globals, macros and functions in a file.
+shadowed-names: Reports local variables that hide a variable, parameter, function or member.
 single-exit: Reports functions that allocate or open something and have several returns.
+sizeof-misuse: Reports sizeof of the wrong thing, such as of a pointer instead of its data.
+slow-code: Reports C++ code that copies or searches more than it has to.
+special-members: Reports constructors, assignments and destructors that are wrong or missing.
+static-method: Reports methods that could be static.
+stream-misuse: Reports wrong use of files, such as reading one that is closed.
+string-misuse: Reports wrong use of strings, such as comparing their addresses or no room for the final zero.
+suspicious-code: Reports code that likely does something else than it was meant to.
+suspicious-condition: Reports conditions that likely test something else than they were meant to.
+suspicious-loop: Reports loops that never end or do not run as often as they seem to.
 switch-cases: Reports declarations before the first case and fall-through without a comment.
 switch-default: Reports switch statements without a default case, except over enums.
+tainted-input: Reports input that reaches a command, a size or an index without a check.
+ternary-parentheses: Reports arithmetic in the condition of ?: without parentheses.
+thread-misuse: Reports wrong use of locks, condition variables and atomic counters.
 thread-unsafe-calls: Reports calls of functions that are not safe in several threads.
 todo-comments: Reports comments that start with TODO, FIXME and similar keywords. [fast]
 todo-owner: Reports TODO comments that name neither a person nor a bug.
 typedef-style: Reports typedefs that hide a struct, union, enum or pointer, or C types without a typedef.
 unchecked-conversion: Reports conversions of text to numbers that can't report errors, such as atoi.
+uninitialized-value: Reports uses of variables and memory that have no value yet.
+unreachable-code: Reports statements that never run, such as those after a return.
+unused-function: Reports functions that no file of the project uses.
+unused-label: Reports labels that nothing jumps to.
+unused-member: Reports members of structs and private methods that the file does not use.
 unused-result: Reports calls whose result must be used and is not.
+unused-value: Reports values that are assigned and never used.
+unused-variable: Reports variables that nothing uses.
+use-after-free: Reports uses of memory after it is freed.
+use-after-move: Reports uses of objects after std::move.
 use-nullptr: Reports 0 and NULL as pointers in C++ code, in favor of nullptr.
 use-override: Reports methods that override another one without saying override.
 using-namespace: Reports using namespace directives.
+va-list: Reports wrong use of va_list, such as a missing va_end.
+variable-scope: Reports variables that could be declared in an inner block.
 virtual-default-arguments: Reports default arguments of virtual methods.
+virtual-functions: Reports wrong calls and declarations of virtual functions.
 void-params: Reports empty parameter lists that are not written (void).
 whitespace: Reports trailing white space, blank lines at the edges of blocks and wrong ends of files. [fast]
 yoda: Reports comparisons with the constant on the wrong side of == and !=.

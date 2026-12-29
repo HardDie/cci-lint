@@ -57,14 +57,15 @@ func TestValidate(t *testing.T) {
 	}
 }
 
-// A named linter for a check of clang-tidy keeps the rules of the check.
+// A named linter for a check of a tool keeps the rules of the check.
 func TestRulesFor_NamedLinter(t *testing.T) {
 	s := &Standard{Name: "x", Label: "X", Rules: []Rule{
 		{ID: "1", Checks: []string{"clang-tidy:cert-err34-c"}}, {ID: "2", Checks: []string{"clang-tidy"}},
 	}}
 
 	assert.Equal(t, []result.Rule{{Standard: "x", ID: "1", Label: "X 1"}, {Standard: "x", ID: "2", Label: "X 2"}},
-		s.RulesFor(&result.Issue{FromLinter: "unchecked-conversion", Checks: []string{"cert-err34-c"}}))
+		s.RulesFor(&result.Issue{FromLinter: "unchecked-conversion", Checks: []string{"clang-tidy:cert-err34-c"}}))
+	assert.Empty(t, s.RulesFor(&result.Issue{FromLinter: "shadowed-names", Checks: []string{"cppcheck:cert-err34-c"}}))
 	assert.Empty(t, s.RulesFor(&result.Issue{FromLinter: "yoda"}))
 }
 

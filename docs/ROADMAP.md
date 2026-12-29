@@ -274,6 +274,9 @@ Rules have names and settings of their own: [ADR 018](architecture/018-named-cla
 - [ ] Linters for the checks of the CERT presets
 - [x] Linters for C code styles, such as `one-declaration` and `unused-result`
 - [ ] The same for the flags of `compiler-warnings`
+- [x] Linters for messages of cppcheck: [ADR 019](architecture/019-named-cppcheck-linters.md)
+- [x] Linters for bugs, checked by both tools: [ADR 020](architecture/020-rules-not-tools.md)
+- [x] Tests that no check of the tools gets lost
 
 ## Later
 

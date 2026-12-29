@@ -15,6 +15,7 @@ type LintersSettings struct {
 	ConditionComplexity ConditionComplexitySettings `mapstructure:"condition-complexity"`
 	ConditionalCode     ConditionalCodeSettings     `mapstructure:"conditional-code"`
 	ConstCast           ConstCastSettings           `mapstructure:"const-cast"`
+	ConstParameter      ConstParameterSettings      `mapstructure:"const-parameter"`
 	Cppcheck            CppcheckSettings            `mapstructure:"cppcheck"`
 	Cyclomatic          ComplexitySettings          `mapstructure:"cyclomatic"`
 	DeclarationPlace    DeclarationPlaceSettings    `mapstructure:"declaration-place"`
@@ -58,6 +59,7 @@ type LintersSettings struct {
 	TodoComments        TodoCommentsSettings        `mapstructure:"todo-comments"`
 	TypedefStyle        TypedefStyleSettings        `mapstructure:"typedef-style"`
 	UnusedResult        UnusedResultSettings        `mapstructure:"unused-result"`
+	UnusedValue         UnusedValueSettings         `mapstructure:"unused-value"`
 	UseNullptr          UseNullptrSettings          `mapstructure:"use-nullptr"`
 	UseOverride         UseOverrideSettings         `mapstructure:"use-override"`
 	Whitespace          WhitespaceSettings          `mapstructure:"whitespace"`
@@ -712,6 +714,18 @@ type InternalLinkageSettings struct {
 	Variables bool `mapstructure:"variables"`
 	// Types is for C++ only.
 	Types bool `mapstructure:"types"`
+}
+
+// ConstParameterSettings configures the const-parameter linter.
+type ConstParameterSettings struct {
+	// Callbacks also reports parameters of functions whose address is taken: const may not fit the type of the pointer.
+	Callbacks bool `mapstructure:"callbacks"`
+}
+
+// UnusedValueSettings configures the unused-value linter.
+type UnusedValueSettings struct {
+	// Initializers also reports initial values that are replaced before anything reads them.
+	Initializers bool `mapstructure:"initializers"`
 }
 
 // ReservedNamesSettings configures the reserved-names linter.

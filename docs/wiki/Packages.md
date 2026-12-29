@@ -45,6 +45,7 @@
 | `pkg/standards` | coverage maps of coding standards, and which rules an issue is about |
 | `pkg/plugin` | where Go modules register linters: `Register`, `DecodeSettings` |
 | `pkg/cclinters/clangtidy` | the `clang-tidy` linter and the named linters for its checks (`NamedChecks`); `Merge` lets them share one process per file, see ADR 018 |
+| `pkg/cclinters/cppcheck` | the `cppcheck` linter and the named linters for its messages (`NamedChecks`); `Merge` lets them share one process per file, see ADR 019 |
 | `pkg/cclinters/processplugin` | linters that are programs: JSON on stdin and stdout; see [Process Plugins](Process-Plugins) |
 | `pkg/customcci` | `cci-lint custom`: reads `.custom-cci.yml`, generates a module and builds it; see [Module Plugins](Module-Plugins) |
 | `scripts/toolmanifest` | generates `pkg/tools/manifest.json` from GitHub releases |

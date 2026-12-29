@@ -185,6 +185,7 @@ tools:
     1. The loader checks names against built-in and custom ones.
 22. `run.cache` and the `timeout` keys: [016](016-result-cache.md).
 23. Linters that are checks of clang-tidy: [018](018-named-clang-tidy-linters.md).
+24. Linters that are messages of cppcheck: [019](019-named-cppcheck-linters.md).
 
 ## Consequences
 
