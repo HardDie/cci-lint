@@ -258,7 +258,7 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 
 	for _, c := range cppcheck.NamedChecks(settings) {
 		insert(linter.NewConfig(cppcheck.NewNamed(c)).
-			WithSince("v0.2.4").
+			WithSince("v0.3.0").
 			WithCompilerFlags().
 			WithTools("cppcheck").
 			WithURL("https://cppcheck.sourceforge.io/"))

@@ -256,7 +256,7 @@ func bugChecks() []*NamedCheck {
 	}
 
 	for _, c := range res {
-		c.Since = "v0.2.4"
+		c.Since = "v0.3.0"
 	}
 
 	return res
