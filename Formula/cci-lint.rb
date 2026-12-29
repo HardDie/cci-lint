@@ -2,28 +2,28 @@
 class CciLint < Formula
   desc "Fast linters runner for C and C++"
   homepage "https://github.com/HardDie/cci-lint"
-  version "0.3.0"
+  version "0.3.1"
   license "GPL-3.0-only"
 
   on_macos do
     on_arm do
-      url "https://github.com/HardDie/cci-lint/releases/download/v0.3.0/cci-lint-0.3.0-darwin-arm64.tar.gz"
-      sha256 "530c7a4d1412632c19a41a1c12bb216d2fbdddf001580fe0f1677aea0e3b45e8"
+      url "https://github.com/HardDie/cci-lint/releases/download/v0.3.1/cci-lint-0.3.1-darwin-arm64.tar.gz"
+      sha256 "37655c153620de1be342d3263489b975ae5547f8c20acda1e3bec1a4a5c1b0bd"
     end
     on_intel do
-      url "https://github.com/HardDie/cci-lint/releases/download/v0.3.0/cci-lint-0.3.0-darwin-amd64.tar.gz"
-      sha256 "9841de0977fd0e157a394043e2d2926bf84763ca7069255bd96fa7e59cbce8cc"
+      url "https://github.com/HardDie/cci-lint/releases/download/v0.3.1/cci-lint-0.3.1-darwin-amd64.tar.gz"
+      sha256 "e4d54960da75f6e5978538bf292565267f23b00f529608bcfc36cf279e84edff"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/HardDie/cci-lint/releases/download/v0.3.0/cci-lint-0.3.0-linux-arm64.tar.gz"
-      sha256 "b0c89f2808299ca828114839a35c027429cc8c4c51cff4c367eca18b7ad235f7"
+      url "https://github.com/HardDie/cci-lint/releases/download/v0.3.1/cci-lint-0.3.1-linux-arm64.tar.gz"
+      sha256 "88564fac8ae50596595b00a4d71e1775fe251d0ac377bf8c4e2ae59a0b1b9cfe"
     end
     on_intel do
-      url "https://github.com/HardDie/cci-lint/releases/download/v0.3.0/cci-lint-0.3.0-linux-amd64.tar.gz"
-      sha256 "912f518c324971d5054df188b406f04016655bc2683a3ca88cb0242a50c0e74a"
+      url "https://github.com/HardDie/cci-lint/releases/download/v0.3.1/cci-lint-0.3.1-linux-amd64.tar.gz"
+      sha256 "9088f84b3f19a493c49a311d78894737da5ab0954468dee35caaf7dbf117e655"
     end
   end
 
