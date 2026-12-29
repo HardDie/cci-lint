@@ -156,12 +156,23 @@ func loadCompDB(cfg *config.Config, wd string, enabled []*linter.Config, log log
 
 	if len(needFlags) > 0 && cfg.Run.Fallback.IsEmpty() {
 		log.Warnf("no %s and no flags in run.fallback, so %s may miss include directories and macros; %s",
-			compdb.FileName, strings.Join(needFlags, ", "), hint)
+			compdb.FileName, someOf(needFlags), hint)
 	} else {
 		log.Infof("no compilation database, using run.fallback flags; %s", hint)
 	}
 
 	return nil, nil
+}
+
+// someOf lists names, but not dozens of them.
+func someOf(names []string) string {
+	const most = 5
+
+	if len(names) <= most+1 {
+		return strings.Join(names, ", ")
+	}
+
+	return fmt.Sprintf("%s and %d more linters", strings.Join(names[:most], ", "), len(names)-most)
 }
 
 func logCompDB(db *compdb.Database, log logutils.Log) {

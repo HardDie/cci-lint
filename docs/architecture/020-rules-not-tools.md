@@ -43,6 +43,7 @@ Use option 1.
    2. Or it is in `withoutLinter`, with the reason.
    3. `TestIntegration_NoMessageIsLost` and `TestIntegration_NoCheckIsLost` ask the real tools.
    4. `TestIntegration_NamedFindAll` compares the issues with those of the tools.
+   5. `cppcheck --errorlist` is not complete: `TestIsKnown_NotInErrorList` has the rest.
 5. A message that is in no list is still an issue.
    1. It has the name of the tool and of the message.
    2. It is marked `[no rule for this message yet]`, yellow on a terminal.

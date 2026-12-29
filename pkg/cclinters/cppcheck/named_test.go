@@ -217,3 +217,20 @@ func TestRun_NoRule(t *testing.T) {
 		assert.Equal(t, "Something new. (brandNew)", issues[0].Text)
 	}
 }
+
+// cppcheck --errorlist does not have these: they are put together from parts, or need a certain
+// library. They were found in its source and in real projects.
+func TestIsKnown_NotInErrorList(t *testing.T) {
+	for _, id := range []string{
+		"allocaCalled", "copyCtorNoAllocation", "ctuArrayIndex", "ctuPointerArith", "ctunullpointer",
+		"ctunullpointerOutOfMemory", "ctuuninitvar", "derefInvalidIteratorRedundantCheck", "floatConversionOverflowCond",
+		"ftellTextModeFile", "getsCalled", "integerOverflowCond", "iterateByValue", "nullPointerArithmeticOutOfMemory",
+		"nullPointerArithmeticOutOfResources", "passedByValueCallback", "returnImplicitInt", "safeIntegerOverflow", "safeSignConversion", "shiftTooManyBitsCond",
+		"shiftTooManyBitsSignedCond", "signConversionCond", "tooLargeBitField", "uninitDerivedMemberVarNoCtor",
+		"uninitDerivedMemberVarPrivateNoCtor", "uninitMemberVarNoCtor", "uninitMemberVarPrivateNoCtor",
+	} {
+		assert.True(t, isKnown(id), id)
+	}
+
+	assert.False(t, isKnown("brandNew"))
+}

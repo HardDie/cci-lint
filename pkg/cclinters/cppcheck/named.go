@@ -103,7 +103,7 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 		{
 			Name: "integer-overflow",
 			Doc:  "Reports calculations and conversions whose result does not fit the type.",
-			IDs:  []string{"floatConversionOverflow", "integerOverflow", "invalidTestForOverflow", "tooLargeBitField"},
+			IDs:  []string{"floatConversionOverflow*", "integerOverflow*", "safeIntegerOverflow", "invalidTestForOverflow", "tooLargeBitField"},
 		},
 		{
 			Name: "invalid-free",
@@ -114,7 +114,7 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 		},
 		{
 			Name: "invalid-shift",
-			IDs:  []string{"shiftNegative", "shiftNegativeLHS", "shiftTooManyBits", "shiftTooManyBitsSigned"},
+			IDs:  []string{"shiftNegative", "shiftNegativeLHS", "shiftTooManyBits*"},
 		},
 		{
 			Name: "library-misuse",
@@ -126,7 +126,7 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 		{
 			Name: "lossy-conversion",
 			IDs: []string{
-				"assignBoolToFloat", "charBitOp", "checkCastIntToCharAndBack", "signConversion",
+				"assignBoolToFloat", "charBitOp", "checkCastIntToCharAndBack", "safeSignConversion", "signConversion*",
 				"suspiciousFloatingPointCast", "truncLongCastAssignment", "truncLongCastReturn",
 			},
 		},
@@ -222,7 +222,7 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 			Name: "slow-code",
 			Doc:  "Reports C++ code that copies or searches more than it has to.",
 			IDs: []string{
-				"iterateByValue", "passedByValue", "postfixOperator", "redundantCopyLocalConst", "redundantIfRemove",
+				"iterateByValue", "passedByValue*", "postfixOperator", "redundantCopyLocalConst", "redundantIfRemove",
 				"returnByReference", "returnStdMoveLocal", "stlFindInsert", "stlIfStrFind", "stlSize", "stlcstrAssignment",
 				"stlcstrConcat", "stlcstrConstructor", "stlcstrParam", "stlcstrReturn", "stlcstrStream",
 				"useInitializationList", "useStlAlgorithm", "uselessCallsConstructor", "uselessCallsSubstr",
@@ -296,8 +296,7 @@ func NamedChecks(settings *config.LintersSettings) []*NamedCheck {
 			Name: "uninitialized-value",
 			IDs: []string{
 				"UnionZeroInit", "ctuuninitvar", "legacyUninitvar", "selfInitialization", "unassignedVariable",
-				"uninitDerivedMemberVar", "uninitDerivedMemberVarPrivate", "uninitMemberVar", "uninitMemberVarPrivate",
-				"uninitStructMember", "uninitdata", "uninitvar",
+				"uninitDerivedMemberVar*", "uninitMemberVar*", "uninitStructMember", "uninitdata", "uninitvar",
 			},
 		},
 		{
