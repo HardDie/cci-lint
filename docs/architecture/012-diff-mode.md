@@ -69,6 +69,9 @@ Use option 1.
    4. `typecheck` is always kept: that code was not checked.
    5. Nothing changed: exit 0, no tools are downloaded.
    6. A flag replaces the diff mode of the config.
+   7. An issue of a formatter is about all lines it would change.
+      1. It is kept if one of them changed, and moves to that line.
+      2. If it starts in old code, `--fix` leaves it alone.
 
 ## Consequences
 

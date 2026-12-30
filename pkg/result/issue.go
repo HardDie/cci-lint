@@ -17,6 +17,9 @@ type Issue struct {
 	Pos        Position
 	// Fix changes the code so that the issue goes away; nil if there is no safe change.
 	Fix *Fix `json:"-"`
+	// Lines are all lines that the issue is about, if there are more than Pos.Line. A diff mode
+	// keeps the issue if one of them changed.
+	Lines []LineRange `json:"-"`
 	// Checks are what tools call an issue of a named linter, such as "clang-tidy:cert-err34-c":
 	// see ADR 018 and 019.
 	Checks []string `json:"-"`
@@ -46,6 +49,11 @@ func (i *Issue) TextWithRules() string {
 	}
 
 	return text
+}
+
+// LineRange has 1-based lines, both included.
+type LineRange struct {
+	First, Last int
 }
 
 // Fix is a set of edits that belong together: all of them are made, or none.

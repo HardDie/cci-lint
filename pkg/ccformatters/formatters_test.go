@@ -154,8 +154,9 @@ func TestLinterConfigs(t *testing.T) {
 	issue := func(line, start int) result.Issue {
 		return result.Issue{
 			FromLinter: "f", Text: "File is not properly formatted",
-			Pos: result.Position{Filename: lc.Files[0], Line: line},
-			Fix: &result.Fix{Edits: []result.Edit{{Filename: lc.Files[0], Start: start, End: start + 3, NewText: "a c\n"}}},
+			Pos:   result.Position{Filename: lc.Files[0], Line: line},
+			Lines: []result.LineRange{{First: line, Last: line}},
+			Fix:   &result.Fix{Edits: []result.Edit{{Filename: lc.Files[0], Start: start, End: start + 3, NewText: "a c\n"}}},
 		}
 	}
 

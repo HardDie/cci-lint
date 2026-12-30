@@ -51,6 +51,25 @@ func TestDiff(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []result.Issue{onLine, offLine, top, noLine, inNew, newNoLine, compile}, got)
 
+	// An issue about several lines is on the first changed one.
+	long := issue(edited, 1, 1, "layout")
+	long.Fix = &result.Fix{}
+	long.Lines = []result.LineRange{{First: 1, Last: 2}, {First: 4, Last: 9}}
+
+	around := issue(edited, 1, 1, "layout")
+	around.Lines = []result.LineRange{{First: 1, Last: 2}, {First: 5, Last: 9}}
+
+	moved := long
+	moved.Pos.Line, moved.Pos.Column, moved.Fix = 4, 0, nil
+
+	got, err = NewDiff(changes, false).Process([]result.Issue{long, around})
+	require.NoError(t, err)
+	assert.Equal(t, []result.Issue{moved}, got)
+
+	got, err = NewDiff(changes, true).Process([]result.Issue{long})
+	require.NoError(t, err)
+	assert.Equal(t, []result.Issue{long}, got)
+
 	link := filepath.Join(dir, "link.c")
 	if err := os.Symlink(edited, link); err != nil {
 		t.Skip(err)

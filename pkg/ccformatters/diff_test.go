@@ -306,3 +306,12 @@ func TestUnified_Large(t *testing.T) {
 
 	assert.Less(t, time.Since(start), 10*time.Second)
 }
+
+func TestHunks_Lines(t *testing.T) {
+	c := Change{Old: []byte("a\nb\n1\n2\n3\nc\n4\n"), New: []byte("x\ny\n1\n2\nnew\n3\nz\n4\nend\n")}
+
+	hunks := c.Hunks()
+	require.Len(t, hunks, 1)
+	assert.Equal(t, []result.LineRange{{First: 1, Last: 2}, {First: 5, Last: 5}, {First: 6, Last: 6}, {First: 7, Last: 7}},
+		hunks[0].Lines)
+}

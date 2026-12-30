@@ -141,6 +141,8 @@ var Analyzer = &ccanalysis.Analyzer{
        1. cppcheck gets those that project files test in `#if`.
        2. Only for calls from a database; `cl` is not asked.
        3. A header in the project's include directories is never a system one.
+    8. A header with non-ASCII characters in code is left out by cppcheck.
+       1. A second warning counts the files checked without such headers.
 18. include-cleaner.
     1. The tool gives no line for a missing include; line 1 is used.
     2. Internal system headers are never suggested.

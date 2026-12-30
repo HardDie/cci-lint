@@ -18,6 +18,8 @@ type Diff struct {
 // An issue about a file as a whole is on line 1, or on none. It is old if the file is, so it is
 // kept only in new files, or if line 1 changed.
 //
+// An issue about several lines, such as one of a formatter, moves to the first changed one.
+//
 // Compiler errors are always kept: code that does not compile is not checked, and without them
 // it would look clean. A changed header can also break a source that did not change.
 func NewDiff(changes *gitdiff.Changes, wholeFiles bool) *Diff {
@@ -45,10 +47,34 @@ func (p *Diff) Process(issues []result.Issue) ([]result.Issue, error) {
 			files[name] = f
 		}
 
-		if f != nil && (p.wholeFiles || f.Has(issue.Line())) {
+		if f == nil {
+			continue
+		}
+
+		if p.wholeFiles || f.Has(issue.Line()) {
+			res = append(res, issue)
+			continue
+		}
+
+		if line := firstChanged(f, issue.Lines); line > 0 {
+			issue.Pos.Line, issue.Pos.Column = line, 0
+			issue.Fix = nil // it starts in old code, which must stay as it is
 			res = append(res, issue)
 		}
 	}
 
 	return res, nil
+}
+
+// firstChanged returns the first changed line in ranges, or 0.
+func firstChanged(f *gitdiff.File, ranges []result.LineRange) int {
+	for _, r := range ranges {
+		for line := r.First; line <= r.Last; line++ {
+			if f.Has(line) {
+				return line
+			}
+		}
+	}
+
+	return 0
 }

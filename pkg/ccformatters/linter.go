@@ -32,6 +32,7 @@ func (c checker) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 				Text:       "File is not properly formatted",
 				Pos:        result.Position{Filename: change.File, Line: hunk.Line},
 				Fix:        hunk.Fix,
+				Lines:      hunk.Lines,
 			})
 		}
 	}

@@ -23,7 +23,9 @@ type edit struct{ aLo, aHi, bLo, bHi int }
 type Hunk struct {
 	// Line is the first changed line, 1-based, in the old file.
 	Line int
-	Fix  *result.Fix
+	// Lines are all changed lines of the old file. New text between two lines counts as the one after it.
+	Lines []result.LineRange
+	Fix   *result.Fix
 }
 
 // Hunks returns the change in parts that can be made one without the other.
@@ -77,7 +79,14 @@ func (c *Change) Hunks() []Hunk {
 		}
 
 		// Lines added at the end have no old line.
-		res = append(res, Hunk{Line: max(1, min(hunk[0].aLo+1, len(a))), Fix: fix})
+		var changed []result.LineRange
+
+		for _, e := range hunk {
+			first := max(1, min(e.aLo+1, len(a)))
+			changed = append(changed, result.LineRange{First: first, Last: max(first, e.aHi)})
+		}
+
+		res = append(res, Hunk{Line: changed[0].First, Lines: changed, Fix: fix})
 	}
 
 	return res

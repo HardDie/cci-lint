@@ -26,6 +26,8 @@
 * **2c. `git` not installed:** Exit 3 with the reason; `--new-from-patch` still works.
 * **2d. Nothing changed:** No linter runs; exit 0.
 * **4a. Code does not compile:** The error is reported, wherever it is.
+* **4b. A changed line is in a badly formatted block:** The formatter's issue is on that line.
+* **4c. The same with `--fix`, and the block starts in old code:** The issue stays; the code is not changed.
 
 ## Postconditions
 
