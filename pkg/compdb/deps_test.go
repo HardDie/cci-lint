@@ -101,3 +101,11 @@ func TestDepScanner_Sysroot(t *testing.T) {
 	assert.Equal(t, []string{"a.c", "root/usr/include/s.h"}, depNames(t, dir, scanIn(dir, "-isysroot", "root")))
 	assert.Equal(t, []string{"a.c"}, depNames(t, dir, scanIn(dir)))
 }
+
+func TestScanIncludes_Prose(t *testing.T) {
+	_, computed := scanIncludes([]byte("/* GCC 2 may\n   #include's protect themselves */\n"))
+	assert.Empty(t, computed)
+
+	_, computed = scanIncludes([]byte("#include HEADER\n"))
+	assert.Equal(t, "#include HEADER", computed)
+}

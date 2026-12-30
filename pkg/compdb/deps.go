@@ -295,8 +295,12 @@ func scanIncludes(src []byte) (res []include, computed string) {
 			continue
 		}
 
-		// Not for prose, such as "// needs an #include of".
+		// Not for prose, such as "// needs an #include of", or "#include's protect" in limits.h of glibc.
 		before := bytes.TrimSpace(line[:m[0]])
+		if bytes.HasPrefix(line[m[4]:m[5]], []byte("'")) {
+			continue
+		}
+
 		if len(before) == 0 || bytes.HasSuffix(before, []byte("*/")) {
 			computed = string(bytes.TrimSpace(line[m[0]:m[1]]))
 		}
