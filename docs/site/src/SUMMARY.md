@@ -3,6 +3,7 @@
 [Introduction](introduction.md)
 
 - [Install](install.md)
+  - [Shell completion](completion.md)
 - [Quick start](quick-start.md)
 - [Compiler flags](compiler-flags.md)
 - [Linters](linters.md)

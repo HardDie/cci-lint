@@ -59,3 +59,7 @@ The [GitHub CLI](https://cli.github.com) can prove that an archive was built fro
 ```sh
 gh attestation verify cci-lint-<version>-linux-amd64.tar.gz --repo HardDie/cci-lint
 ```
+
+## Next
+
+Set up [shell completion](completion.md), or go to the [quick start](quick-start.md).
