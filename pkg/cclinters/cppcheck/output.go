@@ -39,7 +39,7 @@ var critical = map[string]bool{
 	"missingIncludeExplicit":     true,
 	"preprocessorErrorDirective": true,
 	"syntaxError":                true,
-	"unhandledChar":              true,
+	unhandledChar:                true,
 	"unknownMacro":               true,
 }
 

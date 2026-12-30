@@ -177,6 +177,23 @@ func TestRun_CriticalOutsideOfFiles(t *testing.T) {
 	assert.Contains(t, p.log.String(), "gave up on 1 of 1 files")
 }
 
+// cppcheck goes on without a header that has characters it can't read. A file counts once,
+// whatever the number of its headers and compiler calls.
+func TestRun_UnreadableHeaders(t *testing.T) {
+	p := newProject(t, map[string]string{"a.c": "", "b.c": ""}, cc("a.c", "-DA"), cc("a.c", "-DB"), cc("b.c"))
+	p.answer(t, always("unhandled.xml"))
+
+	_, err := New(nil).Run(t.Context(), p.lc)
+	require.NoError(t, err)
+
+	log := p.log.String()
+	assert.Contains(t, log, "checked 2 of 2 files without some of their headers")
+	assert.Contains(t, log, "one.h:1: The code contains")
+	assert.Contains(t, log, "two.h:1: The code contains")
+	assert.Equal(t, 2, strings.Count(log, "(2 files)"))
+	assert.NotContains(t, log, "gave up")
+}
+
 // cppcheck can't read some attributes, so a syntax error gets a second try without them.
 func TestRun_WithoutAttributes(t *testing.T) {
 	p := newProject(t, map[string]string{"a.c": "", "inc/s.h": ""}, cc("a.c"))

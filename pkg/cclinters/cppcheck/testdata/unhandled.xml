@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.23.0"/>
+    <errors>
+        <error id="unhandledChar" severity="error" msg="The code contains unhandled character(s) (character code=229). Neither unicode nor extended ascii is supported." verbose="The code contains unhandled character(s) (character code=229). Neither unicode nor extended ascii is supported.">
+            <location file="@DIR@/one.h" line="1" column="5"/>
+        </error>
+        <error id="unhandledChar" severity="error" msg="The code contains unhandled character(s) (character code=231). Neither unicode nor extended ascii is supported." verbose="The code contains unhandled character(s) (character code=231). Neither unicode nor extended ascii is supported.">
+            <location file="@DIR@/two.h" line="1" column="5"/>
+        </error>
+    </errors>
+</results>

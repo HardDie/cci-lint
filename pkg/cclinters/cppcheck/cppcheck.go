@@ -34,6 +34,7 @@ import (
 const (
 	linterName     = "cppcheck"
 	unusedFunction = "unusedFunction" // both the group and the id
+	unhandledChar  = "unhandledChar"
 )
 
 // maxArgs is the length of a command line from which include directories go to a file.
@@ -203,7 +204,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 	issues, err := toolrun.ForEachBy(ctx, lc.Pool, jobs, cost,
 		func(ctx context.Context, j job) ([]result.Issue, error) { return j.run(ctx) })
 
-	stops.warn(lc.Log, len(calls))
+	stops.warn(lc.Log, len(files))
 	skipped.warn(lc)
 	unknown.warn(lc.Log, len(misraCalls))
 
@@ -217,41 +218,77 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 	return lc.Reportable(issues), err
 }
 
-// stopped collects the errors that ended the check of a file. An error in a header is one issue,
+// stopped collects the errors that cost a part of the check. An error in a header is one issue,
 // but it may end the check of every file.
 type stopped struct {
-	mu    sync.Mutex
-	files int
-	why   map[string]int
+	mu sync.Mutex
+	// ended are the files whose check ended early.
+	ended reasons
+	// partial are the files that were checked without some of their headers.
+	partial reasons
 }
 
-func (s *stopped) add(issue *result.Issue) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+// reasons has the files per error. A file may have several errors and several compiler calls.
+type reasons map[string]map[string]bool
 
-	if s.why == nil {
-		s.why = map[string]int{}
+func (r *reasons) add(file string, issue *result.Issue) {
+	if *r == nil {
+		*r = reasons{}
 	}
 
-	s.files++
-	s.why[fmt.Sprintf("%s:%d: %s", issue.Pos.Filename, issue.Pos.Line, issue.Text)]++
+	why := fmt.Sprintf("%s:%d: %s", issue.Pos.Filename, issue.Pos.Line, issue.Text)
+	if (*r)[why] == nil {
+		(*r)[why] = map[string]bool{}
+	}
+
+	(*r)[why][file] = true
 }
 
-func (s *stopped) warn(log logutils.Log, all int) {
+// files returns the number of different files.
+func (r reasons) files() int {
+	all := map[string]bool{}
+	for _, files := range r {
+		maps.Copy(all, files)
+	}
+
+	return len(all)
+}
+
+func (r reasons) list(log logutils.Log) {
 	const most = 3
 
-	if s.files == 0 {
-		return
-	}
-
-	log.Warnf("cppcheck gave up on %d of %d files, so they are not fully checked; most often because of:", s.files, all)
-
-	why := slices.SortedFunc(maps.Keys(s.why), func(a, b string) int {
-		return cmp.Or(s.why[b]-s.why[a], strings.Compare(a, b))
+	why := slices.SortedFunc(maps.Keys(r), func(a, b string) int {
+		return cmp.Or(len(r[b])-len(r[a]), strings.Compare(a, b))
 	})
 
 	for _, text := range why[:min(most, len(why))] {
-		log.Warnf("  %s (%d files)", text, s.why[text])
+		log.Warnf("  %s (%d files)", text, len(r[text]))
+	}
+}
+
+// add notes a critical error in the check of file.
+func (s *stopped) add(file, id string, issue *result.Issue) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	// cppcheck leaves out a whole header with such a character, and goes on.
+	if id == unhandledChar && issue.Pos.Filename != file {
+		s.partial.add(file, issue)
+	} else {
+		s.ended.add(file, issue)
+	}
+}
+
+func (s *stopped) warn(log logutils.Log, all int) {
+	if n := s.ended.files(); n > 0 {
+		log.Warnf("cppcheck gave up on %d of %d files, so they are not fully checked; most often because of:", n, all)
+		s.ended.list(log)
+	}
+
+	if n := s.partial.files(); n > 0 {
+		log.Warnf("cppcheck checked %d of %d files without some of their headers, which it can't read; most often because of:",
+			n, all)
+		s.partial.list(log)
 	}
 }
 
@@ -340,7 +377,7 @@ func (l *Linter) checkFile(ctx context.Context, lc *linter.Context, r *request) 
 		case critical[f.ID]:
 			// An issue in the file itself says it. Without the cppcheck linter there is no issue.
 			if !l.raw || issue.Pos.Filename != c.file {
-				r.stops.add(&issue)
+				r.stops.add(c.file, f.ID, &issue)
 			}
 
 			if !l.raw {
