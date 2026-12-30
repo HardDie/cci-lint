@@ -72,3 +72,4 @@ Use option 1.
 ### Neutral
 
 1. A `.clang-tidy` can change options of checks for bugs, if `clang-tidy` is enabled.
+2. Formatters follow the same idea: [021](021-layout-formatter.md).

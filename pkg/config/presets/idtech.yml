@@ -60,26 +60,31 @@ linters:
         ignore: ^_+[A-Z0-9_]*$
     file-name:
       class-prefix: id
-    line-length:
-      tab-width: 4
 
 formatters:
-  enable: [clang-format]
+  enable: [layout]
   settings:
-    clang-format:
-      # A .clang-format of the project wins.
-      fallback-style: >-
-        {
-        BasedOnStyle: LLVM,
-        UseTab: Always, TabWidth: 4, IndentWidth: 4, ContinuationIndentWidth: 4,
-        AccessModifierOffset: -4, IndentCaseLabels: true, ColumnLimit: 0,
-        BreakBeforeBraces: Attach,
-        SpacesInParens: Custom,
-        SpacesInParensOptions: {InConditionalStatements: true, InCStyleCasts: false, InEmptyParentheses: false, Other: true},
-        SpaceBeforeParens: ControlStatements,
-        QualifierAlignment: Left, PointerAlignment: Right,
-        AlignConsecutiveDeclarations: {Enabled: true, AlignFunctionDeclarations: false},
-        AllowShortFunctionsOnASingleLine: Inline, AllowShortIfStatementsOnASingleLine: Never,
-        AllowShortLoopsOnASingleLine: false, AllowShortBlocksOnASingleLine: Never,
-        MaxEmptyLinesToKeep: 2, SortIncludes: Never, ReflowComments: Never
-        }
+    layout:
+      prefer-clang-format-file: true
+      base: llvm
+      max-line-length: 0
+      indent: 4
+      tabs: always
+      braces: attach
+      indent-case: true
+      short-forms: [inline-functions, enums]
+      qualifiers: left
+      pointers: right
+      sort-includes: false
+      max-empty-lines: 2
+      clang-format:
+        AccessModifierOffset: -4
+        SpacesInParens: Custom
+        SpacesInParensOptions:
+          InConditionalStatements: true
+          InCStyleCasts: false
+          InEmptyParentheses: false
+          Other: true
+        SpaceBeforeParens: ControlStatements
+        AlignConsecutiveDeclarations: {Enabled: true, AlignFunctionDeclarations: false}
+        ReflowComments: Never

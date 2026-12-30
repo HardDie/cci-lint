@@ -26,6 +26,8 @@
 * **4a. Files are named in lower case:** `file-name.ignore-case: true` accepts them.
 * **1f. `presets: [google]`:** The Google C++ Style Guide applies.
 * **1g. The project is in C++:** `google` reads `.h` files as C++; `idtech` needs `run.headers`.
+* **1h. The config changes one key of `layout`:** The rest of the preset's layout stays.
+* **1i. The config names `clang-format` in `formatters`:** Exit 3; presets use `layout`.
 
 ## Postconditions
 

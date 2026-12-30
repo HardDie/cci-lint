@@ -288,6 +288,23 @@ Clang tools use the target and system headers of the project's gcc:
 - [ ] A config key for machines where the compiler can't run
   - Trigger: someone lints on such a machine.
 
+## Stage 19. Layout settings of our own
+
+A formatter `layout` with keys of cci-lint instead of a clang-format style in a string.
+clang-format still does the work; [ADR 020](architecture/020-rules-not-tools.md) now covers formatters too.
+
+- [x] ADR: names of the keys, how they map to clang-format, what wins over a `.clang-format`
+  - [ADR 021](architecture/021-layout-formatter.md)
+- [x] Formatter `layout` with about 10 to 15 keys, checked by the JSON Schema
+  - Base style, line length, indent, braces, short forms, qualifiers, pointers, include groups.
+  - A raw clang-format style for all other options.
+- [x] One place for values that linters share, such as the line length of `line-length`
+- [x] Spaces before `goto` labels, without a conflict between `fmt` and `label-indent`
+  - It needed an exclusion, and `run --fix` after `fmt`.
+- [x] A command that writes a `.clang-format` for editors
+- [x] Presets use `layout` where its keys are enough
+- [x] The formatter `clang-format` stays for projects with a `.clang-format`
+
 ## Later
 
 Not planned for a stage yet.

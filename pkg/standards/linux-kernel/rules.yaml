@@ -3,7 +3,7 @@
 # The guide does not number its rules. An ID is the number of the chapter or section, such as 3.1,
 # and a letter in the order of the text. Letters stay as they are: append new rules of a chapter.
 #
-# clang-format does not say which rule a line breaks. Its issues name only rule 9, about such tools.
+# Formatters do not say which rule a line breaks. Their issues name only rule 9, about such tools.
 # In the same way issues of names have only rule 4a.
 #
 # The preset does not enable checkpatch, so it does not count as coverage: its message types label the
@@ -20,8 +20,8 @@ rules:
     title: Indent with tabs of 8 columns, case labels level with their switch, one statement per line
     category: style
     coverage: partial
-    checks: [clang-format, "checkpatch:CODE_INDENT", "checkpatch:SWITCH_CASE_INDENT_LEVEL", "checkpatch:TRAILING_STATEMENTS"]
-    unlabelled: [clang-format]
+    checks: [clang-format, layout, "checkpatch:CODE_INDENT", "checkpatch:SWITCH_CASE_INDENT_LEVEL", "checkpatch:TRAILING_STATEMENTS"]
+    unlabelled: [clang-format, layout]
     note: Bodies of macros are not checked.
   - id: 1b
     title: At most three levels of indentation
@@ -38,8 +38,8 @@ rules:
     title: Lines of at most 80 columns, broken into sensible parts
     category: style
     coverage: partial
-    checks: [line-length, clang-format, "checkpatch:LONG_LINE*"]
-    unlabelled: [clang-format]
+    checks: [line-length, clang-format, layout, "checkpatch:LONG_LINE*"]
+    unlabelled: [clang-format, layout]
     note: Lines that end with a string or can't be split may be longer.
   - id: 2b
     title: Messages for the user stay on one line
@@ -50,8 +50,8 @@ rules:
     title: Opening brace at the end of the line, for functions on a line of its own
     category: style
     coverage: partial
-    checks: [clang-format, "checkpatch:OPEN_BRACE", "checkpatch:ELSE_AFTER_BRACE", "checkpatch:WHILE_AFTER_BRACE"]
-    unlabelled: [clang-format]
+    checks: [clang-format, layout, "checkpatch:OPEN_BRACE", "checkpatch:ELSE_AFTER_BRACE", "checkpatch:WHILE_AFTER_BRACE"]
+    unlabelled: [clang-format, layout]
     note: Bodies of macros are not checked.
   - id: 3b
     title: Braces only where a branch or a loop has more than one simple statement
@@ -62,8 +62,8 @@ rules:
     title: Spaces after keywords and around binary operators, none inside of parentheses; "*" next to the name
     category: style
     coverage: partial
-    checks: [clang-format, "checkpatch:SPACING", "checkpatch:POINTER_LOCATION", "checkpatch:BRACKET_SPACE"]
-    unlabelled: [clang-format]
+    checks: [clang-format, layout, "checkpatch:SPACING", "checkpatch:POINTER_LOCATION", "checkpatch:BRACKET_SPACE"]
+    unlabelled: [clang-format, layout]
     note: Bodies of macros are not checked.
   - id: 3.1b
     title: No white space at the end of a line
@@ -110,8 +110,8 @@ rules:
     title: One blank line between functions, the export right after the function
     category: style
     coverage: partial
-    checks: [clang-format, "checkpatch:LINE_SPACING", "checkpatch:EXPORT_SYMBOL"]
-    unlabelled: [clang-format]
+    checks: [clang-format, layout, "checkpatch:LINE_SPACING", "checkpatch:EXPORT_SYMBOL"]
+    unlabelled: [clang-format, layout]
     note: Finds only too many blank lines.
   - id: 6.1a
     title: Prototypes name their parameters
@@ -159,7 +159,7 @@ rules:
     title: Layout as a tool such as clang-format makes it
     category: style
     coverage: partial
-    checks: [clang-format]
+    checks: [clang-format, layout]
     note: Bodies of macros are not checked. The style file of the project wins over the one of the preset.
   - id: "10"
     title: Form of Kconfig files

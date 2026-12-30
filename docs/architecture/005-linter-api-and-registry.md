@@ -350,6 +350,7 @@ var Analyzer = &ccanalysis.Analyzer{
     2. Where the two disagree, the reference config says so.
     3. First case: `label-indent`, which `clang-format` may undo.
        1. It sets one indent for all labels of `goto`, with a fix.
+       2. The formatter `layout` puts them in the same place: [021](021-layout-formatter.md).
 48. `include-order` groups local, project and system headers.
     1. The name decides the group.
        1. Project headers come from the regexes in `project`.

@@ -221,3 +221,24 @@ func TestFormatters(t *testing.T) {
 	code, _, _ = run("formatters", "-E", "nope")
 	assert.Equal(t, exitcodes.Failure, code)
 }
+
+func TestConfigClangFormat(t *testing.T) {
+	e := newFmtEnv(t)
+	project(t, map[string]string{".cci-lint.yml": "version: \"1\"\nformatters:\n  enable: [layout]\n" +
+		"  settings: {layout: {indent: 3}}\n"})
+
+	code, out, errOut := e.run("config", "clang-format")
+	assert.Equal(t, exitcodes.Success, code, errOut)
+	assert.Contains(t, out, "# Made by cci-lint")
+	assert.Contains(t, out, "\nBasedOnStyle: LLVM\nIndentWidth: 3\n")
+
+	code, _, errOut = e.run("fmt", "-E", "clang-format")
+	assert.Equal(t, exitcodes.Failure, code)
+	assert.Contains(t, errOut, "both enabled")
+
+	project(t, map[string]string{".cci-lint.yml": fmtConfig})
+
+	code, _, errOut = e.run("config", "clang-format")
+	assert.Equal(t, exitcodes.Failure, code)
+	assert.Contains(t, errOut, "layout is not enabled")
+}

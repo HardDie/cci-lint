@@ -32,7 +32,7 @@ Use option 1.
    1. Enabled with `presets: [idtech]`.
    2. User settings override preset values.
 2. `idtech` contents, by layer.
-   1. clang-format settings.
+   1. Settings of the formatter `layout`.
       1. Tabs, width 4.
       2. Attached braces; `else` on the closing brace line.
       3. Spaces inside parentheses: `if ( x )`, `x = ( y * 0.5f );`.

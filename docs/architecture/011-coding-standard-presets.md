@@ -83,9 +83,9 @@ Use option 1.
    5. cppcheck and compiler warnings are used too, without an addon.
    6. If a check is wider than the rule, only its `cert-*` alias is mapped.
 7. `linux-kernel` contents.
-   1. clang-format settings written from the documented rules.
+   1. `layout` settings written from the documented rules.
       1. Not a copy of the kernel's `.clang-format`, to keep licenses apart.
-      2. `style: file` still uses a project's own kernel `.clang-format`.
+      2. `prefer-clang-format-file` still uses a project's own kernel `.clang-format`.
    2. `identifier-naming`: `lower_case` everywhere, macros `UPPER_CASE`.
    3. Native rules.
       1. `typedef-style`: no `typedef` of structs or pointers (syntax).

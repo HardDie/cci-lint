@@ -33,8 +33,8 @@ Use option 1.
 1. `run` settings.
    1. `.h` files are C++.
    2. Files without compiler flags use C++20, the version of the guide.
-2. clang-format.
-   1. `fallback-style: Google`.
+2. The formatter `layout` ([021](021-layout-formatter.md)).
+   1. `base: google`.
    2. A `.clang-format` of the project wins.
 3. Named linters ([018](018-named-clang-tidy-linters.md)) for the `google-*` checks.
    1. `header-unnamed-namespace`, `using-namespace`, `header-using`.

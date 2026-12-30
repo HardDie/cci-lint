@@ -18,14 +18,14 @@
 | Package | Role |
 |---|---|
 | `cmd/cci-lint` | `main` with the ldflags variables; calls `commands.Main`, which hands over to `ccwrap.RunShim` when called under a compiler name and fills version info |
-| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `custom`, `cache status`, `cache clean`, `standards list`, `standards coverage`, `version`, `doctor`, `fmt`, `formatters`, `compdb detect`, `merge`, `synth`, `wrap`; hidden `debug parse` |
+| `pkg/commands` | cobra commands: `run`, `linters`, `config path`, `config verify`, `config clang-format`, `custom`, `cache status`, `cache clean`, `standards list`, `standards coverage`, `version`, `doctor`, `fmt`, `formatters`, `compdb detect`, `merge`, `synth`, `wrap`; hidden `debug parse` |
 | `pkg/config` | config structs, loader, schema validation |
 | `jsonschema` | embedded `cci-lint.jsonschema.json` |
 | `pkg/lint/linter` | `Linter` interface, `Context`, registry entry `Config` |
 | `pkg/lint/lintersdb` | registry and enabled-set logic |
 | `pkg/lint` | `Runner` |
 | `pkg/cclinters/<name>` | one package per linter |
-| `pkg/ccformatters` | formatter registry, `Format`, line diff, the adapter that lets `run` report unformatted places; `clangformat` |
+| `pkg/ccformatters` | formatter registry, `Format`, line diff, the adapter that lets `run` report unformatted places; `clangformat`; `layout`: our keys as a style of clang-format, and the indent of labels |
 | `pkg/cache` | results between runs: `Store` (files on disk), `KeyBuilder`, `Files` (content hashes) |
 | `pkg/toolrun` | runs external tools: `Pool` (slots and time limits), `ForEach`, `ForEachBy` (largest first), `Cache` (output of earlier runs, see ADR 016), `ParseDiagnostics` (clang and gcc text), `TempDatabase`, `ClangEnv` (macOS SDK), `Cross` (target and system headers of gcc cross compilers, for clang tools) |
 | `pkg/tools/tooltest` | real tools for integration tests |

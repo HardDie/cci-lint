@@ -90,6 +90,9 @@ func overlay(base, top map[string]any) map[string]any {
 	return res
 }
 
+// layoutPath has the settings of the layout formatter.
+const layoutPath = "formatters.settings.layout"
+
 // merge changes neither of its arguments.
 func merge(base, top map[string]any, path string) map[string]any {
 	res := map[string]any{}
@@ -107,6 +110,8 @@ func merge(base, top map[string]any, path string) map[string]any {
 		switch {
 		case slices.Contains(addedLists, p):
 			res[k] = slices.Concat(toList(res[k]), toList(v))
+		case isMap && p == layoutPath && topMap["base"] != nil: // another base is another style, not a mix of two
+			res[k] = merge(nil, topMap, p+".")
 		case isMap && isToo:
 			res[k] = merge(baseMap, topMap, p+".")
 		case isMap: // copied, because overlay changes sections

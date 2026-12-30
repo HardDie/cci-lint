@@ -10,6 +10,7 @@ import (
 	"slices"
 
 	"github.com/HardDie/cci-lint/pkg/ccformatters/clangformat"
+	"github.com/HardDie/cci-lint/pkg/ccformatters/layout"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/result"
@@ -35,6 +36,7 @@ type Builder func(cfg *config.Config) []Formatter
 func Build(cfg *config.Config) []Formatter {
 	return []Formatter{
 		clangformat.New(&cfg.Formatters.Settings.ClangFormat),
+		layout.New(&cfg.Formatters.Settings.Layout),
 	}
 }
 
@@ -52,6 +54,10 @@ func Enabled(cfg *config.Config, all []Formatter) ([]Formatter, error) {
 		if slices.Contains(cfg.Formatters.Enable, name) {
 			return nil, fmt.Errorf("formatter %q is both enabled and disabled", name)
 		}
+	}
+
+	if err := cfg.Formatters.Validate(); err != nil {
+		return nil, err
 	}
 
 	var res []Formatter

@@ -123,8 +123,6 @@ linters:
       suffix: false
     header-guard:
       style: ifndef
-    line-length:
-      max: 80
     member-order:
       # Friends stand with the types or with the methods.
       friends-first: false
@@ -148,8 +146,9 @@ linters:
         source: ^\s*(//+\s*)?\S+$|"[;,)]*$
 
 formatters:
-  enable: [clang-format]
+  enable: [layout]
   settings:
-    clang-format:
-      # A .clang-format of the project wins.
-      fallback-style: Google
+    layout:
+      prefer-clang-format-file: true
+      base: google
+      max-line-length: 80

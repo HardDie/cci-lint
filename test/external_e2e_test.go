@@ -95,7 +95,7 @@ func TestExternal_Preset(t *testing.T) {
 	for _, want := range []string{
 		"invalid case style for struct 'Point'", "invalid case style for member 'X'",
 		"invalid case style for enum constant 'front'", "invalid case style for class 'Foo'",
-		"invalid case style for function 'getX'", "invalid case style for parameter 'P'", "(clang-format)",
+		"invalid case style for function 'getX'", "invalid case style for parameter 'P'", "(layout)",
 	} {
 		assert.Contains(t, r.stdout, want)
 	}
@@ -155,7 +155,7 @@ int* Find(int Key) {
 		"(braces)", "(c-style-cast)",
 		"(namespace-comments)", "(todo-owner)", "(integer-types)",
 		"(switch-default)", "(use-nullptr)", "(use-override)",
-		"(clang-format)",
+		"(layout)",
 	} {
 		assert.Contains(t, r.stdout, want)
 	}

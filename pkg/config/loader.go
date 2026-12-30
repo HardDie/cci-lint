@@ -110,12 +110,14 @@ func LoadFile(path string, cfg *Config) error {
 		return fmt.Errorf("can't decode config %s: %w", path, err)
 	}
 
+	cfg.shareLayout(raw)
+
 	if err := cfg.Run.validate(); err != nil {
 		return fmt.Errorf("invalid config %s: %w", path, err)
 	}
 
 	for _, validate := range []func() error{
-		cfg.validateLinterNames, cfg.Linters.Exclusions.validate, cfg.Issues.validate, cfg.Severity.validate,
+		cfg.validateLinterNames, cfg.Linters.Exclusions.validate, cfg.Issues.validate, cfg.Severity.validate, cfg.Formatters.Validate,
 	} {
 		if err := validate(); err != nil {
 			return fmt.Errorf("invalid config %s: %w", path, err)

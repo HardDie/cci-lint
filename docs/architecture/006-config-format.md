@@ -147,6 +147,7 @@ tools:
     1. None is enabled by default.
     2. `clang-format`: `style`, `fallback-style`.
     3. Without a `.clang-format`, files stay as they are.
+    4. `layout`: keys of our own ([021](021-layout-formatter.md)).
 13. `run.macros` ([002](002-syntax-tree-source.md) item 8).
     1. `sets`: built-in lists, `windows` by default.
     2. `known`: the project's own macros.
@@ -161,6 +162,7 @@ tools:
        3. `checks` of clang-tidy.
        4. `flags` of `compiler-warnings`.
     5. `disable` in the config beats `enable` in a preset, and the reverse.
+    6. `layout.base` replaces the whole `layout` of earlier presets.
 15. `-E` and `-D` beat `enable` and `disable` of the config.
 16. `formatters.disable` exists for formatters that a preset enables.
 17. `fallback-style` of clang-format also takes `{key: value, ...}`.

@@ -19,6 +19,7 @@
    11. Stage 16 done: more linters from golangci-lint.
    12. Stage 17 started: named linters for checks of clang-tidy.
    13. Stage 18 done: cross compilers; a config key waits for a need.
+   14. Stage 19 done: the formatter `layout`.
 
 3. Docs map
    1. `docs/ROADMAP.md`: stages and checkboxes.
@@ -46,6 +47,7 @@
    15. Named linters for messages of cppcheck: ADR 019.
    16. The config names rules, not tools: ADR 020.
    17. Headers of cross compilers, `toolrun.Cross`: ADR 003 item 19.
+   18. Formatter `layout`, our keys for clang-format: ADR 021.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).

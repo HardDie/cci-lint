@@ -34,13 +34,30 @@ A clean run does not prove compliance with a standard. `cci-lint standards cover
 
 ## Formatting
 
-Only if the project has a `.clang-format`, or the user wants one:
+Only if the project has a `.clang-format`, or the user wants formatting. With a `.clang-format`:
 
 ```yaml
 version: "1"
 formatters:
   enable: [clang-format]
 ```
+
+Without one, set the layout in the config. Take the values from the code that is there:
+
+```yaml
+version: "1"
+formatters:
+  enable: [layout]
+  settings:
+    layout:
+      max-line-length: 100   # also the limit of line-length
+      indent: 4
+      tabs: never
+      braces: linux
+      pointers: right
+```
+
+Presets enable `layout`, and a `.clang-format` of the project wins there. Only one of the two formatters can be enabled. `cci-lint config clang-format > .clang-format` gives editors the same layout; run it again after a change of `layout`.
 
 `cci-lint fmt` then rewrites files, `cci-lint fmt --diff` shows the changes, and `cci-lint run` reports unformatted places. Formatting a whole old project makes a large diff: ask first, and keep it in a commit of its own.
 

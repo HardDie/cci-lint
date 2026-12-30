@@ -7,6 +7,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/HardDie/cci-lint/pkg/ccformatters"
+	"github.com/HardDie/cci-lint/pkg/ccformatters/layout"
 	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 )
@@ -20,6 +22,36 @@ func newConfigCommand(o *rootOptions) *cobra.Command {
 	}
 
 	cmd.AddCommand(
+		&cobra.Command{
+			Use:   "clang-format",
+			Short: "Print the layout settings as a .clang-format, for editors",
+			Args:  cobra.NoArgs,
+			RunE: func(*cobra.Command, []string) error {
+				cfg, _, err := o.loadConfig()
+				if err != nil {
+					return err
+				}
+
+				_, enabled, err := o.enabledFormatters(cfg)
+				if err != nil {
+					return exitcodes.New(exitcodes.Failure, err)
+				}
+
+				if !ccformatters.Has(enabled, config.FormatterLayout) {
+					return exitcodes.New(exitcodes.Failure,
+						errors.New("the formatter layout is not enabled: add it to formatters.enable in the config"))
+				}
+
+				data, err := layout.StyleFile(&cfg.Formatters.Settings.Layout)
+				if err != nil {
+					return exitcodes.New(exitcodes.Failure, err)
+				}
+
+				_, _ = o.stdout.Write(data)
+
+				return nil
+			},
+		},
 		&cobra.Command{
 			Use:   "path",
 			Short: "Print the path of the config file in use",

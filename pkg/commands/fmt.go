@@ -94,6 +94,16 @@ func (fo *fmtOptions) execute(ctx context.Context, o *rootOptions, args []string
 		return err
 	}
 
+	langs, err := headerLanguages(cfg, wd)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
+	syntax, err := syntaxOptions(cfg)
+	if err != nil {
+		return exitcodes.New(exitcodes.Failure, err)
+	}
+
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -108,7 +118,7 @@ func (fo *fmtOptions) execute(ctx context.Context, o *rootOptions, args []string
 
 	changes, err := ccformatters.Format(ctx, &linter.Context{
 		Files: uniqueFiles(files), Tools: programs, Log: log,
-		Pool: newPool(cfg, programs), BaseDir: cfg.BaseDir(wd),
+		Pool: newPool(cfg, programs), BaseDir: cfg.BaseDir(wd), Languages: langs, Syntax: syntax,
 	}, enabled)
 
 	switch {

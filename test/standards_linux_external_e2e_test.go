@@ -68,7 +68,7 @@ int RingGet(int iOrder)
 
 	r = runBinary(t, dir, userEnv, "run", "drivers/format.c")
 	assert.Equal(t, 1, r.code, r.stderr)
-	assert.Contains(t, r.stdout, "File is not properly formatted [Linux 9] (clang-format)")
+	assert.Contains(t, r.stdout, "File is not properly formatted [Linux 9] (layout)")
 
 	r = runBinary(t, dir, userEnv, "fmt", "drivers/format.c")
 	assert.Equal(t, 0, r.code, r.stderr)

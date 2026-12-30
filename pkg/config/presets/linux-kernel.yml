@@ -68,9 +68,6 @@ linters:
       # Two screens of 24 lines.
       lines: 48
       statements: 0
-    line-length:
-      max: 80
-      tab-width: 8
     local-vars:
       max: 10
     macro-style:
@@ -92,36 +89,44 @@ linters:
       - linters: [line-length]
         source: ^\s*#\s*include\b|://|^\s*(/?\*+\s*|//+\s*)?\S+$
       # Many files line up comments and assignments with tabs, which clang-format does not keep.
-      - linters: [clang-format]
+      - linters: [layout, clang-format]
         source: \S\t+(/\*.*\*/$|[-+|&]?=\s)
 
 formatters:
-  enable: [clang-format]
+  enable: [layout]
   settings:
-    clang-format:
-      # Written from the text of the guide. The .clang-format of the kernel wins where it exists.
-      fallback-style: >-
-        {
-        BasedOnStyle: LLVM,
-        UseTab: Always, TabWidth: 8, IndentWidth: 8, ContinuationIndentWidth: 8, ColumnLimit: 80,
-        IndentCaseLabels: false, IndentGotoLabels: false,
-        BreakBeforeBraces: Linux, Cpp11BracedListStyle: false,
-        AllowShortFunctionsOnASingleLine: None, AllowShortIfStatementsOnASingleLine: Never,
-        AllowShortLoopsOnASingleLine: false, AllowShortBlocksOnASingleLine: Never,
-        AllowShortCaseLabelsOnASingleLine: false, AllowShortEnumsOnASingleLine: false,
-        PointerAlignment: Right, SpaceAfterCStyleCast: false, BitFieldColonSpacing: None,
-        SpaceBeforeParens: ControlStatementsExceptControlMacros,
+    # Written from the text of the guide. The .clang-format of the kernel wins where it exists.
+    layout:
+      prefer-clang-format-file: true
+      base: llvm
+      max-line-length: 80
+      indent: 8
+      tabs: always
+      braces: linux
+      indent-case: false
+      label-indent: 0
+      short-forms: []
+      pointers: right
+      sort-includes: false
+      max-empty-lines: 1
+      clang-format:
+        Cpp11BracedListStyle: false
+        SpaceAfterCStyleCast: false
+        BitFieldColonSpacing: None
+        SpaceBeforeParens: ControlStatementsExceptControlMacros
         ForEachMacros: [
-        list_for_each, list_for_each_safe, list_for_each_entry, list_for_each_entry_safe,
-        list_for_each_entry_reverse, list_for_each_entry_continue, list_for_each_entry_rcu,
-        hlist_for_each_entry, hlist_for_each_entry_safe, hlist_for_each_entry_rcu,
-        llist_for_each_entry, llist_for_each_entry_safe, hash_for_each, hash_for_each_possible,
-        rbtree_postorder_for_each_entry_safe, xa_for_each, idr_for_each_entry,
-        for_each_cpu, for_each_possible_cpu, for_each_online_cpu, for_each_present_cpu,
-        for_each_node, for_each_online_node, for_each_set_bit, for_each_clear_bit, for_each_sg,
-        for_each_process, for_each_thread, for_each_child_of_node, for_each_available_child_of_node,
-        for_each_compatible_node, for_each_pci_dev, for_each_netdev, for_each_netdev_rcu
-        ],
-        BreakStringLiterals: false, SkipMacroDefinitionBody: true, MaxEmptyLinesToKeep: 1,
-        AlignTrailingComments: {Kind: Leave}, PenaltyBreakAssignment: 60, SortIncludes: Never, ReflowComments: Never
-        }
+          list_for_each, list_for_each_safe, list_for_each_entry, list_for_each_entry_safe,
+          list_for_each_entry_reverse, list_for_each_entry_continue, list_for_each_entry_rcu,
+          hlist_for_each_entry, hlist_for_each_entry_safe, hlist_for_each_entry_rcu,
+          llist_for_each_entry, llist_for_each_entry_safe, hash_for_each, hash_for_each_possible,
+          rbtree_postorder_for_each_entry_safe, xa_for_each, idr_for_each_entry,
+          for_each_cpu, for_each_possible_cpu, for_each_online_cpu, for_each_present_cpu,
+          for_each_node, for_each_online_node, for_each_set_bit, for_each_clear_bit, for_each_sg,
+          for_each_process, for_each_thread, for_each_child_of_node, for_each_available_child_of_node,
+          for_each_compatible_node, for_each_pci_dev, for_each_netdev, for_each_netdev_rcu
+        ]
+        BreakStringLiterals: false
+        SkipMacroDefinitionBody: true
+        AlignTrailingComments: {Kind: Leave}
+        PenaltyBreakAssignment: 60
+        ReflowComments: Never

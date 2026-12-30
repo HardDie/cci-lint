@@ -22,3 +22,4 @@
 | [018](018-named-clang-tidy-linters.md) | Named linters for checks of clang-tidy | Accepted |
 | [019](019-named-cppcheck-linters.md) | Named linters for messages of cppcheck | Accepted |
 | [020](020-rules-not-tools.md) | The config names rules, not tools | Accepted |
+| [021](021-layout-formatter.md) | Formatter `layout` with keys of our own | Accepted |

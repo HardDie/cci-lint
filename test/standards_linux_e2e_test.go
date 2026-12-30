@@ -18,7 +18,7 @@ func TestRun_PresetLinux(t *testing.T) {
 	config, err := os.ReadFile(filepath.Join(dir, ".cci-lint.yml"))
 	require.NoError(t, err)
 
-	config = append(config, "  disable: [clang-tidy, identifier-naming]\nformatters:\n  disable: [clang-format]\n"...)
+	config = append(config, "  disable: [clang-tidy, identifier-naming]\nformatters:\n  disable: [layout]\n"...)
 	require.NoError(t, os.WriteFile(filepath.Join(dir, ".cci-lint.yml"), config, 0o600))
 
 	r := cciLint(t, dir, "run", "drivers/kernel.h", "drivers/ring.h", "drivers/ring.c")

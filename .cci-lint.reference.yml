@@ -310,8 +310,8 @@ linters:
     include-order:
       # Groups of headers from the top of a file. One that is not named may stand anywhere.
       # local are "file.h", system are <file.h> and the headers of the C and C++ standards.
-      # clang-format sorts includes by rules of its own: give its IncludeCategories the same groups,
-      # or set its SortIncludes to Never.
+      # Formatters sort includes by rules of their own: give include-groups of layout the same groups,
+      # or set its sort-includes to false.
       # Default: [local, project, system]
       order:
         - local
@@ -362,10 +362,10 @@ linters:
         - sys/types.h
     label-indent:
       # Number of spaces before the labels of goto, in all blocks.
-      # clang-format moves labels to places of its own. To use both, exclude its issues on these lines
-      # with linters.exclusions.rules, for example with source: ^ \w+:
-      # After "fmt", "run --fix" puts the spaces back.
-      # Default: 0
+      # The formatter layout puts them in the same place. The formatter clang-format has places of its own:
+      # exclude its issues on these lines with linters.exclusions.rules, for example with source: ^ \w+:
+      # and use "run --fix" after "fmt".
+      # Default: label-indent of the formatter layout, or 0
       spaces: 1
     local-vars:
       # Highest number of local variables in a function, nested blocks included.
@@ -744,10 +744,10 @@ linters:
         - config\.h
     line-length:
       # Longest allowed line, in columns.
-      # Default: 120
+      # Default: max-line-length of the formatter layout, or 120
       max: 120
       # Column width of a tab stop.
-      # Default: 1
+      # Default: tab-width or indent of the formatter layout, or 1
       tab-width: 4
 
   # Plugins, by linter name. A plugin runs only if "enable" names it.
@@ -863,6 +863,7 @@ severity:
 
 # Formatters rewrite files with "cci-lint fmt". "run" reports the files that they would change.
 formatters:
+  # layout: by the keys below. clang-format: by a .clang-format. Only one of them can be enabled.
   # Default: []
   enable:
     - clang-format
@@ -878,6 +879,58 @@ formatters:
       # none leaves them as they are.
       # Default: none
       fallback-style: none
+    # clang-format does the work. A key that is not set has the value of "base".
+    layout:
+      # Style that the other keys change: llvm, google, chromium, mozilla, webkit, microsoft, gnu.
+      # In a config it replaces the whole layout of the presets.
+      # Default: llvm
+      base: llvm
+      # Let the nearest .clang-format win over all of these settings.
+      # It does not count if "cci-lint config clang-format" made it.
+      # Default: false
+      prefer-clang-format-file: false
+      # 0 means no limit.
+      max-line-length: 100
+      # Columns of one level.
+      indent: 4
+      # Columns before the rest of a broken line.
+      # Default: indent
+      continuation-indent: 4
+      # never or always.
+      tabs: never
+      # Default: indent
+      tab-width: 4
+      # attach, linux, mozilla, stroustrup, allman, whitesmiths, gnu, webkit.
+      # Or custom, with BraceWrapping in "clang-format" below.
+      braces: linux
+      # Add braces to if, else, for and while with one statement.
+      insert-braces: true
+      # Indent case labels in a switch.
+      indent-case: true
+      # Spaces before the labels of goto.
+      label-indent: 1
+      # What may stay on one line; [] means nothing.
+      # functions, inline-functions, ifs, loops, blocks, enums, case-labels.
+      short-forms: []
+      # const int is left, int const is right; or leave.
+      qualifiers: left
+      # int* a is left, int *a is right.
+      pointers: right
+      # Sort the includes of a block.
+      sort-includes: true
+      # Groups of headers with an empty line between them. The first match counts.
+      # "match" is a POSIX regex on the name with its quotes or <>: \w and \d do not work.
+      include-groups:
+        - match: ^"
+          group: 1
+        - match: ^<
+          group: 2
+      # Most empty lines in a row.
+      max-empty-lines: 1
+      # All other options, as clang-format calls them.
+      # Default: {}
+      clang-format:
+        ReflowComments: Never
 
 # External programs that linters run.
 tools:

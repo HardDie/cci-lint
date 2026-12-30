@@ -1380,6 +1380,109 @@
                   "minLength": 1
                 }
               }
+            },
+            "layout": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "base": {
+                  "description": "Style that all other keys change. In a config it replaces the layout of the presets.",
+                  "enum": ["llvm", "google", "chromium", "mozilla", "webkit", "microsoft", "gnu"]
+                },
+                "prefer-clang-format-file": {
+                  "description": "Let the nearest .clang-format win over these settings, unless cci-lint made it.",
+                  "type": "boolean"
+                },
+                "max-line-length": {
+                  "description": "Columns after which lines are broken. 0 means no limit. Also the default of line-length.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "indent": {
+                  "description": "Columns of one level.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "continuation-indent": {
+                  "description": "Columns before the rest of a broken line. Unset means the same as indent.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "tabs": {
+                  "description": "Indent with tabs.",
+                  "enum": ["never", "always"]
+                },
+                "tab-width": {
+                  "description": "Column width of a tab stop. Unset means the same as indent. Also the default of line-length.",
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "braces": {
+                  "description": "Where opening braces stand. custom needs BraceWrapping in clang-format.",
+                  "enum": ["attach", "linux", "mozilla", "stroustrup", "allman", "whitesmiths", "gnu", "webkit", "custom"]
+                },
+                "insert-braces": {
+                  "description": "Add braces to if, else, for and while with one statement.",
+                  "type": "boolean"
+                },
+                "indent-case": {
+                  "description": "Indent case labels in a switch.",
+                  "type": "boolean"
+                },
+                "label-indent": {
+                  "description": "Spaces before the labels of goto. Also the default of label-indent.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "short-forms": {
+                  "description": "What may stay on one line. [] means nothing.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["functions", "inline-functions", "ifs", "loops", "blocks", "enums", "case-labels"] }
+                },
+                "qualifiers": {
+                  "description": "Side of const and volatile: const int is left, int const is right.",
+                  "enum": ["left", "right", "leave"]
+                },
+                "pointers": {
+                  "description": "Side of * and &: int* a is left, int *a is right.",
+                  "enum": ["left", "right"]
+                },
+                "sort-includes": {
+                  "description": "Sort the includes of a block.",
+                  "type": "boolean"
+                },
+                "include-groups": {
+                  "description": "Groups of headers, with an empty line between them. The first match counts.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["match", "group"],
+                    "properties": {
+                      "match": {
+                        "description": "POSIX regular expression on the name with its quotes or <>.",
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "group": {
+                        "description": "Place of the group, from the top.",
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                "max-empty-lines": {
+                  "description": "Most empty lines in a row.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "clang-format": {
+                  "description": "Other options of clang-format, by their names there.",
+                  "type": "object"
+                }
+              }
             }
           }
         }
@@ -1788,7 +1891,7 @@
     },
     "formatterName": {
       "description": "Name of a built-in formatter.",
-      "enum": ["clang-format"]
+      "enum": ["clang-format", "layout"]
     },
     "pathRegex": {
       "description": "Go regular expression (RE2), matched on a slash-separated path.",

@@ -89,3 +89,30 @@ Editors with a YAML language server complete the keys with this first line:
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/HardDie/cci-lint/main/jsonschema/cci-lint.jsonschema.json
 ```
+
+## Layout of the code
+
+The formatter `layout` has keys for indent, braces, line length and more:
+
+```yaml
+version: "1"
+formatters:
+  enable: [layout]
+  settings:
+    layout:
+      max-line-length: 100
+      indent: 4
+      tabs: never
+      braces: linux
+      label-indent: 1
+      clang-format:            # any other option of clang-format
+        ReflowComments: Never
+```
+
+`cci-lint fmt` formats the code. `line-length` and `label-indent` use the same values, unless they have their own.
+
+`cci-lint config clang-format > .clang-format` writes the layout for editors. Run it again after a change.
+
+Presets use `layout` too, so a config can change single keys of it. Setting `base` drops the layout of the preset. If the project already has a `.clang-format`, it wins over a preset. To use only that file, enable `clang-format` instead of `layout`.
+
+Presets used `clang-format` before. If your config names it next to a preset, cci-lint now stops with an error: write `disable: [layout]` instead of `disable: [clang-format]`, and move the style into `layout`. Also rename `clang-format` to `layout` in `nolint` comments and exclusions: there is no error for those.

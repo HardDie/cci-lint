@@ -35,7 +35,7 @@ cci-lint run                     # lint the working directory, recursively
 cci-lint run src/ include/...    # lint some paths
 cci-lint run --fix               # also repair what can be repaired
 cci-lint run --output.json.path=stdout
-cci-lint fmt                     # format with clang-format (formatters.enable)
+cci-lint fmt                     # format the code (formatters.enable)
 cci-lint fmt --diff              # show the changes only
 cci-lint linters                 # list enabled and disabled linters
 cci-lint config verify           # validate .cci-lint.yml

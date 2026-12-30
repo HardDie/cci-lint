@@ -20,7 +20,7 @@ More to try:
 ```sh
 cci-lint run src/ include/...    # some paths only
 cci-lint run --fix               # also repair what can be repaired
-cci-lint fmt --diff              # what clang-format would change
+cci-lint fmt --diff              # what the formatter would change
 cci-lint linters                 # enabled and disabled linters
 ```
 

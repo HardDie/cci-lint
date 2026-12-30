@@ -57,8 +57,8 @@ func TestPresets_Alone(t *testing.T) {
 	assert.Contains(t, cfg.Linters.Enable, "function-header")
 	assert.NotContains(t, cfg.Linters.Enable, "void-params")
 	assert.Equal(t, "id", cfg.Linters.Settings.FileName.ClassPrefix)
-	assert.Equal(t, []string{"clang-format"}, cfg.Formatters.Enable)
-	assert.Equal(t, "file", cfg.Formatters.Settings.ClangFormat.Style)
+	assert.Equal(t, []string{"layout"}, cfg.Formatters.Enable)
+	assert.True(t, cfg.Formatters.Settings.Layout.PreferClangFormatFile)
 	assert.Equal(t, []string{"windows", "idtech"}, cfg.Run.Macros.Sets)
 	// Defaults stay where the preset says nothing.
 	assert.Equal(t, 120, cfg.Linters.Settings.LineLength.Max)
@@ -76,7 +76,7 @@ func TestPresets_Google(t *testing.T) {
 	assert.False(t, cfg.Linters.Settings.MemberOrder.FriendsFirst)
 	assert.False(t, cfg.Linters.Settings.FloatLiteral.Suffix)
 	assert.True(t, cfg.Linters.Settings.FloatLiteral.Digits)
-	assert.Equal(t, "Google", cfg.Formatters.Settings.ClangFormat.FallbackStyle)
+	assert.Equal(t, "google", cfg.Formatters.Settings.Layout.Base)
 	assert.Equal(t, []string{"windows"}, cfg.Run.Macros.Sets)
 }
 
@@ -104,8 +104,7 @@ func TestPresets_LinuxKernel(t *testing.T) {
 	assert.Equal(t, NameStyle{Case: "lower_case", Ignore: "^_+[a-z0-9_]*$"}, settings.IdentifierNaming["function"])
 	assert.Equal(t, "UPPER_CASE", settings.IdentifierNaming["macro-definition"].Case)
 
-	assert.Equal(t, "file", cfg.Formatters.Settings.ClangFormat.Style)
-	assert.Contains(t, cfg.Formatters.Settings.ClangFormat.FallbackStyle, "BreakBeforeBraces: Linux")
+	assert.Equal(t, "linux", cfg.Formatters.Settings.Layout.Braces)
 }
 
 func TestPresets_Several(t *testing.T) {
@@ -115,8 +114,13 @@ func TestPresets_Several(t *testing.T) {
 	// The later one wins.
 	assert.Equal(t, "lower_case", google.Linters.Settings.IdentifierNaming["variable"].Case)
 	assert.Equal(t, "camelBack", idtech.Linters.Settings.IdentifierNaming["variable"].Case)
-	assert.Equal(t, "Google", google.Formatters.Settings.ClangFormat.FallbackStyle)
-	assert.Contains(t, idtech.Formatters.Settings.ClangFormat.FallbackStyle, "UseTab: Always")
+	// Two layouts do not mix.
+	assert.Equal(t, "google", google.Formatters.Settings.Layout.Base)
+	assert.Empty(t, google.Formatters.Settings.Layout.Tabs)
+	assert.Equal(t, 80, google.Linters.Settings.LineLength.Max)
+	assert.Equal(t, "always", idtech.Formatters.Settings.Layout.Tabs)
+	assert.Equal(t, 4, idtech.Linters.Settings.LineLength.TabWidth)
+	assert.Equal(t, 120, idtech.Linters.Settings.LineLength.Max)
 
 	for _, cfg := range []*Config{google, idtech} {
 		// Lists add up, and what only one of them sets stays.
@@ -125,8 +129,6 @@ func TestPresets_Several(t *testing.T) {
 		assert.Contains(t, cfg.Linters.Enable, "explicit-constructor")
 		assert.Contains(t, cfg.Linters.Enable, "const-method")
 		assert.Equal(t, "id", cfg.Linters.Settings.FileName.ClassPrefix)
-		assert.Equal(t, 80, cfg.Linters.Settings.LineLength.Max)
-		assert.Equal(t, 4, cfg.Linters.Settings.LineLength.TabWidth)
 		assert.Equal(t, []string{"windows", "idtech"}, cfg.Run.Macros.Sets)
 	}
 }
@@ -168,7 +170,7 @@ linters:
       class: {case: lower_case}
   exclusions:
     rules: [{linters: [overloads], path: ^x/}]
-formatters: {disable: [clang-format]}
+formatters: {disable: [layout]}
 `))
 	})
 
@@ -194,7 +196,7 @@ case = "lower_case"
 linters = ["overloads"]
 path = "^x/"
 [formatters]
-disable = ["clang-format"]
+disable = ["layout"]
 `))
 	})
 }

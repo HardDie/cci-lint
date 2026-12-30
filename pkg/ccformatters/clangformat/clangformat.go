@@ -13,7 +13,7 @@ import (
 )
 
 // Both the formatter and the tool have this name.
-const formatterName = "clang-format"
+const formatterName = config.FormatterClangFormat
 
 // Formatter is the clang-format formatter.
 type Formatter struct {
@@ -40,19 +40,24 @@ func (*Formatter) Tools() []string { return []string{formatterName} }
 //
 // The tool itself finds .clang-format and .clang-format-ignore from the file name.
 func (f *Formatter) Format(ctx context.Context, lc *linter.Context, file string, src []byte) ([]byte, error) {
-	if len(src) == 0 {
-		return src, nil
-	}
-
 	style, fallback := f.style, f.fallback
 
 	// The flag for the fallback takes only names of styles.
 	if style == "file" && strings.HasPrefix(strings.TrimSpace(fallback), "{") {
-		if !hasStyleFile(filepath.Dir(file)) {
+		if FindStyleFile(filepath.Dir(file)) == "" {
 			style = fallback
 		}
 
 		fallback = "none"
+	}
+
+	return Run(ctx, lc, file, src, style, fallback)
+}
+
+// Run returns src as clang-format would write it to file with these values of --style and --fallback-style.
+func Run(ctx context.Context, lc *linter.Context, file string, src []byte, style, fallback string) ([]byte, error) {
+	if len(src) == 0 {
+		return src, nil
 	}
 
 	inputs := []string{file}
@@ -90,18 +95,19 @@ func (f *Formatter) Format(ctx context.Context, lc *linter.Context, file string,
 	return out.Stdout, nil
 }
 
-// hasStyleFile reports whether clang-format finds a style file for sources in dir.
-func hasStyleFile(dir string) bool {
+// FindStyleFile returns the style file that clang-format finds for sources in dir, or "".
+func FindStyleFile(dir string) string {
 	for {
 		for _, name := range []string{".clang-format", "_clang-format"} {
-			if info, err := os.Stat(filepath.Join(dir, name)); err == nil && info.Mode().IsRegular() {
-				return true
+			path := filepath.Join(dir, name)
+			if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
+				return path
 			}
 		}
 
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return false
+			return ""
 		}
 
 		dir = parent
