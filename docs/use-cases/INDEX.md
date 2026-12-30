@@ -35,3 +35,4 @@
 | UC-31 | Complete commands in the shell | `pkg/commands` | Implemented | [uc-31-shell-completion.md](install/uc-31-shell-completion.md) |
 | UC-32 | Set the layout in the config | `pkg/ccformatters/layout` | Implemented | [uc-32-set-layout.md](format/uc-32-set-layout.md) |
 | UC-33 | Give editors the layout | `pkg/ccformatters/layout` | Implemented | [uc-33-export-clang-format.md](format/uc-33-export-clang-format.md) |
+| UC-34 | Keep old code in a cleanup | `pkg/gitdiff` | Implemented | [uc-34-keep-old-code.md](lint/uc-34-keep-old-code.md) |

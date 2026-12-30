@@ -72,6 +72,7 @@ Use option 1.
    7. An issue of a formatter is about all lines it would change.
       1. It is kept if one of them changed, and moves to that line.
       2. If it starts in old code, `--fix` leaves it alone.
+   8. `--keep-old-code` reports edits of old code: [022](022-keep-old-code.md).
 
 ## Consequences
 

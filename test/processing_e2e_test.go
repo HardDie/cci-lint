@@ -100,6 +100,61 @@ func TestRun_Diff(t *testing.T) {
 	assert.Contains(t, r.stderr, "--new and --staged can't be used together")
 }
 
+// The work is committed, and what follows must only clean it up.
+func TestRun_KeepOldCode(t *testing.T) {
+	dir := t.TempDir()
+
+	writeFile(t, filepath.Join(dir, ".cci-lint.yml"), "version: \"1\"\nlinters:\n  default: none\n  enable: [line-length]\n")
+	writeFile(t, filepath.Join(dir, "src", "a.c"), "int  a;\nint  b;\nint  c;\n")
+	writeFile(t, filepath.Join(dir, "gone.c"), "int  g;\n")
+	writeFile(t, filepath.Join(dir, "notes.txt"), "old\n")
+	git(t, dir, "init", "-q", "-b", "develop")
+	git(t, dir, "add", ".")
+	git(t, dir, "commit", "-q", "-m", "first")
+	git(t, dir, "checkout", "-q", "-b", "task")
+	writeFile(t, filepath.Join(dir, "src", "a.c"), "int  a;\nint  b2;\nint  c;\n")
+	git(t, dir, "commit", "-q", "-a", "-m", "work")
+
+	run := func(code int, args ...string) result {
+		t.Helper()
+
+		r := cciLint(t, dir, append([]string{"run"}, args...)...)
+		assert.Equal(t, code, r.code, r.stderr)
+
+		return r
+	}
+
+	const base = "--new-from-merge-base=develop"
+
+	assert.Empty(t, run(0, base, "--keep-old-code").stdout)
+
+	writeFile(t, filepath.Join(dir, "src", "a.c"), "int a;\nint b2;\nint  c;\n")
+	writeFile(t, filepath.Join(dir, "notes.txt"), "new\n")
+	require.NoError(t, os.Remove(filepath.Join(dir, "gone.c")))
+
+	const (
+		changed = "src/a.c:1: code from before the branch was changed: restore line 1 of HEAD:src/a.c (old-code)\n"
+		deleted = "gone.c:1: code from before the branch was deleted: restore line 1 of HEAD:gone.c (old-code)\n"
+	)
+
+	assert.Empty(t, run(0, base).stdout)
+	assert.Equal(t, deleted+changed, run(1, base, "--keep-old-code").stdout)
+	assert.Equal(t, changed, run(1, base, "--keep-old-code", "src").stdout)
+
+	git(t, dir, "commit", "-q", "-a", "-m", "cleanup")
+	assert.Empty(t, run(0, base, "--keep-old-code").stdout)
+	assert.Equal(t, strings.ReplaceAll(deleted+changed, "HEAD", "HEAD~1"), run(1, base, "--keep-old-code=HEAD~1").stdout)
+
+	// Nothing is left to lint.
+	git(t, dir, "reset", "-q", "--hard", "develop")
+	require.NoError(t, os.Remove(filepath.Join(dir, "gone.c")))
+	assert.Equal(t, deleted, run(1, base, "--keep-old-code").stdout)
+
+	assert.Contains(t, run(3, "--new", "--keep-old-code").stderr, "--keep-old-code needs --new-from-merge-base or --new-from-rev")
+	assert.Contains(t, run(3, base, "--keep-old-code=").stderr, "the revision is empty")
+	assert.Contains(t, run(3, base, "--keep-old-code=nope").stderr, "--keep-old-code: can't find revision")
+}
+
 // A changed header is checked through an unchanged source that includes it.
 func TestRun_DiffHeader(t *testing.T) {
 	if _, err := exec.LookPath("clang"); err != nil {

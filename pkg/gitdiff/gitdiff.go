@@ -263,20 +263,35 @@ func (r *repo) workingTree(ctx context.Context, base string) (*Changes, error) {
 		r.add(files, d, d.names()[0])
 	}
 
+	paths, err := r.untracked(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, path := range paths {
+		files[path] = File{Path: path, Whole: true}
+	}
+
+	return changes(files), nil
+}
+
+// untracked returns the paths of the files that git does not know and does not ignore.
+func (r *repo) untracked(ctx context.Context) ([]string, error) {
 	// ":/" is the root: by default only files below dir are listed.
 	out, err := r.git(ctx, "ls-files", "--others", "--exclude-standard", "--full-name", "-z", "--", ":/")
 	if err != nil {
 		return nil, err
 	}
 
+	var res []string
+
 	for name := range strings.SplitSeq(out, "\x00") {
 		if name != "" && !strings.HasSuffix(name, "/") { // a directory is another repository
-			path := r.path(name)
-			files[path] = File{Path: path, Whole: true}
+			res = append(res, r.path(name))
 		}
 	}
 
-	return changes(files), nil
+	return res, nil
 }
 
 // staged finds the staged lines in the working tree. Those that were changed again since

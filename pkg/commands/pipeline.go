@@ -31,6 +31,7 @@ type pipelineOptions struct {
 	wd      string
 	context *linter.Context
 	changes *gitdiff.Changes // nil without a diff mode
+	oldCode *oldCode         // nil if not asked for
 	log     logutils.Log
 	fixer   *processors.Fixer
 
@@ -52,7 +53,7 @@ func newPipeline(o *pipelineOptions) ([]processors.Processor, error) {
 		return nil, err
 	}
 
-	severity, err := processors.NewSeverity(o.cfg.Severity, o.context.BaseDir)
+	last, err := o.lastSteps()
 	if err != nil {
 		return nil, err
 	}
@@ -88,14 +89,30 @@ func newPipeline(o *pipelineOptions) ([]processors.Processor, error) {
 		res = append(res, processors.NewUniqByLine())
 	}
 
-	return append(res,
+	res = append(res,
 		// The same ones first, or they would use up the number for the linter.
 		processors.NewMaxSame(issues.MaxSame, o.log),
 		processors.NewMaxPerLinter(issues.MaxPerLinter, o.log),
-		severity,
-		processors.NewStandards(o.standards),
-		processors.NewPathPrettifier(o.wd),
-	), nil
+	)
+
+	return append(res, last...), nil
+}
+
+// lastSteps returns the processors that also run if there was nothing to lint.
+func (o *pipelineOptions) lastSteps() ([]processors.Processor, error) {
+	severity, err := processors.NewSeverity(o.cfg.Severity, o.cfg.BaseDir(o.wd))
+	if err != nil {
+		return nil, err
+	}
+
+	var res []processors.Processor
+
+	// After the fixes, which it checks too, and after the limits, which must not hide it.
+	if o.oldCode != nil {
+		res = append(res, o.oldCode, processors.NewSortResults())
+	}
+
+	return append(res, severity, processors.NewStandards(o.standards), processors.NewPathPrettifier(o.wd)), nil
 }
 
 func (o *pipelineOptions) nolint() processors.NolintOptions {

@@ -27,6 +27,13 @@ type fileDiff struct {
 	// binary means that the lines are not known.
 	binary bool
 	edits  []edit
+	// texts has the lines of each of edits.
+	texts []editText
+}
+
+// editText has the lines that an edit removes and adds, without "\n".
+type editText struct {
+	removed, added []string
 }
 
 // names returns what the new file may be called, best guess first.
@@ -241,14 +248,18 @@ func (p *parser) hunk(m []string) error {
 		newLine++
 	}
 
-	var e edit
+	var (
+		e    edit
+		text editText
+	)
 
 	flush := func() {
 		if e.oldN+e.newN > 0 {
 			p.cur.edits = append(p.cur.edits, e)
+			p.cur.texts = append(p.cur.texts, text)
 		}
 
-		e = edit{}
+		e, text = edit{}, editText{}
 	}
 
 	change := func() {
@@ -274,12 +285,14 @@ func (p *parser) hunk(m []string) error {
 		case '-':
 			change()
 
+			text.removed = append(text.removed, line[1:])
 			e.oldN++
 			oldLine++
 			oldN--
 		case '+':
 			change()
 
+			text.added = append(text.added, line[1:])
 			e.newN++
 			newLine++
 			newN--

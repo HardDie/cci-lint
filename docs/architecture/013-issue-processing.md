@@ -37,6 +37,7 @@ Use option 1.
    9. `issues.max-issues-per-linter`.
    10. `severity`.
    11. Paths relative to the working directory.
+   12. Issues of `--keep-old-code` join before `severity`: [022](022-keep-old-code.md).
 2. Paths are absolute until the last step.
    1. Regexes in the config see them relative to the config's directory.
 3. Defaults follow golangci-lint.

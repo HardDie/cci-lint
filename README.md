@@ -87,6 +87,8 @@ cci-lint run --staged                               # for a pre-commit hook
 cci-lint run --new-from-merge-base=origin/main      # for a pull request
 ```
 
+Add `--keep-old-code` to the last one while you fix issues of a committed change: it reports edits of lines that are older than the branch. [More](https://harddie.github.io/cci-lint/new-code.html)
+
 Ready to copy: [pull request workflow](docs/examples/github-actions-pr.yml), [pre-commit config](docs/examples/pre-commit-config.yaml).
 
 ## Coding agents

@@ -48,6 +48,7 @@
    16. The config names rules, not tools: ADR 020.
    17. Headers of cross compilers, `toolrun.Cross`: ADR 003 item 19.
    18. Formatter `layout`, our keys for clang-format: ADR 021.
+   19. `--keep-old-code`, no edits of old code in a cleanup: ADR 022.
 
 5. Rules
    1. All tasks run through mise (`mise run <task>`).

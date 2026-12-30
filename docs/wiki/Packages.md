@@ -29,7 +29,7 @@
 | `pkg/cache` | results between runs: `Store` (files on disk), `KeyBuilder`, `Files` (content hashes) |
 | `pkg/toolrun` | runs external tools: `Pool` (slots and time limits), `ForEach`, `ForEachBy` (largest first), `Cache` (output of earlier runs, see ADR 016), `ParseDiagnostics` (clang and gcc text), `TempDatabase`, `ClangEnv` (macOS SDK), `Cross` (target and system headers of gcc cross compilers, for clang tools) |
 | `pkg/tools/tooltest` | real tools for integration tests |
-| `pkg/gitdiff` | changed files and lines from `git diff` or a patch |
+| `pkg/gitdiff` | changed files and lines from `git diff` or a patch; `OldCode`: later changes of lines that are older than the branch |
 | `pkg/nolint` | parses `nolint` directives and finds the lines they cover |
 | `pkg/result` | `Issue`, `Fix` |
 | `pkg/result/processors` | issue processors |

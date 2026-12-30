@@ -14,10 +14,12 @@ import (
 	"github.com/HardDie/cci-lint/pkg/ccformatters"
 	"github.com/HardDie/cci-lint/pkg/cclinters/clangtidy"
 	"github.com/HardDie/cci-lint/pkg/cclinters/cppcheck"
+	"github.com/HardDie/cci-lint/pkg/config"
 	"github.com/HardDie/cci-lint/pkg/exitcodes"
 	"github.com/HardDie/cci-lint/pkg/lint"
 	"github.com/HardDie/cci-lint/pkg/lint/linter"
 	"github.com/HardDie/cci-lint/pkg/printers"
+	"github.com/HardDie/cci-lint/pkg/result"
 	"github.com/HardDie/cci-lint/pkg/result/processors"
 	"github.com/HardDie/cci-lint/pkg/standards"
 	"github.com/HardDie/cci-lint/pkg/toolrun"
@@ -180,6 +182,11 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		report.timing = &linter.Timing{}
 	}
 
+	var old *oldCode
+	if ro.issues.keepOldCode != "" {
+		old = newOldCode(ctx, cfg, wd, args, files, ro.issues.keepOldCode)
+	}
+
 	var mains []string
 
 	if changes != nil {
@@ -189,11 +196,18 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		if len(files) == 0 {
 			log.Infof("no changed files to lint")
 
-			if err := report.print(nil); err != nil {
+			// Old files may have been deleted.
+			steps, err := (&pipelineOptions{cfg: cfg, wd: wd, oldCode: old, standards: active}).lastSteps()
+			if err != nil {
 				return exitcodes.New(exitcodes.Failure, err)
 			}
 
-			return nil
+			issues, err := processors.Run(nil, steps...)
+			if err != nil {
+				return exitcodes.New(exitcodes.Failure, err)
+			}
+
+			return ro.finish(ctx, cfg, report, issues, nil)
 		}
 	}
 
@@ -226,7 +240,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 
 	pipeline, err := newPipeline(&pipelineOptions{
 		ctx: ctx,
-		cfg: cfg, wd: wd, context: lctx, changes: changes, enabled: enabled, log: log, fixer: fixer,
+		cfg: cfg, wd: wd, context: lctx, changes: changes, oldCode: old, enabled: enabled, log: log, fixer: fixer,
 		linters: mgr.GetAllSupportedLinterConfigs(), formatters: allFormatters, standards: active,
 		complete: runErr == nil && ctx.Err() == nil,
 	})
@@ -239,6 +253,11 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 		return exitcodes.New(exitcodes.Failure, err)
 	}
 
+	return ro.finish(ctx, cfg, report, issues, runErr)
+}
+
+// finish prints the issues and returns the error with the exit code. RunErr is that of the linters.
+func (ro *runOptions) finish(ctx context.Context, cfg *config.Config, report *report, issues []result.Issue, runErr error) error {
 	if err := report.print(issues); err != nil {
 		return exitcodes.New(exitcodes.Failure, err)
 	}

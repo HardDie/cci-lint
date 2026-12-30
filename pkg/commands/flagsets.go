@@ -89,7 +89,12 @@ func (f *outputFlags) apply(fs *pflag.FlagSet, cfg *config.Config) {
 // issuesFlags are the flags for "issues" in the config.
 type issuesFlags struct {
 	config.Issues
+	// keepOldCode is the revision with the finished work, or empty. It is no key of the config:
+	// before the work is committed, every change of old code would be an issue.
+	keepOldCode string
 }
+
+const keepOldCodeFlag = "keep-old-code"
 
 var diffFlags = []string{"new", "staged", "new-from-rev", "new-from-merge-base", "new-from-patch"}
 
@@ -100,6 +105,10 @@ func (f *issuesFlags) register(fs *pflag.FlagSet) {
 	fs.StringVar(&f.NewFromMergeBase, "new-from-merge-base", "", "Report only issues in changes since the merge base with this branch")
 	fs.StringVar(&f.NewFromPatch, "new-from-patch", "", "Report only issues in the changes of this unified diff")
 	fs.BoolVar(&f.WholeFiles, "whole-files", false, "With the flags above: report all issues of changed files")
+	fs.StringVar(&f.keepOldCode, keepOldCodeFlag, "",
+		"With --new-from-merge-base or --new-from-rev: also report changes since the last commit, or since\n"+
+			"--keep-old-code=<rev>, of lines that are older than the branch")
+	fs.Lookup(keepOldCodeFlag).NoOptDefVal = "HEAD"
 	fs.BoolVar(&f.Fix, "fix", false, "Make the changes that linters and formatters suggest")
 	fs.IntVar(&f.MaxPerLinter, "max-issues-per-linter", 0, "Most issues of one linter (0 = all)")
 	fs.IntVar(&f.MaxSame, "max-same-issues", 0, "Most issues with the same text (0 = all)")
@@ -141,6 +150,18 @@ func (f *issuesFlags) apply(fs *pflag.FlagSet, cfg *config.Config, wd string) er
 		if fs.Changed(name) {
 			set()
 		}
+	}
+
+	if !fs.Changed(keepOldCodeFlag) {
+		return nil
+	}
+
+	if f.keepOldCode == "" {
+		return fmt.Errorf("--%s: the revision is empty", keepOldCodeFlag)
+	}
+
+	if cfg.Issues.NewFromRev == "" && cfg.Issues.NewFromMergeBase == "" {
+		return fmt.Errorf("--%s needs --new-from-merge-base or --new-from-rev, which tell what code is old", keepOldCodeFlag)
 	}
 
 	return nil

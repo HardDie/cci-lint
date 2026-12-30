@@ -46,6 +46,15 @@ cci-lint run                                    # everything
 The first two need git. If the project has a `lint` target, prefer it for full runs.
 
 1. Fix the issues that your change caused, then run again until the exit code is 0.
+   - In a project with old code, also check that your fixes did not touch it. Take a snapshot of the finished work before the first fix; it changes neither files nor branches:
+
+     ```sh
+     git stash create  # prints a commit, or nothing if all is committed: then use HEAD
+     cci-lint run --new-from-merge-base=origin/main --keep-old-code=<that commit>  # after the fixes
+     ```
+
+   - An `old-code` issue means that you changed or removed lines that are older than the branch. Restore exactly the lines that it names, from `git show <commit>:<file>`. New lines are fine, and so is moving old lines to a new function without editing them.
+   - If restoring a line brings back an issue that only an edit of old code can fix, keep the old code and tell the user.
 2. Do not run `cci-lint fmt` or `run --fix`, not even with `--new`, on a file with legacy code style: they also rewrite lines that your task did not touch, and the real change gets lost in the diff.
    - Check first with `cci-lint fmt --diff <files you changed>`. If it changes lines that are not yours, the file has legacy style: fix your own lines by hand, in the style of the config, and leave the others.
    - If it changes only your lines, or you created the file, use `cci-lint run --new --fix <files>` and `cci-lint fmt <files>`. Always name the files: without paths `fmt` rewrites the whole project.
