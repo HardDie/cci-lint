@@ -113,7 +113,7 @@ func (l *Linter) run(ctx context.Context, lc *linter.Context, configFile string)
 		configFile = ""
 	}
 
-	jobs, dbs, err := l.plan(lc, configFile)
+	jobs, dbs, err := l.plan(ctx, lc, configFile)
 	if err != nil || len(jobs) == 0 {
 		return nil, err
 	}
@@ -255,7 +255,7 @@ func arguments(j *job, dbDir, configFile string) []string {
 //
 // clang-tidy prints paths relative to the directory of the entry, but not which entry it was.
 // So entries of one file with different directories go to different databases and processes.
-func (l *Linter) plan(lc *linter.Context, configFile string) ([]*job, [][]compdb.Entry, error) {
+func (l *Linter) plan(ctx context.Context, lc *linter.Context, configFile string) ([]*job, [][]compdb.Entry, error) {
 	var (
 		jobs []*job
 		dbs  [][]compdb.Entry
@@ -285,6 +285,7 @@ func (l *Linter) plan(lc *linter.Context, configFile string) ([]*job, [][]compdb
 
 			check := e.ForCheck()
 			check = check.WithoutPrecompiled()
+			check = lc.Cross.ForClang(ctx, &check)
 			check.File = file // the name that clang-tidy is called with
 			dbs[db] = append(dbs[db], check)
 			j.entries = append(j.entries, check)

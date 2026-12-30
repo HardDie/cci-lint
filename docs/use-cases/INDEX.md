@@ -31,3 +31,4 @@
 | UC-27 | Use messages of cppcheck as a linter | `pkg/cclinters/cppcheck` | Implemented | [uc-27-named-cppcheck-linters.md](lint/uc-27-named-cppcheck-linters.md) |
 | UC-28 | Enable a rule that several tools check | `pkg/lint/linter` | Implemented | [uc-28-rules-of-several-tools.md](lint/uc-28-rules-of-several-tools.md) |
 | UC-29 | Use a database at another path | `pkg/compdb` | Implemented | [uc-29-move-compdb.md](compdb/uc-29-move-compdb.md) |
+| UC-30 | Lint cross-compiled code | `pkg/toolrun` | Implemented | [uc-30-cross-compiler.md](lint/uc-30-cross-compiler.md) |

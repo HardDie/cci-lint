@@ -38,6 +38,8 @@ type Context struct {
 	Pool *toolrun.Pool
 	// Cache has the results of earlier runs; nil caches nothing. Use RunTool for tools.
 	Cache *toolrun.Cache
+	// Cross prepares the calls of gcc cross compilers for clang tools; nil leaves them as they are.
+	Cross *toolrun.Cross
 	// Fix means that the fixes of the issues will be used; collecting them may cost time.
 	Fix bool
 	// BaseDir is the absolute directory that paths in the config are relative to.

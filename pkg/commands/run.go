@@ -213,7 +213,7 @@ func (ro *runOptions) execute(cmd *cobra.Command, o *rootOptions, args []string)
 	runner := lint.NewRunner(log.Child("runner"))
 	lctx := &linter.Context{
 		Files: files, Mains: mains, Languages: langs, Syntax: syntax, Flags: resolver, Tools: programs, Log: log,
-		Pool: newPool(cfg, programs), Cache: newCache(cfg, o.info, log), BaseDir: cfg.BaseDir(wd), Fix: cfg.Issues.Fix,
+		Pool: newPool(cfg, programs), Cache: newCache(cfg, o.info, log), Cross: toolrun.NewCross(log), BaseDir: cfg.BaseDir(wd), Fix: cfg.Issues.Fix,
 		Timing: report.timing,
 	}
 	fixer := processors.NewFixer(log) // before the linters read the files: it notices later changes

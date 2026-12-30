@@ -387,8 +387,8 @@ var Analyzer = &ccanalysis.Analyzer{
 
 1. `cci-lint custom` needs a C toolchain, because tree-sitter uses cgo.
 2. Process plugins add an API to keep stable.
-3. clang tools do not take the target from a cross compiler's name.
-   1. `arm-none-eabi-gcc -mcpu=cortex-m4` fails without `--target`.
+3. Clang tools need the target and headers of a cross compiler.
+   1. cci-lint asks gcc for them: [003](003-compilation-database.md) item 19.
 
 ### Neutral
 

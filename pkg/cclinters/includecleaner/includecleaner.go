@@ -64,7 +64,7 @@ func (l *Linter) Run(ctx context.Context, lc *linter.Context) ([]result.Issue, e
 		}
 	}
 
-	jobs, entries := plan(lc)
+	jobs, entries := plan(ctx, lc)
 	if len(jobs) == 0 {
 		return nil, nil
 	}
@@ -139,7 +139,7 @@ func (l *Linter) args(dir, file string) []string {
 }
 
 // plan returns a job for each main file and the compilation database for all of them.
-func plan(lc *linter.Context) ([]*job, []compdb.Entry) {
+func plan(ctx context.Context, lc *linter.Context) ([]*job, []compdb.Entry) {
 	var (
 		jobs    []*job
 		entries []compdb.Entry
@@ -150,6 +150,7 @@ func plan(lc *linter.Context) ([]*job, []compdb.Entry) {
 
 		for _, e := range lc.Flags.ForFile(file).Entries {
 			e = prepare(&e, file)
+			e = lc.Cross.ForClang(ctx, &e)
 
 			// Builds that differ only in the output file, such as static and shared libraries.
 			if !slices.ContainsFunc(own, func(o compdb.Entry) bool {

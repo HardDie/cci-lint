@@ -205,6 +205,27 @@ Use option 1.
        2. It must run where the old paths are valid.
     9. For a link to a database, the directory of its target counts.
     10. Only paths change; flags of another OS, such as `-arch`, stay.
+19. Cross compilers: `toolrun.Cross`.
+    1. Clang tools do not know where another compiler has its headers.
+       1. They would take `/usr/include` of the host.
+    2. So the gcc of the entry is asked: `gcc -E -v`.
+       1. It prints its target and its header directories.
+       2. Clang tools get both in their temp database.
+       3. The user's database stays as it is.
+    3. Only gcc with a target in its name, such as `aarch64-linux-gnu-gcc`.
+       1. The architecture must be one that clang knows.
+    4. The question has the flags that change the answer.
+       1. Such as `-m*`, `--sysroot`, `--specs` and `-nostdinc`.
+       2. So files with `-nostdinc` get no directories, only `--target`.
+       3. Files with the same flags share one question per run.
+    5. The headers of gcc itself, such as `stddef.h`, are left out.
+       1. Clang needs its own ones.
+    6. If the compiler can't run, a warning tells it once.
+       1. The entry then stays as it was.
+       2. The same for entries with a response file: it may hide `-nostdinc`.
+    7. There is no config key for a target or a sysroot.
+       1. One value would be wrong for projects with several compilers.
+       2. It may come for machines where the compiler can't run.
 
 ## Consequences
 
@@ -223,6 +244,8 @@ Use option 1.
    2. Include guards handle it; `#pragma once` does not.
 4. clangd needs a database written with `--absolute`.
 5. A converted CMake database gets old: convert again after a change.
+6. A run starts the cross compiler that the database names.
+   1. `compiler-warnings` and `cppcheck` do that too.
 
 ### Neutral
 

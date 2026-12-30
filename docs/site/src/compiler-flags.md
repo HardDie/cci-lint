@@ -31,6 +31,13 @@ run:
 
 `cci-lint compdb synth` writes a `compile_commands.json` from them. Add `--absolute` if an editor uses the file too.
 
+## Cross compilers
+
+This needs no setting. If the database names a gcc with a target in its name, such as `aarch64-linux-gnu-gcc`, cci-lint asks it for its target and system headers and passes them to clang-tidy and include-cleaner. Files built with `-nostdinc` get no system headers, as in your build.
+
+- The compiler must run on the machine where you lint. Otherwise a warning says so, and the tools may read the headers of that machine.
+- Calls with flags in a response file (`@file`) are not changed.
+
 ## Containers and other checkouts
 
 A project often has one path on your machine and another in a container. `compdb wrap`, `merge` and `synth` therefore write paths below the project relative. Each run resolves them for the place where it runs, and does not change the file.

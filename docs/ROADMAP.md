@@ -278,6 +278,16 @@ Rules have names and settings of their own: [ADR 018](architecture/018-named-cla
 - [x] Linters for bugs, checked by both tools: [ADR 020](architecture/020-rules-not-tools.md)
 - [x] Tests that no check of the tools gets lost
 
+## Stage 18. Cross compilers
+
+Clang tools use the target and system headers of the project's gcc:
+[ADR 003](architecture/003-compilation-database.md) item 19.
+
+- [x] Ask gcc cross compilers for their target and header directories
+- [x] Files with `-nostdinc` and other files in one project
+- [ ] A config key for machines where the compiler can't run
+  - Trigger: someone lints on such a machine.
+
 ## Later
 
 Not planned for a stage yet.
