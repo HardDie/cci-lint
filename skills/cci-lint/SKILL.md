@@ -46,7 +46,11 @@ cci-lint run                                    # everything
 The first two need git. If the project has a `lint` target, prefer it for full runs.
 
 1. Fix the issues that your change caused, then run again until the exit code is 0.
-2. `--fix` repairs what can be repaired, and `cci-lint fmt` formats if the config enables a formatter. Both also touch code that you did not change: `run --new --fix` stays on changed lines; preview `fmt` with `cci-lint fmt --diff`.
+2. Do not run `cci-lint fmt` or `run --fix`, not even with `--new`, on a file with legacy code style: they also rewrite lines that your task did not touch, and the real change gets lost in the diff.
+   - Check first with `cci-lint fmt --diff <files you changed>`. If it changes lines that are not yours, the file has legacy style: fix your own lines by hand, in the style of the config, and leave the others.
+   - If it changes only your lines, or you created the file, use `cci-lint run --new --fix <files>` and `cci-lint fmt <files>`. Always name the files: without paths `fmt` rewrites the whole project.
+   - If no formatter is enabled, `fmt` fails and there is no preview: fix by hand in files that you did not create.
+   - Reformat a legacy file only if the user asks for it, in a commit of its own.
 3. Issues in old code are not part of your task. Mention them; do not fix them unasked.
 4. Fix the cause. Silence an issue only if it is a false positive, for one linter and with a reason:
 
@@ -113,6 +117,7 @@ Work through these steps. Keep what the project already has: its build system, `
    - cci-lint is the linter for C and C++ here. Config: `.cci-lint.yml`.
    - After changing C or C++ code run `cci-lint run --new` and fix what it reports.
    - Lint everything: `make lint`.
+   - Do not run `cci-lint fmt` or `run --fix` on files with legacy code style: they rewrite lines outside of the task. Fix your own lines by hand.
    - Do not weaken `.cci-lint.yml` or add `nolint` without a reason.
    ```
 

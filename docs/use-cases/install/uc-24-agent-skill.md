@@ -28,6 +28,8 @@
 * **3d. The download fails:** The agent shows the error.
 * **6a. User wants lint in every build:** The agent adds it with a switch.
 * **8a. Hooks or CI are wanted:** The agent adds them from the recipes.
+* **9a. A changed file has legacy code style:** The agent fixes only its own lines, by hand.
+  It does not run `fmt` or `--fix` there.
 
 ## Postconditions
 
